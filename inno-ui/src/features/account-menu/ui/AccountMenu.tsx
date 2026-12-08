@@ -5,6 +5,8 @@ import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import Divider from '@mui/material/Divider';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import MenuItem from '@mui/material/MenuItem';
+import { Link } from 'react-router';
+import { accountPath } from '@/shared/config/routes';
 import { formatAccountLabel } from '@/shared/session/signed-in-account';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import { AccountButton, AccountMenuCard } from './AccountMenu.styles';
@@ -12,14 +14,9 @@ import { AccountButton, AccountMenuCard } from './AccountMenu.styles';
 type AccountMenuProps = {
   account: SignedInAccount;
   onLogout: () => void;
-  onViewProfile: () => void;
 };
 
-export function AccountMenu({
-  account,
-  onLogout,
-  onViewProfile,
-}: AccountMenuProps) {
+export function AccountMenu({ account, onLogout }: AccountMenuProps) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const closeMenu = (): void => {
     setAnchor(null);
@@ -27,10 +24,6 @@ export function AccountMenu({
   const logOut = (): void => {
     closeMenu();
     onLogout();
-  };
-  const viewProfile = (): void => {
-    closeMenu();
-    onViewProfile();
   };
 
   return (
@@ -56,7 +49,7 @@ export function AccountMenu({
           </ListItemIcon>
           Settings
         </MenuItem>
-        <MenuItem onClick={viewProfile}>
+        <MenuItem component={Link} to={accountPath} onClick={closeMenu}>
           <ListItemIcon>
             <PersonOutlinedIcon />
           </ListItemIcon>

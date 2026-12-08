@@ -1,6 +1,6 @@
 import MedicalServicesOutlinedIcon from '@mui/icons-material/MedicalServicesOutlined';
+import { Link } from 'react-router';
 import { doctorsPath } from '@/shared/config/routes';
-import { navigateTo } from '@/shared/lib/use-route';
 import {
   ActionCard,
   ActionIcon,
@@ -10,7 +10,7 @@ import {
 
 export function ChooseDoctorButton() {
   return (
-    <ActionCard onClick={() => navigateTo(doctorsPath)}>
+    <ActionCard component={Link} to={doctorsPath}>
       <ActionIcon>
         <MedicalServicesOutlinedIcon />
       </ActionIcon>

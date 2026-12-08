@@ -14,9 +14,9 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import dayjs from 'dayjs';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
+import { Link } from 'react-router';
 import { authLoginUrl } from '@/shared/config/auth';
 import { doctorsPath } from '@/shared/config/routes';
-import { navigateTo } from '@/shared/lib/use-route';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import { loadDoctor, updateDoctor } from '../api/doctors';
 import {
@@ -166,9 +166,9 @@ export function DoctorAccountView({
     <DoctorPage>
       <DoctorTitleRow>
         <BackButton
-          type="button"
+          component={Link}
+          to={doctorsPath}
           startIcon={<ArrowBackOutlinedIcon />}
-          onClick={() => navigateTo(doctorsPath)}
         >
           Back
         </BackButton>

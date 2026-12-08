@@ -1,14 +1,12 @@
+import { useParams } from 'react-router';
 import { ServiceCatalog } from '@/features/services/ui/ServiceCatalog';
 import { ServiceView } from '@/features/services/ui/ServiceView';
-import type { SignedInAccount } from '@/shared/session/signed-in-account';
+import { useClinicSession } from '@/shared/session/clinic-session';
 
-type ServicesPageProps = {
-  serviceId: string | null;
-  account: SignedInAccount | null;
-};
-
-export function ServicesPage({ serviceId, account }: ServicesPageProps) {
-  if (serviceId !== null) {
+export function ServicesPage() {
+  const { serviceId } = useParams();
+  const { account } = useClinicSession();
+  if (serviceId !== undefined) {
     return <ServiceView serviceId={serviceId} />;
   }
   return <ServiceCatalog account={account} />;

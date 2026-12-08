@@ -34,11 +34,12 @@ Application root.
 
 | Path                             | Contents                                      |
 | -------------------------------- | --------------------------------------------- |
-| `App.tsx`                        | Theme provider and the clinic shell           |
-| `ClinicApp.tsx`                  | Header, footer, session, and the current page |
+| `App.tsx`                        | Theme provider and the React Router provider  |
+| `router.tsx`                     | Route table: layout, pages, and unknown paths |
+| `ClinicApp.tsx`                  | Header, footer, session, and the page outlet  |
 | `providers/AppThemeProvider.tsx` | Material UI `ThemeProvider` and `CssBaseline` |
 
-`ClinicApp` chooses the page from the browser path. `shared/lib/use-route.ts` reads that path and moves between screens with `pushState` and `popstate`.
+`router.tsx` maps each path to a page. `ClinicApp` is the layout route: it keeps the header, footer, and session, and renders the matched page in an outlet. In-app links use React Router. Sign-in and log-out leave the app with a full navigation to Auth. An unknown path returns home.
 
 | Path             | Screen                                                         |
 | ---------------- | -------------------------------------------------------------- |
@@ -95,7 +96,7 @@ Roles used by the UI: Admin `1`, Receptionist `2`, Doctor `3`, Patient `4`.
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `config/theme.ts`              | Palette, typography, shape, content width, and Material UI defaults                                                                                  |
 | `config/auth.ts`               | API origins from `.env`, plus Auth, Profiles, and Facility paths                                                                                     |
-| `config/routes.ts`             | Home, account, doctor, and service paths. `buildUrl` joins an id onto a path                                                                         |
+| `config/routes.ts`             | Home, account, doctor, and service paths. `generatePath` fills an id into a path                                                                     |
 | `api/http-client.ts`           | `get`, `post`, `put`, and `delete`. JSON bodies set `Content-Type`. An empty `204` returns `{ success: true }`. Cookies use `credentials: 'include'` |
 | `api/http-options.ts`          | Network messages for Profiles and Facility                                                                                                           |
 | `api/dto`                      | Request and response DTOs for Facility and Profiles, plus `PagedResultDto<T>`                                                                        |
@@ -103,7 +104,7 @@ Roles used by the UI: Admin `1`, Receptionist `2`, Doctor `3`, Patient `4`.
 | `lib/build-url.ts`             | Joins a base, a path segment, and a query string. Path segments are encoded                                                                          |
 | `lib/iso-date.ts`              | Date-only values and ISO timestamps sent to the APIs                                                                                                 |
 | `session/signed-in-account.ts` | Signed-in account for this browser tab (`sessionStorage` key `clinic.signedInAccount`)                                                               |
-| `lib/use-route.ts`             | Current path and navigation                                                                                                                          |
+| `session/clinic-session.ts`     | Current account and whether the session check has finished                                                                                           |
 | `ui/pager`                     | Page controls for the catalogs                                                                                                                       |
 | `ui/specialization-icon`       | Icon chosen from the specialization title                                                                                                            |
 | `ui/mock-action-button`        | Action card on the home page                                                                                                                         |
@@ -185,6 +186,7 @@ Versions are the ranges declared in `package.json`.
 | ------------------- | -------- |
 | react               | ^19.3.1  |
 | react-dom           | ^19.3.1  |
+| react-router        | ^8.5.3   |
 | @mui/material       | ^9.5.0   |
 | @mui/icons-material | ^9.5.0   |
 | dayjs               | ^1.11.23 |

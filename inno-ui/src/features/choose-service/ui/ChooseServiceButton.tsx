@@ -1,6 +1,6 @@
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
+import { Link } from 'react-router';
 import { servicesPath } from '@/shared/config/routes';
-import { navigateTo } from '@/shared/lib/use-route';
 import {
   ActionCard,
   ActionIcon,
@@ -10,7 +10,7 @@ import {
 
 export function ChooseServiceButton() {
   return (
-    <ActionCard onClick={() => navigateTo(servicesPath)}>
+    <ActionCard component={Link} to={servicesPath}>
       <ActionIcon>
         <AssignmentOutlinedIcon />
       </ActionIcon>

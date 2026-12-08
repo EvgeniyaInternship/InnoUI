@@ -1,10 +1,11 @@
+import { RouterProvider } from 'react-router';
+import { router } from './router';
 import { AppThemeProvider } from './providers/AppThemeProvider';
-import { ClinicApp } from './ClinicApp';
 
 export function App() {
   return (
     <AppThemeProvider>
-      <ClinicApp />
+      <RouterProvider router={router} />
     </AppThemeProvider>
   );
 }

@@ -1,4 +1,6 @@
-import Button from '@mui/material/Button';
+import type { JSX } from 'react';
+import type { Link } from 'react-router';
+import Button, { type ButtonProps } from '@mui/material/Button';
 import { styled } from '@mui/material/styles';
 
 export const ServicePage = styled('section')(({ theme }) => ({
@@ -30,7 +32,7 @@ export const BackButton = styled(Button)(({ theme }) => ({
   margin: 0,
   paddingInline: theme.spacing(1.5),
   justifyContent: 'flex-start',
-}));
+})) as typeof Button;
 
 export const Heading = styled('div')(({ theme }) => ({
   display: 'flex',
@@ -110,7 +112,9 @@ export const ServiceCard = styled(Button, {
     backgroundColor: theme.palette.primary.light,
     borderColor: theme.palette.primary.main,
   },
-}));
+})) as (
+  props: ButtonProps<typeof Link> & { unavailable?: boolean },
+) => JSX.Element;
 
 export const CardFooter = styled('span')(({ theme }) => ({
   display: 'flex',

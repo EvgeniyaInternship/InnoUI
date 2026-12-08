@@ -8,9 +8,9 @@ import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import dayjs from 'dayjs';
+import { Link, useNavigate } from 'react-router';
 import { authLoginUrl } from '@/shared/config/auth';
 import { doctorAccountPath, homePath } from '@/shared/config/routes';
-import { navigateTo } from '@/shared/lib/use-route';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import { loadDoctors } from '../api/doctors';
 import {
@@ -44,6 +44,7 @@ type DoctorCatalogProps = {
 };
 
 export function DoctorCatalog({ account }: DoctorCatalogProps) {
+  const navigate = useNavigate();
   const [draft, setDraft] = useState<DoctorFilter>(emptyDoctorFilter);
   const [filter, setFilter] = useState<DoctorFilter>(emptyDoctorFilter);
   const [pageNumber, setPageNumber] = useState(0);
@@ -117,9 +118,9 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
       <CatalogHeader>
         <DoctorTitleRow>
           <BackButton
-            type="button"
+            component={Link}
+            to={homePath}
             startIcon={<ArrowBackOutlinedIcon />}
-            onClick={() => navigateTo(homePath)}
           >
             Back
           </BackButton>
@@ -265,7 +266,7 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
                 window.location.assign(authLoginUrl);
                 return;
               }
-              navigateTo(doctorAccountPath(doctor.id));
+              void navigate(doctorAccountPath(doctor.id));
             }}
           >
             <DoctorIdentity>
