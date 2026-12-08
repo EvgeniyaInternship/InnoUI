@@ -16,7 +16,6 @@ import DialogTitle from '@mui/material/DialogTitle';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
-import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import { registerPatient } from '../api/register-patient';
 import {
   emptyPatientRegistration,
@@ -36,7 +35,7 @@ import {
 
 type PatientRegistrationFormProps = {
   onCancel: () => void;
-  onRegistered: (account: SignedInAccount) => void;
+  onRegistered: () => void;
 };
 
 const formId = 'patient-registration-form';
@@ -68,8 +67,8 @@ export function PatientRegistrationForm({
     setSubmitError(null);
     setIsSubmitting(true);
     void registerPatient(values)
-      .then((account) => {
-        onRegistered(account);
+      .then(() => {
+        onRegistered();
       })
       .catch((error: unknown) => {
         setSubmitError(
