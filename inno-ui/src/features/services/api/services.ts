@@ -1,7 +1,11 @@
 import { httpClient, requireData } from '@/shared/api/http-client';
 import type { EmptySuccess } from '@/shared/api/http-client';
-import { facilityHttpOptions } from '@/shared/api/http-options';
+import {
+  facilityHttpOptions,
+  profilesHttpOptions,
+} from '@/shared/api/http-options';
 import { toDoctorService } from '@/shared/api/facility';
+import { readAllPages } from '@/shared/api/read-all-pages';
 import type { DoctorService } from '@/shared/api/facility';
 import type {
   CreateServiceDto,
@@ -72,8 +76,8 @@ export async function loadServices(
     filter.minPrice.trim().length > 0 || filter.maxPrice.trim().length > 0;
   const needsLocalMatch = hasPrice || title.length > 0;
   const params = new URLSearchParams({
-    PageNumber: needsLocalMatch ? '0' : String(pageNumber),
-    PageSize: needsLocalMatch ? '100' : String(servicePageSize),
+    PageNumber: String(pageNumber),
+    PageSize: String(servicePageSize),
   });
   if (filter.isActive.length > 0) {
     params.set('IsActive', filter.isActive);
@@ -87,19 +91,24 @@ export async function loadServices(
   if (filter.maxPrice.trim().length > 0) {
     params.set('MaxPrice', filter.maxPrice.trim());
   }
-  const page = await loadServicePage(
-    buildUrl(facilityServicesUrl, { query: params }),
-    'Could not load services.',
-  );
   if (!needsLocalMatch) {
+    const page = await loadServicePage(
+      buildUrl(facilityServicesUrl, { query: params }),
+      'Could not load services.',
+    );
     return {
       items: page.items.map(toDoctorService),
       totalPages: page.totalPages,
     };
   }
+  const items = await readAllPages(facilityServicesUrl, parseServiceDto, {
+    ...facilityHttpOptions,
+    query: params,
+    fallbackMessage: 'Could not load services.',
+  });
   const minPrice = Number(filter.minPrice);
   const maxPrice = Number(filter.maxPrice);
-  const matched = page.items.filter((item) => {
+  const matched = items.filter((item) => {
     if (title.length > 0 && !item.title.toLowerCase().includes(title)) {
       return false;
     }
@@ -121,19 +130,12 @@ export async function loadServices(
 export async function loadServicesByTitle(
   title: string,
 ): Promise<DoctorService[]> {
-  const params = new URLSearchParams({
-    PageNumber: '0',
-    PageSize: '100',
-    Title: title.trim(),
+  const services = await readAllPages(facilityServicesUrl, parseServiceDto, {
+    ...facilityHttpOptions,
+    query: new URLSearchParams({ Title: title.trim() }),
+    fallbackMessage: 'Could not load services.',
   });
-  const response = await httpClient.get<PagedResultDto<ServiceDto>>(
-    buildUrl(facilityServicesUrl, { query: params }),
-    { ...facilityHttpOptions, parse: parsePagedResultDto(parseServiceDto) },
-  );
-  if (!response.ok) {
-    return [];
-  }
-  return response.data.items
+  return services
     .filter(
       (item) => item.title.trim().toLowerCase() === title.trim().toLowerCase(),
     )
@@ -153,15 +155,11 @@ export async function loadService(serviceId: string): Promise<DoctorService> {
 }
 
 export async function loadNamedDoctors(): Promise<NamedDoctor[]> {
-  const params = new URLSearchParams({ PageNumber: '0', PageSize: '100' });
-  const response = await httpClient.get<PagedResultDto<DoctorDto>>(
-    buildUrl(doctorsUrl, { query: params }),
-    { ...facilityHttpOptions, parse: parsePagedResultDto(parseDoctorDto) },
-  );
-  if (!response.ok) {
-    return [];
-  }
-  return Promise.all(response.data.items.map(readNamedDoctor));
+  const doctors = await readAllPages(doctorsUrl, parseDoctorDto, {
+    ...profilesHttpOptions,
+    fallbackMessage: 'Could not load doctors.',
+  });
+  return Promise.all(doctors.map(readNamedDoctor));
 }
 
 export async function createService(

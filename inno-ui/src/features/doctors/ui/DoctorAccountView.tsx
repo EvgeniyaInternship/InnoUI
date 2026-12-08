@@ -116,14 +116,24 @@ export function DoctorAccountView({
       loadOffices(),
       loadSpecializations(),
       loadDoctorServices(doctor.id),
-    ]).then(([nextOffices, nextSpecializations, nextServices]) => {
-      if (!isCurrent) {
-        return;
-      }
-      setOffices(nextOffices);
-      setSpecializations(nextSpecializations);
-      setServices(nextServices);
-    });
+    ])
+      .then(([nextOffices, nextSpecializations, nextServices]) => {
+        if (!isCurrent) {
+          return;
+        }
+        setOffices(nextOffices);
+        setSpecializations(nextSpecializations);
+        setServices(nextServices);
+      })
+      .catch((loadError: unknown) => {
+        if (isCurrent) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : 'Could not load offices and specializations.',
+          );
+        }
+      });
     return () => {
       isCurrent = false;
     };
@@ -293,87 +303,65 @@ export function DoctorAccountView({
                 </FieldGroup>
                 <FieldGroup>
                   <GroupTitle>Practice</GroupTitle>
-                  {specializations.length > 0 ? (
-                    <TextField
-                      select
-                      label="Specialization"
-                      size="small"
-                      value={doctor.specializationId}
-                      onChange={(event) =>
-                        setDoctor((current) =>
-                          current === null
-                            ? current
-                            : {
-                                ...current,
-                                specializationId: event.target.value,
-                              },
-                        )
-                      }
-                      fullWidth
-                    >
-                      {specializations.map((specialization) => (
-                        <MenuItem
-                          key={specialization.id}
-                          value={specialization.id}
-                        >
-                          {specialization.title}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  ) : (
-                    <TextField
-                      label="Specialization"
-                      size="small"
-                      value={doctor.specializationId}
-                      onChange={(event) =>
-                        setDoctor((current) =>
-                          current === null
-                            ? current
-                            : {
-                                ...current,
-                                specializationId: event.target.value,
-                              },
-                        )
-                      }
-                      fullWidth
-                    />
-                  )}
-                  {offices.length > 0 ? (
-                    <TextField
-                      select
-                      label="Office"
-                      size="small"
-                      value={doctor.officeId}
-                      onChange={(event) =>
-                        setDoctor((current) =>
-                          current === null
-                            ? current
-                            : { ...current, officeId: event.target.value },
-                        )
-                      }
-                      fullWidth
-                    >
-                      {offices.map((office) => (
-                        <MenuItem key={office.id} value={office.id}>
-                          {office.title}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  ) : (
-                    <TextField
-                      label="Office"
-                      size="small"
-                      value={doctor.officeId}
-                      onChange={(event) =>
-                        setDoctor((current) =>
-                          current === null
-                            ? current
-                            : { ...current, officeId: event.target.value },
-                        )
-                      }
-                      fullWidth
-                    />
-                  )}
+                  <TextField
+                    select
+                    label="Specialization"
+                    size="small"
+                    value={doctor.specializationId}
+                    onChange={(event) =>
+                      setDoctor((current) =>
+                        current === null
+                          ? current
+                          : {
+                              ...current,
+                              specializationId: event.target.value,
+                            },
+                      )
+                    }
+                    fullWidth
+                  >
+                    {specializations.map((specialization) => (
+                      <MenuItem
+                        key={specialization.id}
+                        value={specialization.id}
+                      >
+                        {specialization.title}
+                      </MenuItem>
+                    ))}
+                    {specializations.some(
+                      (specialization) =>
+                        specialization.id === doctor.specializationId,
+                    ) ? null : (
+                      <MenuItem value={doctor.specializationId}>
+                        Unknown
+                      </MenuItem>
+                    )}
+                  </TextField>
+                  <TextField
+                    select
+                    label="Office"
+                    size="small"
+                    value={doctor.officeId}
+                    onChange={(event) =>
+                      setDoctor((current) =>
+                        current === null
+                          ? current
+                          : { ...current, officeId: event.target.value },
+                      )
+                    }
+                    fullWidth
+                  >
+                    {offices.map((office) => (
+                      <MenuItem key={office.id} value={office.id}>
+                        {office.title}
+                      </MenuItem>
+                    ))}
+                    {offices.some(
+                      (office) => office.id === doctor.officeId,
+                    ) ? null : (
+                      <MenuItem value={doctor.officeId}>Unknown</MenuItem>
+                    )}
+                  </TextField>
                 </FieldGroup>
                 <FieldGroup>
                   <GroupTitle>Dates</GroupTitle>

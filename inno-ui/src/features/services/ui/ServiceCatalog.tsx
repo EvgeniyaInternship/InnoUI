@@ -51,6 +51,8 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
   const [totalPages, setTotalPages] = useState(0);
   const [doctors, setDoctors] = useState<NamedDoctor[]>([]);
   const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
+  const [namesReady, setNamesReady] = useState(false);
+  const [referenceError, setReferenceError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const requestKey = JSON.stringify({ filter, pageNumber, isCreating });
@@ -60,15 +62,26 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
 
   useEffect(() => {
     let isCurrent = true;
-    void Promise.all([loadNamedDoctors(), loadSpecializations()]).then(
-      ([nextDoctors, nextSpecializations]) => {
+    void Promise.all([loadNamedDoctors(), loadSpecializations()])
+      .then(([nextDoctors, nextSpecializations]) => {
         if (!isCurrent) {
           return;
         }
         setDoctors(nextDoctors);
         setSpecializations(nextSpecializations);
-      },
-    );
+        setNamesReady(true);
+        setReferenceError(null);
+      })
+      .catch((loadError: unknown) => {
+        if (!isCurrent) {
+          return;
+        }
+        setReferenceError(
+          loadError instanceof Error
+            ? loadError.message
+            : 'Could not load doctors and specializations.',
+        );
+      });
     return () => {
       isCurrent = false;
     };
@@ -258,6 +271,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
           </FilterActions>
         </FilterFields>
       </FilterPanel>
+      {referenceError ? <Alert severity="error">{referenceError}</Alert> : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {isLoading ? (
         <Typography color="text.secondary">Loading services.</Typography>
@@ -270,10 +284,9 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
       <ServiceGrid>
         {services.map((service) => {
           const doctor = doctors.find((item) => item.id === service.doctorId);
-          const specialization = recordTitle(
-            specializations,
-            doctor?.specializationId ?? '',
-          );
+          const specialization = namesReady
+            ? recordTitle(specializations, doctor?.specializationId ?? '')
+            : '';
           return (
             <ServiceCard
               key={service.id}

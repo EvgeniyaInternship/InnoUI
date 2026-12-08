@@ -148,58 +148,36 @@ export function CreateDoctorDialog({
             </FieldGroup>
             <FieldGroup>
               <GroupTitle>Practice</GroupTitle>
-              {offices.length > 0 ? (
-                <TextField
-                  select
-                  label="Office"
-                  size="small"
-                  value={values.officeId}
-                  onChange={update('officeId')}
-                  required
-                  fullWidth
-                >
-                  {offices.map((office) => (
-                    <MenuItem key={office.id} value={office.id}>
-                      {office.title}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              ) : (
-                <TextField
-                  label="Office"
-                  size="small"
-                  value={values.officeId}
-                  onChange={update('officeId')}
-                  required
-                  fullWidth
-                />
-              )}
-              {specializations.length > 0 ? (
-                <TextField
-                  select
-                  label="Specialization"
-                  size="small"
-                  value={values.specializationId}
-                  onChange={update('specializationId')}
-                  required
-                  fullWidth
-                >
-                  {specializations.map((specialization) => (
-                    <MenuItem key={specialization.id} value={specialization.id}>
-                      {specialization.title}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              ) : (
-                <TextField
-                  label="Specialization"
-                  size="small"
-                  value={values.specializationId}
-                  onChange={update('specializationId')}
-                  required
-                  fullWidth
-                />
-              )}
+              <TextField
+                select
+                label="Office"
+                size="small"
+                value={values.officeId}
+                onChange={update('officeId')}
+                required
+                fullWidth
+              >
+                {offices.map((office) => (
+                  <MenuItem key={office.id} value={office.id}>
+                    {office.title}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="Specialization"
+                size="small"
+                value={values.specializationId}
+                onChange={update('specializationId')}
+                required
+                fullWidth
+              >
+                {specializations.map((specialization) => (
+                  <MenuItem key={specialization.id} value={specialization.id}>
+                    {specialization.title}
+                  </MenuItem>
+                ))}
+              </TextField>
             </FieldGroup>
             <FieldGroup>
               <GroupTitle>Dates</GroupTitle>

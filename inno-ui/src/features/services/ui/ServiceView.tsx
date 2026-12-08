@@ -62,11 +62,21 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
         setDoctors(doctors);
         setSpecializations(nextSpecializations);
         setOffers([nextService]);
-        return loadServicesByTitle(nextService.title).then((sameTitle) => {
-          if (isCurrent && sameTitle.length > 0) {
-            setOffers(sameTitle);
-          }
-        });
+        return loadServicesByTitle(nextService.title)
+          .then((sameTitle) => {
+            if (isCurrent && sameTitle.length > 0) {
+              setOffers(sameTitle);
+            }
+          })
+          .catch((loadError: unknown) => {
+            if (isCurrent) {
+              setError(
+                loadError instanceof Error
+                  ? loadError.message
+                  : 'Could not load services.',
+              );
+            }
+          });
       })
       .catch((loadError: unknown) => {
         if (isCurrent) {
