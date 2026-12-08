@@ -107,15 +107,17 @@ export function DoctorAccountView({
     };
   }, [account, doctorId, isSessionReady]);
 
+  const doctorRecordId = doctor?.id ?? null;
+
   useEffect(() => {
-    if (doctor === null) {
+    if (doctorRecordId === null) {
       return;
     }
     let isCurrent = true;
     void Promise.all([
       loadOffices(),
       loadSpecializations(),
-      loadDoctorServices(doctor.id),
+      loadDoctorServices(doctorRecordId),
     ]).then(([nextOffices, nextSpecializations, nextServices]) => {
       if (!isCurrent) {
         return;
@@ -127,7 +129,7 @@ export function DoctorAccountView({
     return () => {
       isCurrent = false;
     };
-  }, [doctor]);
+  }, [doctorRecordId]);
 
   const isAdmin = account?.role === adminRole;
   const canEdit = canEditDoctor(account?.role);
