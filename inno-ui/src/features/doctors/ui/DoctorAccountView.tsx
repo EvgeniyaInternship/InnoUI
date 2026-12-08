@@ -107,37 +107,39 @@ export function DoctorAccountView({
     };
   }, [account, doctorId, isSessionReady]);
 
+  const doctorRecordId = doctor?.id ?? null;
+
   useEffect(() => {
-    if (doctor === null) {
-      return;
-    }
-    let isCurrent = true;
-    void Promise.all([
-      loadOffices(),
-      loadSpecializations(),
-      loadDoctorServices(doctor.id),
-    ])
-      .then(([nextOffices, nextSpecializations, nextServices]) => {
-        if (!isCurrent) {
-          return;
-        }
-        setOffices(nextOffices);
-        setSpecializations(nextSpecializations);
-        setServices(nextServices);
-      })
-      .catch((loadError: unknown) => {
-        if (isCurrent) {
-          setError(
-            loadError instanceof Error
-              ? loadError.message
-              : 'Could not load offices and specializations.',
-          );
-        }
-      });
+  if (doctorRecordId === null) {
+    return;
+  }
+  let isCurrent = true;
+  void Promise.all([
+    loadOffices(),
+    loadSpecializations(),
+    loadDoctorServices(doctorRecordId),
+  ])
+    .then(([nextOffices, nextSpecializations, nextServices]) => {
+      if (!isCurrent) {
+        return;
+      }
+      setOffices(nextOffices);
+      setSpecializations(nextSpecializations);
+      setServices(nextServices);
+    })
+    .catch((loadError: unknown) => {
+      if (isCurrent) {
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : 'Could not load offices and specializations.',
+        );
+      }
+    });
     return () => {
       isCurrent = false;
     };
-  }, [doctor]);
+  }, [doctorRecordId]);
 
   const isAdmin = account?.role === adminRole;
   const canEdit = canEditDoctor(account?.role);

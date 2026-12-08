@@ -48,7 +48,6 @@ export type UpdateAccountDto = {
   readonly id: string;
   readonly phoneNumber: string;
   readonly email: string;
-  readonly role: number;
   readonly photoId: string | null;
   readonly firstName: string;
   readonly lastName: string;

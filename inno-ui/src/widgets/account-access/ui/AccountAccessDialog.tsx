@@ -6,7 +6,6 @@ import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import Typography from '@mui/material/Typography';
 import { authLoginUrl } from '@/shared/config/auth';
-import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import { ChoiceActions, ChoiceContent } from './AccountAccessDialog.styles';
 
 const PatientRegistrationForm = lazy(() =>
@@ -20,13 +19,11 @@ const PatientRegistrationForm = lazy(() =>
 type AccountAccessDialogProps = {
   open: boolean;
   onClose: () => void;
-  onRegistered: (account: SignedInAccount) => void;
 };
 
 export function AccountAccessDialog({
   open,
   onClose,
-  onRegistered,
 }: AccountAccessDialogProps) {
   const [isRegistrationOpen, setIsRegistrationOpen] = useState(false);
   const [hasOpenedRegistration, setHasOpenedRegistration] = useState(false);
@@ -45,10 +42,10 @@ export function AccountAccessDialog({
     setIsRegistrationOpen(false);
   };
 
-  const finishRegistration = (account: SignedInAccount): void => {
+  const finishRegistration = (): void => {
     setIsRegistrationOpen(false);
     onClose();
-    onRegistered(account);
+    window.location.assign(authLoginUrl);
   };
 
   return (
