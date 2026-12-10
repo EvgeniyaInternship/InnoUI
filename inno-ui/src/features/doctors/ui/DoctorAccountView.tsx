@@ -57,6 +57,10 @@ type DoctorAccountViewProps = {
 
 const dateFormat = 'DD MMM YYYY';
 
+function readLoadError(loadError: unknown, fallback: string): string {
+  return loadError instanceof Error ? loadError.message : fallback;
+}
+
 export function DoctorAccountView({
   doctorId,
   account,
@@ -72,6 +76,7 @@ export function DoctorAccountView({
   const [offices, setOffices] = useState<FacilityRecord[]>([]);
   const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
   const [services, setServices] = useState<DoctorService[]>([]);
+  const [servicesReady, setServicesReady] = useState(false);
 
   useEffect(() => {
     if (!isSessionReady) {
@@ -107,37 +112,54 @@ export function DoctorAccountView({
     };
   }, [account, doctorId, isSessionReady]);
 
+  const doctorRecordId = doctor?.id ?? null;
+
   useEffect(() => {
-    if (doctor === null) {
+    if (doctorRecordId === null) {
       return;
     }
     let isCurrent = true;
-    void Promise.all([
-      loadOffices(),
-      loadSpecializations(),
-      loadDoctorServices(doctor.id),
-    ])
-      .then(([nextOffices, nextSpecializations, nextServices]) => {
-        if (!isCurrent) {
-          return;
+    setServices([]);
+    setServicesReady(false);
+    void loadOffices()
+      .then((nextOffices) => {
+        if (isCurrent) {
+          setOffices(nextOffices);
         }
-        setOffices(nextOffices);
-        setSpecializations(nextSpecializations);
-        setServices(nextServices);
       })
       .catch((loadError: unknown) => {
         if (isCurrent) {
-          setError(
-            loadError instanceof Error
-              ? loadError.message
-              : 'Could not load offices and specializations.',
-          );
+          setError(readLoadError(loadError, 'Could not load offices.'));
+        }
+      });
+    void loadSpecializations()
+      .then((nextSpecializations) => {
+        if (isCurrent) {
+          setSpecializations(nextSpecializations);
+        }
+      })
+      .catch((loadError: unknown) => {
+        if (isCurrent) {
+          setError(readLoadError(loadError, 'Could not load specializations.'));
+        }
+      });
+    void loadDoctorServices(doctorRecordId)
+      .then((nextServices) => {
+        if (!isCurrent) {
+          return;
+        }
+        setServices(nextServices);
+        setServicesReady(true);
+      })
+      .catch((loadError: unknown) => {
+        if (isCurrent) {
+          setError(readLoadError(loadError, 'Could not load services.'));
         }
       });
     return () => {
       isCurrent = false;
     };
-  }, [doctor]);
+  }, [doctorRecordId]);
 
   const isAdmin = account?.role === adminRole;
   const canEdit = canEditDoctor(account?.role);
@@ -448,7 +470,7 @@ export function DoctorAccountView({
             <Typography variant="h6" component="h2">
               Services
             </Typography>
-            {services.length === 0 ? (
+            {servicesReady && services.length === 0 ? (
               <Typography color="text.secondary">
                 This doctor has no services yet.
               </Typography>
