@@ -56,20 +56,32 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
   const isLoading = loadedKey !== requestKey;
   const [offices, setOffices] = useState<FacilityRecord[]>([]);
   const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
+  const [referenceError, setReferenceError] = useState<string | null>(null);
+  const [namesReady, setNamesReady] = useState(false);
   const isAdmin = account?.role === adminRole;
-  const hasFacilityNames = offices.length > 0 || specializations.length > 0;
 
   useEffect(() => {
     let isCurrent = true;
-    void Promise.all([loadOffices(), loadSpecializations()]).then(
-      ([nextOffices, nextSpecializations]) => {
+    void Promise.all([loadOffices(), loadSpecializations()])
+      .then(([nextOffices, nextSpecializations]) => {
         if (!isCurrent) {
           return;
         }
         setOffices(nextOffices);
         setSpecializations(nextSpecializations);
-      },
-    );
+        setNamesReady(true);
+        setReferenceError(null);
+      })
+      .catch((loadError: unknown) => {
+        if (!isCurrent) {
+          return;
+        }
+        setReferenceError(
+          loadError instanceof Error
+            ? loadError.message
+            : 'Could not load offices and specializations.',
+        );
+      });
     return () => {
       isCurrent = false;
     };
@@ -145,76 +157,46 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
       </CatalogHeader>
       <FilterPanel onSubmit={applyFilter}>
         <FilterFields>
-          {offices.length > 0 ? (
-            <TextField
-              select
-              label="Office"
-              size="small"
-              value={draft.officeId}
-              onChange={(event) =>
-                setDraft((current) => ({
-                  ...current,
-                  officeId: event.target.value,
-                }))
-              }
-              fullWidth
-            >
-              <MenuItem value="">Any office</MenuItem>
-              {offices.map((office) => (
-                <MenuItem key={office.id} value={office.id}>
-                  {office.title}
-                </MenuItem>
-              ))}
-            </TextField>
-          ) : (
-            <TextField
-              label="Office"
-              size="small"
-              value={draft.officeId}
-              onChange={(event) =>
-                setDraft((current) => ({
-                  ...current,
-                  officeId: event.target.value,
-                }))
-              }
-              fullWidth
-            />
-          )}
-          {specializations.length > 0 ? (
-            <TextField
-              select
-              label="Specialization"
-              size="small"
-              value={draft.specializationId}
-              onChange={(event) =>
-                setDraft((current) => ({
-                  ...current,
-                  specializationId: event.target.value,
-                }))
-              }
-              fullWidth
-            >
-              <MenuItem value="">Any specialization</MenuItem>
-              {specializations.map((specialization) => (
-                <MenuItem key={specialization.id} value={specialization.id}>
-                  {specialization.title}
-                </MenuItem>
-              ))}
-            </TextField>
-          ) : (
-            <TextField
-              label="Specialization"
-              size="small"
-              value={draft.specializationId}
-              onChange={(event) =>
-                setDraft((current) => ({
-                  ...current,
-                  specializationId: event.target.value,
-                }))
-              }
-              fullWidth
-            />
-          )}
+          <TextField
+            select
+            label="Office"
+            size="small"
+            value={draft.officeId}
+            onChange={(event) =>
+              setDraft((current) => ({
+                ...current,
+                officeId: event.target.value,
+              }))
+            }
+            fullWidth
+          >
+            <MenuItem value="">Any office</MenuItem>
+            {offices.map((office) => (
+              <MenuItem key={office.id} value={office.id}>
+                {office.title}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            label="Specialization"
+            size="small"
+            value={draft.specializationId}
+            onChange={(event) =>
+              setDraft((current) => ({
+                ...current,
+                specializationId: event.target.value,
+              }))
+            }
+            fullWidth
+          >
+            <MenuItem value="">Any specialization</MenuItem>
+            {specializations.map((specialization) => (
+              <MenuItem key={specialization.id} value={specialization.id}>
+                {specialization.title}
+              </MenuItem>
+            ))}
+          </TextField>
           <TextField
             label="Work start date"
             type="date"
@@ -247,6 +229,7 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
           </FilterActions>
         </FilterFields>
       </FilterPanel>
+      {referenceError ? <Alert severity="error">{referenceError}</Alert> : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {isLoading ? (
         <Typography color="text.secondary">Loading doctors.</Typography>
@@ -272,7 +255,7 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
               <DoctorAvatar aria-hidden="true">
                 <SpecializationIcon
                   title={
-                    hasFacilityNames
+                    namesReady
                       ? recordTitle(specializations, doctor.specializationId)
                       : ''
                   }
@@ -283,9 +266,9 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
                   {doctorName(doctor)}
                 </Typography>
                 <DoctorMeta>
-                  {hasFacilityNames
+                  {namesReady
                     ? recordTitle(specializations, doctor.specializationId)
-                    : doctor.specializationId}
+                    : ''}
                 </DoctorMeta>
                 <DoctorMeta>
                   {dayjs(doctor.workStartDate).format('DD MMM YYYY')}
@@ -302,8 +285,6 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
       />
       <CreateDoctorDialog
         open={isCreating}
-        offices={offices}
-        specializations={specializations}
         onClose={() => setIsCreating(false)}
         onCreated={() => {
           setIsCreating(false);

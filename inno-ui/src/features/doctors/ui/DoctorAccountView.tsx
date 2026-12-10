@@ -57,6 +57,10 @@ type DoctorAccountViewProps = {
 
 const dateFormat = 'DD MMM YYYY';
 
+function readLoadError(loadError: unknown, fallback: string): string {
+  return loadError instanceof Error ? loadError.message : fallback;
+}
+
 export function DoctorAccountView({
   doctorId,
   account,
@@ -64,6 +68,7 @@ export function DoctorAccountView({
 }: DoctorAccountViewProps) {
   const [doctor, setDoctor] = useState<DoctorSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [lookupError, setLookupError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [loadedDoctorId, setLoadedDoctorId] = useState<string | null>(null);
   const isLoading =
@@ -72,6 +77,7 @@ export function DoctorAccountView({
   const [offices, setOffices] = useState<FacilityRecord[]>([]);
   const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
   const [services, setServices] = useState<DoctorService[]>([]);
+  const [servicesReady, setServicesReady] = useState(false);
 
   useEffect(() => {
     if (!isSessionReady) {
@@ -108,24 +114,66 @@ export function DoctorAccountView({
   }, [account, doctorId, isSessionReady]);
 
   const doctorRecordId = doctor?.id ?? null;
+  const [trackedDoctorRecordId, setTrackedDoctorRecordId] = useState<
+    string | null
+  >(doctorRecordId);
+  if (doctorRecordId !== trackedDoctorRecordId) {
+    setTrackedDoctorRecordId(doctorRecordId);
+    setServices([]);
+    setServicesReady(false);
+    setLookupError(null);
+  }
 
   useEffect(() => {
     if (doctorRecordId === null) {
       return;
     }
     let isCurrent = true;
-    void Promise.all([
-      loadOffices(),
-      loadSpecializations(),
-      loadDoctorServices(doctorRecordId),
-    ]).then(([nextOffices, nextSpecializations, nextServices]) => {
-      if (!isCurrent) {
-        return;
-      }
-      setOffices(nextOffices);
-      setSpecializations(nextSpecializations);
-      setServices(nextServices);
-    });
+    void loadOffices()
+      .then((nextOffices) => {
+        if (isCurrent) {
+          setOffices(nextOffices);
+        }
+      })
+      .catch((loadError: unknown) => {
+        if (isCurrent) {
+          setLookupError(
+            (current) =>
+              current ?? readLoadError(loadError, 'Could not load offices.'),
+          );
+        }
+      });
+    void loadSpecializations()
+      .then((nextSpecializations) => {
+        if (isCurrent) {
+          setSpecializations(nextSpecializations);
+        }
+      })
+      .catch((loadError: unknown) => {
+        if (isCurrent) {
+          setLookupError(
+            (current) =>
+              current ??
+              readLoadError(loadError, 'Could not load specializations.'),
+          );
+        }
+      });
+    void loadDoctorServices(doctorRecordId)
+      .then((nextServices) => {
+        if (!isCurrent) {
+          return;
+        }
+        setServices(nextServices);
+        setServicesReady(true);
+      })
+      .catch((loadError: unknown) => {
+        if (isCurrent) {
+          setLookupError(
+            (current) =>
+              current ?? readLoadError(loadError, 'Could not load services.'),
+          );
+        }
+      });
     return () => {
       isCurrent = false;
     };
@@ -188,6 +236,7 @@ export function DoctorAccountView({
         <Typography color="text.secondary">Loading this doctor.</Typography>
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
+      {lookupError ? <Alert severity="error">{lookupError}</Alert> : null}
       {doctor ? (
         <>
           {canEdit ? (
@@ -295,87 +344,65 @@ export function DoctorAccountView({
                 </FieldGroup>
                 <FieldGroup>
                   <GroupTitle>Practice</GroupTitle>
-                  {specializations.length > 0 ? (
-                    <TextField
-                      select
-                      label="Specialization"
-                      size="small"
-                      value={doctor.specializationId}
-                      onChange={(event) =>
-                        setDoctor((current) =>
-                          current === null
-                            ? current
-                            : {
-                                ...current,
-                                specializationId: event.target.value,
-                              },
-                        )
-                      }
-                      fullWidth
-                    >
-                      {specializations.map((specialization) => (
-                        <MenuItem
-                          key={specialization.id}
-                          value={specialization.id}
-                        >
-                          {specialization.title}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  ) : (
-                    <TextField
-                      label="Specialization"
-                      size="small"
-                      value={doctor.specializationId}
-                      onChange={(event) =>
-                        setDoctor((current) =>
-                          current === null
-                            ? current
-                            : {
-                                ...current,
-                                specializationId: event.target.value,
-                              },
-                        )
-                      }
-                      fullWidth
-                    />
-                  )}
-                  {offices.length > 0 ? (
-                    <TextField
-                      select
-                      label="Office"
-                      size="small"
-                      value={doctor.officeId}
-                      onChange={(event) =>
-                        setDoctor((current) =>
-                          current === null
-                            ? current
-                            : { ...current, officeId: event.target.value },
-                        )
-                      }
-                      fullWidth
-                    >
-                      {offices.map((office) => (
-                        <MenuItem key={office.id} value={office.id}>
-                          {office.title}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  ) : (
-                    <TextField
-                      label="Office"
-                      size="small"
-                      value={doctor.officeId}
-                      onChange={(event) =>
-                        setDoctor((current) =>
-                          current === null
-                            ? current
-                            : { ...current, officeId: event.target.value },
-                        )
-                      }
-                      fullWidth
-                    />
-                  )}
+                  <TextField
+                    select
+                    label="Specialization"
+                    size="small"
+                    value={doctor.specializationId}
+                    onChange={(event) =>
+                      setDoctor((current) =>
+                        current === null
+                          ? current
+                          : {
+                              ...current,
+                              specializationId: event.target.value,
+                            },
+                      )
+                    }
+                    fullWidth
+                  >
+                    {specializations.map((specialization) => (
+                      <MenuItem
+                        key={specialization.id}
+                        value={specialization.id}
+                      >
+                        {specialization.title}
+                      </MenuItem>
+                    ))}
+                    {specializations.some(
+                      (specialization) =>
+                        specialization.id === doctor.specializationId,
+                    ) ? null : (
+                      <MenuItem value={doctor.specializationId}>
+                        Unknown
+                      </MenuItem>
+                    )}
+                  </TextField>
+                  <TextField
+                    select
+                    label="Office"
+                    size="small"
+                    value={doctor.officeId}
+                    onChange={(event) =>
+                      setDoctor((current) =>
+                        current === null
+                          ? current
+                          : { ...current, officeId: event.target.value },
+                      )
+                    }
+                    fullWidth
+                  >
+                    {offices.map((office) => (
+                      <MenuItem key={office.id} value={office.id}>
+                        {office.title}
+                      </MenuItem>
+                    ))}
+                    {offices.some(
+                      (office) => office.id === doctor.officeId,
+                    ) ? null : (
+                      <MenuItem value={doctor.officeId}>Unknown</MenuItem>
+                    )}
+                  </TextField>
                 </FieldGroup>
                 <FieldGroup>
                   <GroupTitle>Dates</GroupTitle>
@@ -462,7 +489,7 @@ export function DoctorAccountView({
             <Typography variant="h6" component="h2">
               Services
             </Typography>
-            {services.length === 0 ? (
+            {servicesReady && services.length === 0 ? (
               <Typography color="text.secondary">
                 This doctor has no services yet.
               </Typography>

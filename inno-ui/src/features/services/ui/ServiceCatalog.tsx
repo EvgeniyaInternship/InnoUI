@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import Alert from '@mui/material/Alert';
@@ -12,6 +12,7 @@ import { navigateTo } from '@/shared/lib/use-route';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import {
   emptyServiceFilter,
+  forgetFilteredServices,
   loadNamedDoctors,
   loadServices,
 } from '../api/services';
@@ -51,24 +52,44 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
   const [totalPages, setTotalPages] = useState(0);
   const [doctors, setDoctors] = useState<NamedDoctor[]>([]);
   const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
+  const [namesReady, setNamesReady] = useState(false);
+  const [referenceError, setReferenceError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
-  const requestKey = JSON.stringify({ filter, pageNumber, isCreating });
+  const [queryVersion, setQueryVersion] = useState(0);
+  const refreshOnLoad = useRef(false);
+  const requestKey = JSON.stringify({
+    filter,
+    pageNumber,
+    isCreating,
+    queryVersion,
+  });
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const isLoading = loadedKey !== requestKey;
   const isAdmin = account?.role === 1;
 
   useEffect(() => {
     let isCurrent = true;
-    void Promise.all([loadNamedDoctors(), loadSpecializations()]).then(
-      ([nextDoctors, nextSpecializations]) => {
+    void Promise.all([loadNamedDoctors(), loadSpecializations()])
+      .then(([nextDoctors, nextSpecializations]) => {
         if (!isCurrent) {
           return;
         }
-        setDoctors(nextDoctors);
+        setDoctors(nextDoctors.doctors);
         setSpecializations(nextSpecializations);
-      },
-    );
+        setNamesReady(true);
+        setReferenceError(nextDoctors.nameError);
+      })
+      .catch((loadError: unknown) => {
+        if (!isCurrent) {
+          return;
+        }
+        setReferenceError(
+          loadError instanceof Error
+            ? loadError.message
+            : 'Could not load doctors and specializations.',
+        );
+      });
     return () => {
       isCurrent = false;
     };
@@ -76,7 +97,9 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
 
   useEffect(() => {
     let isCurrent = true;
-    void loadServices(filter, pageNumber)
+    const refresh = refreshOnLoad.current;
+    refreshOnLoad.current = false;
+    void loadServices(filter, pageNumber, { refresh })
       .then((page) => {
         if (!isCurrent) {
           return;
@@ -119,8 +142,10 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
       return;
     }
     setError(null);
+    refreshOnLoad.current = true;
+    setQueryVersion((version) => version + 1);
     setPageNumber(0);
-    setFilter(draft);
+    setFilter({ ...draft });
   };
 
   const keepPrice = (value: string): string => {
@@ -258,6 +283,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
           </FilterActions>
         </FilterFields>
       </FilterPanel>
+      {referenceError ? <Alert severity="error">{referenceError}</Alert> : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {isLoading ? (
         <Typography color="text.secondary">Loading services.</Typography>
@@ -270,10 +296,9 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
       <ServiceGrid>
         {services.map((service) => {
           const doctor = doctors.find((item) => item.id === service.doctorId);
-          const specialization = recordTitle(
-            specializations,
-            doctor?.specializationId ?? '',
-          );
+          const specialization = namesReady
+            ? recordTitle(specializations, doctor?.specializationId ?? '')
+            : '';
           return (
             <ServiceCard
               key={service.id}
@@ -311,6 +336,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
         doctors={doctors}
         onClose={() => setIsCreating(false)}
         onCreated={() => {
+          forgetFilteredServices();
           setIsCreating(false);
           setPageNumber(0);
           setFilter({ ...filter });

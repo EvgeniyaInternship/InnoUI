@@ -1,18 +1,16 @@
-import { httpClient } from '@/shared/api/http-client';
 import {
   parseOfficeDto,
   parseServiceDto,
   parseSpecializationDto,
 } from '@/shared/api/dto/facility-dto';
 import type { ServiceDto } from '@/shared/api/dto/facility-dto';
-import { parsePagedResultDto } from '@/shared/api/dto/paged-result-dto';
-import type { PagedResultDto } from '@/shared/api/dto/paged-result-dto';
+import { facilityHttpOptions } from '@/shared/api/http-options';
+import { readAllPages } from '@/shared/api/read-all-pages';
 import {
   facilityOfficesUrl,
   facilityServicesUrl,
   facilitySpecializationsUrl,
 } from '@/shared/config/auth';
-import { buildUrl } from '@/shared/lib/build-url';
 
 export type FacilityRecord = {
   id: string;
@@ -29,14 +27,12 @@ export type DoctorService = {
   doctorId: string;
 };
 
-const catalogPageSize = 100;
-
 export async function loadOffices(): Promise<FacilityRecord[]> {
-  const page = await loadPage(
-    facilityOfficesUrl,
-    parsePagedResultDto(parseOfficeDto),
-  );
-  return page.items.map((office) => ({
+  const offices = await readAllPages(facilityOfficesUrl, parseOfficeDto, {
+    ...facilityHttpOptions,
+    fallbackMessage: 'Could not load offices.',
+  });
+  return offices.map((office) => ({
     id: office.id,
     title: office.title,
     description: null,
@@ -44,11 +40,15 @@ export async function loadOffices(): Promise<FacilityRecord[]> {
 }
 
 export async function loadSpecializations(): Promise<FacilityRecord[]> {
-  const page = await loadPage(
+  const specializations = await readAllPages(
     facilitySpecializationsUrl,
-    parsePagedResultDto(parseSpecializationDto),
+    parseSpecializationDto,
+    {
+      ...facilityHttpOptions,
+      fallbackMessage: 'Could not load specializations.',
+    },
   );
-  return page.items.map((specialization) => ({
+  return specializations.map((specialization) => ({
     id: specialization.id,
     title: specialization.title,
     description: specialization.description,
@@ -58,47 +58,23 @@ export async function loadSpecializations(): Promise<FacilityRecord[]> {
 export async function loadDoctorServices(
   doctorId: string,
 ): Promise<DoctorService[]> {
-  const params = new URLSearchParams({
-    DoctorId: doctorId,
-    PageNumber: '0',
-    PageSize: String(catalogPageSize),
-  });
-  const response = await httpClient.get<PagedResultDto<ServiceDto>>(
-    buildUrl(facilityServicesUrl, { query: params }),
-    { parse: parsePagedResultDto(parseServiceDto) },
+  const services = await readAllPages<ServiceDto>(
+    facilityServicesUrl,
+    parseServiceDto,
+    {
+      ...facilityHttpOptions,
+      query: new URLSearchParams({ DoctorId: doctorId }),
+      fallbackMessage: 'Could not load services.',
+    },
   );
-  if (!response.ok || response.data === null) {
-    return [];
-  }
-  return response.data.items.map(toDoctorService);
+  return services.map(toDoctorService);
 }
 
 export function recordTitle(records: FacilityRecord[], id: string): string {
-  return records.find((record) => record.id === id)?.title ?? id;
-}
-
-async function loadPage<T>(
-  url: string,
-  parse: (value: unknown) => PagedResultDto<T> | null,
-): Promise<PagedResultDto<T>> {
-  const params = new URLSearchParams({
-    PageNumber: '0',
-    PageSize: String(catalogPageSize),
-  });
-  const response = await httpClient.get<PagedResultDto<T>>(
-    buildUrl(url, { query: params }),
-    { parse },
-  );
-  if (!response.ok || response.data === null) {
-    return {
-      items: [],
-      totalCount: 0,
-      totalPages: 0,
-      pageNumber: 0,
-      pageSize: 0,
-    };
+  if (id.length === 0) {
+    return '';
   }
-  return response.data;
+  return records.find((record) => record.id === id)?.title ?? 'Unknown';
 }
 
 export function toDoctorService(service: ServiceDto): DoctorService {
