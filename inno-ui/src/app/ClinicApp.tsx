@@ -12,7 +12,6 @@ import {
   clearSignedInAccount,
   loadSignedInAccount,
   readSignedInAccount,
-  saveSignedInAccount,
 } from '@/shared/session/signed-in-account';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import { AccountAccessDialog } from '@/widgets/account-access/ui/AccountAccessDialog';
@@ -66,11 +65,6 @@ export function ClinicApp() {
     }
   }, [account, isSessionReady, navigate, path]);
 
-  const registerAccount = (nextAccount: SignedInAccount): void => {
-    saveSignedInAccount(nextAccount);
-    setAccount(nextAccount);
-  };
-
   const logOut = (): void => {
     clearSignedInAccount();
     setAccount(null);
@@ -122,7 +116,6 @@ export function ClinicApp() {
       <AccountAccessDialog
         open={isAccountAccessOpen}
         onClose={() => setIsAccountAccessOpen(false)}
-        onRegistered={registerAccount}
       />
     </PageRoot>
   );
