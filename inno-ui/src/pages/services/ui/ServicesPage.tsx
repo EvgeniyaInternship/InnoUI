@@ -7,7 +7,7 @@ export function ServicesPage() {
   const { serviceId } = useParams();
   const { account } = useClinicSession();
   if (serviceId !== undefined) {
-    return <ServiceView serviceId={serviceId} />;
+    return <ServiceView key={serviceId} serviceId={serviceId} />;
   }
   return <ServiceCatalog account={account} />;
 }
