@@ -74,15 +74,21 @@ export const servicePageSize = 9;
 const nameRequestLimit = 6;
 
 let filteredServices: { key: string; items: DoctorService[] } | null = null;
+let filteredServicesGeneration = 0;
 
 export function forgetFilteredServices(): void {
   filteredServices = null;
+  filteredServicesGeneration += 1;
 }
 
 export async function loadServices(
   filter: ServiceFilter,
   pageNumber: number,
+  options: { refresh?: boolean } = {},
 ): Promise<ServicePage> {
+  if (options.refresh === true) {
+    forgetFilteredServices();
+  }
   const title = filter.title.trim().toLowerCase();
   const hasPrice =
     filter.minPrice.trim().length > 0 || filter.maxPrice.trim().length > 0;
@@ -167,7 +173,17 @@ export async function loadDoctorNames(
     ...profilesHttpOptions,
     fallbackMessage: 'Could not load doctors.',
   });
-  return nameDoctors(doctors.filter((doctor) => wanted.has(doctor.id)));
+  const found = doctors.filter((doctor) => wanted.has(doctor.id));
+  const named = await nameDoctors(found);
+  const foundIds = new Set(found.map((doctor) => doctor.id));
+  const hasMissingDoctor = [...wanted].some((id) => !foundIds.has(id));
+  if (!hasMissingDoctor) {
+    return named;
+  }
+  return {
+    doctors: named.doctors,
+    nameError: named.nameError ?? 'Could not load every doctor name.',
+  };
 }
 
 export async function createService(
@@ -206,6 +222,7 @@ async function loadMatchedServices(
   params: URLSearchParams,
 ): Promise<DoctorService[]> {
   const key = filteredServiceKey(filter);
+  const generation = filteredServicesGeneration;
   if (filteredServices?.key === key) {
     return filteredServices.items;
   }
@@ -231,7 +248,9 @@ async function loadMatchedServices(
       return true;
     })
     .map(toDoctorService);
-  filteredServices = { key, items: matched };
+  if (generation === filteredServicesGeneration) {
+    filteredServices = { key, items: matched };
+  }
   return matched;
 }
 

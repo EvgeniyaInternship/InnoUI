@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import Alert from '@mui/material/Alert';
@@ -56,7 +56,14 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
   const [referenceError, setReferenceError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
-  const requestKey = JSON.stringify({ filter, pageNumber, isCreating });
+  const [queryVersion, setQueryVersion] = useState(0);
+  const refreshOnLoad = useRef(false);
+  const requestKey = JSON.stringify({
+    filter,
+    pageNumber,
+    isCreating,
+    queryVersion,
+  });
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const isLoading = loadedKey !== requestKey;
   const isAdmin = account?.role === 1;
@@ -90,7 +97,9 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
 
   useEffect(() => {
     let isCurrent = true;
-    void loadServices(filter, pageNumber)
+    const refresh = refreshOnLoad.current;
+    refreshOnLoad.current = false;
+    void loadServices(filter, pageNumber, { refresh })
       .then((page) => {
         if (!isCurrent) {
           return;
@@ -133,8 +142,10 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
       return;
     }
     setError(null);
+    refreshOnLoad.current = true;
+    setQueryVersion((version) => version + 1);
     setPageNumber(0);
-    setFilter(draft);
+    setFilter({ ...draft });
   };
 
   const keepPrice = (value: string): string => {

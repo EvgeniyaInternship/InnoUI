@@ -17,6 +17,9 @@ export async function readAllPages<T>(
   options: ReadAllPagesOptions,
 ): Promise<T[]> {
   const first = await readPage(url, parseItem, options, 0);
+  if (!Number.isInteger(first.totalPages) || first.totalPages < 0) {
+    throw new Error(options.fallbackMessage);
+  }
   if (first.totalPages < 1) {
     if (first.items.length > 0) {
       throw new Error(options.fallbackMessage);

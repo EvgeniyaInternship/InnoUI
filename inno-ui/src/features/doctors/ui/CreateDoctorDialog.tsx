@@ -12,12 +12,7 @@ import { todayDateInputValue } from '@/shared/lib/iso-date';
 import { createDoctor } from '../api/doctors';
 import { loadOffices, loadSpecializations } from '@/shared/api/facility';
 import type { FacilityRecord } from '@/shared/api/facility';
-import {
-  emptyCreateDoctor,
-  isEmail,
-  isGuid,
-  isPhoneNumber,
-} from '../model/doctor';
+import { emptyCreateDoctor, isEmail, isPhoneNumber } from '../model/doctor';
 import type { CreateDoctorValues } from '../model/doctor';
 import {
   EditorForm,
@@ -53,13 +48,17 @@ export function CreateDoctorDialog({
       setOptionsError(null);
     }
   }
+  const officeIsListed = offices.some(
+    (office) => office.id === values.officeId,
+  );
+  const specializationIsListed = specializations.some(
+    (specialization) => specialization.id === values.specializationId,
+  );
   const canCreate =
     optionsReady &&
     optionsError === null &&
-    offices.length > 0 &&
-    specializations.length > 0 &&
-    values.officeId.length > 0 &&
-    values.specializationId.length > 0 &&
+    officeIsListed &&
+    specializationIsListed &&
     !isSaving;
 
   useEffect(() => {
@@ -74,6 +73,17 @@ export function CreateDoctorDialog({
         }
         setOffices(nextOffices);
         setSpecializations(nextSpecializations);
+        setValues((current) => ({
+          ...current,
+          officeId: nextOffices.some((office) => office.id === current.officeId)
+            ? current.officeId
+            : '',
+          specializationId: nextSpecializations.some(
+            (specialization) => specialization.id === current.specializationId,
+          )
+            ? current.specializationId
+            : '',
+        }));
         setOptionsReady(true);
       })
       .catch((loadError: unknown) => {
@@ -99,7 +109,7 @@ export function CreateDoctorDialog({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const message = validate(values);
+    const message = validate(values, offices, specializations);
     if (message !== null) {
       setError(message);
       return;
@@ -284,7 +294,11 @@ export function CreateDoctorDialog({
   );
 }
 
-function validate(values: CreateDoctorValues): string | null {
+function validate(
+  values: CreateDoctorValues,
+  offices: readonly FacilityRecord[],
+  specializations: readonly FacilityRecord[],
+): string | null {
   if (!isEmail(values.email.trim())) {
     return 'Invalid email format.';
   }
@@ -303,7 +317,13 @@ function validate(values: CreateDoctorValues): string | null {
   if (values.birthDate.length === 0 || values.workStartDate.length === 0) {
     return 'Birth date and work start date must be in the past.';
   }
-  if (!isGuid(values.officeId) || !isGuid(values.specializationId)) {
+  const officeIsListed = offices.some(
+    (office) => office.id === values.officeId,
+  );
+  const specializationIsListed = specializations.some(
+    (specialization) => specialization.id === values.specializationId,
+  );
+  if (!officeIsListed || !specializationIsListed) {
     return 'Choose an office and a specialization.';
   }
   return null;
