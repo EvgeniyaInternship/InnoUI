@@ -285,8 +285,6 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
       />
       <CreateDoctorDialog
         open={isCreating}
-        offices={offices}
-        specializations={specializations}
         onClose={() => setIsCreating(false)}
         onCreated={() => {
           setIsCreating(false);

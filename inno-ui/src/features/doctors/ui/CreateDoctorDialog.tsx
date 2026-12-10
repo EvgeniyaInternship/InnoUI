@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -10,6 +10,7 @@ import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
 import { createDoctor } from '../api/doctors';
+import { loadOffices, loadSpecializations } from '@/shared/api/facility';
 import type { FacilityRecord } from '@/shared/api/facility';
 import {
   emptyCreateDoctor,
@@ -28,22 +29,60 @@ import {
 
 type CreateDoctorDialogProps = {
   open: boolean;
-  offices: FacilityRecord[];
-  specializations: FacilityRecord[];
   onClose: () => void;
   onCreated: () => void;
 };
 
 export function CreateDoctorDialog({
   open,
-  offices,
-  specializations,
   onClose,
   onCreated,
 }: CreateDoctorDialogProps) {
   const [values, setValues] = useState<CreateDoctorValues>(emptyCreateDoctor);
+  const [offices, setOffices] = useState<FacilityRecord[]>([]);
+  const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
+  const [optionsError, setOptionsError] = useState<string | null>(null);
+  const [optionsReady, setOptionsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const canCreate =
+    optionsReady &&
+    optionsError === null &&
+    offices.length > 0 &&
+    specializations.length > 0 &&
+    values.officeId.length > 0 &&
+    values.specializationId.length > 0 &&
+    !isSaving;
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    let isCurrent = true;
+    setOptionsReady(false);
+    setOptionsError(null);
+    void Promise.all([loadOffices(), loadSpecializations()])
+      .then(([nextOffices, nextSpecializations]) => {
+        if (!isCurrent) {
+          return;
+        }
+        setOffices(nextOffices);
+        setSpecializations(nextSpecializations);
+        setOptionsReady(true);
+      })
+      .catch((loadError: unknown) => {
+        if (isCurrent) {
+          setOptionsError(
+            loadError instanceof Error
+              ? loadError.message
+              : 'Could not load offices and specializations.',
+          );
+        }
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [open]);
 
   const update =
     (name: keyof CreateDoctorValues) =>
@@ -209,6 +248,16 @@ export function CreateDoctorDialog({
               />
             </FieldGroup>
           </FieldGroups>
+          {!optionsReady && optionsError === null ? (
+            <Alert severity="info">Loading offices and specializations.</Alert>
+          ) : null}
+          {optionsError ? <Alert severity="error">{optionsError}</Alert> : null}
+          {optionsReady &&
+          (offices.length === 0 || specializations.length === 0) ? (
+            <Alert severity="error">
+              Offices and specializations are not available.
+            </Alert>
+          ) : null}
           {error ? <Alert severity="error">{error}</Alert> : null}
         </EditorForm>
       </DialogContent>
@@ -220,7 +269,7 @@ export function CreateDoctorDialog({
           type="submit"
           form="create-doctor-form"
           variant="contained"
-          disabled={isSaving}
+          disabled={!canCreate}
         >
           {isSaving ? 'Creating doctor' : 'Create doctor'}
         </Button>
