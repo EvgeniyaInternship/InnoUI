@@ -43,6 +43,7 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
   const [doctors, setDoctors] = useState<NamedDoctor[]>([]);
   const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [doctorError, setDoctorError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loadedServiceId, setLoadedServiceId] = useState<string | null>(null);
   const isLoading = loadedServiceId !== serviceId;
@@ -54,12 +55,13 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
       loadNamedDoctors(),
       loadSpecializations(),
     ])
-      .then(([nextService, doctors, nextSpecializations]) => {
+      .then(([nextService, namedDoctors, nextSpecializations]) => {
         if (!isCurrent) {
           return;
         }
         setService(nextService);
-        setDoctors(doctors);
+        setDoctors(namedDoctors.doctors);
+        setDoctorError(namedDoctors.nameError);
         setSpecializations(nextSpecializations);
         setOffers([nextService]);
         return loadServicesByTitle(nextService.title).then((sameTitle) => {
@@ -124,6 +126,7 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
         <Typography color="text.secondary">Loading this service.</Typography>
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
+      {doctorError ? <Alert severity="error">{doctorError}</Alert> : null}
       {service ? (
         <Summary style={{ opacity: service.isActive ? 1 : 0.6 }}>
           {service.isActive ? null : (
@@ -154,7 +157,9 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
                   );
                   return (
                     <TableRow key={offer.id}>
-                      <TableCell>{provider?.name ?? 'Doctor'}</TableCell>
+                      <TableCell>
+                        {provider?.name ?? (doctorError ? 'Unknown' : 'Doctor')}
+                      </TableCell>
                       <TableCell>{providerSpecialty}</TableCell>
                       <TableCell align="right">{`$${offer.price.toFixed(2)}`}</TableCell>
                       <TableCell>

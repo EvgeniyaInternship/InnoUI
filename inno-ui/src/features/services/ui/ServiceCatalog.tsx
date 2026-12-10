@@ -52,6 +52,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
   const [doctors, setDoctors] = useState<NamedDoctor[]>([]);
   const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [referenceError, setReferenceError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const requestKey = JSON.stringify({ filter, pageNumber, isCreating });
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
@@ -65,7 +66,8 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
         if (!isCurrent) {
           return;
         }
-        setDoctors(nextDoctors);
+        setDoctors(nextDoctors.doctors);
+        setReferenceError(nextDoctors.nameError);
         setSpecializations(nextSpecializations);
       },
     );
@@ -258,6 +260,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
           </FilterActions>
         </FilterFields>
       </FilterPanel>
+      {referenceError ? <Alert severity="error">{referenceError}</Alert> : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {isLoading ? (
         <Typography color="text.secondary">Loading services.</Typography>
