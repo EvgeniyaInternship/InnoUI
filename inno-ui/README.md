@@ -2,7 +2,7 @@
 
 React, Vite, and TypeScript client for the clinic. It talks to the Auth, Profiles, and Facility APIs. The screen is Material UI. The first view is the home page: a header, the main actions, and a footer.
 
-Target runtime: **Node.js 22** or later. Vite serves the app in development and builds the production bundle.
+Target runtime: **Node.js 22.22.0** or later. Vite serves the app in development and builds the production bundle. `react-router` requires that Node version.
 
 ## Source layout
 
