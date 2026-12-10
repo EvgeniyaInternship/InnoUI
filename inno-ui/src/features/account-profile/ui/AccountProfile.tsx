@@ -157,15 +157,14 @@ export function AccountProfile({
 }
 
 function StaffDetailsCard({ details }: { details: StaffDetails }) {
-  const [officeTitle, setOfficeTitle] = useState(details.officeId);
-  const [specializationTitle, setSpecializationTitle] = useState(
-    details.specializationId,
-  );
+  const [officeTitle, setOfficeTitle] = useState('');
+  const [specializationTitle, setSpecializationTitle] = useState('');
+  const [referenceError, setReferenceError] = useState<string | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
-    void Promise.all([loadOffices(), loadSpecializations()]).then(
-      ([offices, specializations]) => {
+    void Promise.all([loadOffices(), loadSpecializations()])
+      .then(([offices, specializations]) => {
         if (!isCurrent) {
           return;
         }
@@ -175,8 +174,18 @@ function StaffDetailsCard({ details }: { details: StaffDetails }) {
             recordTitle(specializations, details.specializationId),
           );
         }
-      },
-    );
+        setReferenceError(null);
+      })
+      .catch((loadError: unknown) => {
+        if (!isCurrent) {
+          return;
+        }
+        setReferenceError(
+          loadError instanceof Error
+            ? loadError.message
+            : 'Could not load offices and specializations.',
+        );
+      });
     return () => {
       isCurrent = false;
     };
@@ -187,6 +196,7 @@ function StaffDetailsCard({ details }: { details: StaffDetails }) {
       <Typography variant="h6" component="h2">
         Personal information
       </Typography>
+      {referenceError ? <Alert severity="error">{referenceError}</Alert> : null}
       <DetailList>
         <DetailRow>
           <DetailLabel>Birth date</DetailLabel>

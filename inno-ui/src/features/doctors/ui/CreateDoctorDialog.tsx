@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -10,6 +10,7 @@ import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
 import { createDoctor } from '../api/doctors';
+import { loadOffices, loadSpecializations } from '@/shared/api/facility';
 import type { FacilityRecord } from '@/shared/api/facility';
 import {
   emptyCreateDoctor,
@@ -28,22 +29,83 @@ import {
 
 type CreateDoctorDialogProps = {
   open: boolean;
-  offices: FacilityRecord[];
-  specializations: FacilityRecord[];
   onClose: () => void;
   onCreated: () => void;
 };
 
 export function CreateDoctorDialog({
   open,
-  offices,
-  specializations,
   onClose,
   onCreated,
 }: CreateDoctorDialogProps) {
   const [values, setValues] = useState<CreateDoctorValues>(emptyCreateDoctor);
+  const [offices, setOffices] = useState<FacilityRecord[]>([]);
+  const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
+  const [optionsError, setOptionsError] = useState<string | null>(null);
+  const [optionsReady, setOptionsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [trackedOpen, setTrackedOpen] = useState(open);
+  if (open !== trackedOpen) {
+    setTrackedOpen(open);
+    if (open) {
+      setOptionsReady(false);
+      setOptionsError(null);
+    }
+  }
+  const officeIsListed = offices.some(
+    (office) => isGuid(office.id) && office.id === values.officeId,
+  );
+  const specializationIsListed = specializations.some(
+    (specialization) =>
+      isGuid(specialization.id) &&
+      specialization.id === values.specializationId,
+  );
+  const canCreate =
+    optionsReady &&
+    optionsError === null &&
+    officeIsListed &&
+    specializationIsListed &&
+    !isSaving;
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    let isCurrent = true;
+    void Promise.all([loadOffices(), loadSpecializations()])
+      .then(([nextOffices, nextSpecializations]) => {
+        if (!isCurrent) {
+          return;
+        }
+        setOffices(nextOffices);
+        setSpecializations(nextSpecializations);
+        setValues((current) => ({
+          ...current,
+          officeId: nextOffices.some((office) => office.id === current.officeId)
+            ? current.officeId
+            : '',
+          specializationId: nextSpecializations.some(
+            (specialization) => specialization.id === current.specializationId,
+          )
+            ? current.specializationId
+            : '',
+        }));
+        setOptionsReady(true);
+      })
+      .catch((loadError: unknown) => {
+        if (isCurrent) {
+          setOptionsError(
+            loadError instanceof Error
+              ? loadError.message
+              : 'Could not load offices and specializations.',
+          );
+        }
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [open]);
 
   const update =
     (name: keyof CreateDoctorValues) =>
@@ -54,7 +116,7 @@ export function CreateDoctorDialog({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const message = validate(values);
+    const message = validate(values, offices, specializations);
     if (message !== null) {
       setError(message);
       return;
@@ -148,58 +210,36 @@ export function CreateDoctorDialog({
             </FieldGroup>
             <FieldGroup>
               <GroupTitle>Practice</GroupTitle>
-              {offices.length > 0 ? (
-                <TextField
-                  select
-                  label="Office"
-                  size="small"
-                  value={values.officeId}
-                  onChange={update('officeId')}
-                  required
-                  fullWidth
-                >
-                  {offices.map((office) => (
-                    <MenuItem key={office.id} value={office.id}>
-                      {office.title}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              ) : (
-                <TextField
-                  label="Office"
-                  size="small"
-                  value={values.officeId}
-                  onChange={update('officeId')}
-                  required
-                  fullWidth
-                />
-              )}
-              {specializations.length > 0 ? (
-                <TextField
-                  select
-                  label="Specialization"
-                  size="small"
-                  value={values.specializationId}
-                  onChange={update('specializationId')}
-                  required
-                  fullWidth
-                >
-                  {specializations.map((specialization) => (
-                    <MenuItem key={specialization.id} value={specialization.id}>
-                      {specialization.title}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              ) : (
-                <TextField
-                  label="Specialization"
-                  size="small"
-                  value={values.specializationId}
-                  onChange={update('specializationId')}
-                  required
-                  fullWidth
-                />
-              )}
+              <TextField
+                select
+                label="Office"
+                size="small"
+                value={values.officeId}
+                onChange={update('officeId')}
+                required
+                fullWidth
+              >
+                {offices.map((office) => (
+                  <MenuItem key={office.id} value={office.id}>
+                    {office.title}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="Specialization"
+                size="small"
+                value={values.specializationId}
+                onChange={update('specializationId')}
+                required
+                fullWidth
+              >
+                {specializations.map((specialization) => (
+                  <MenuItem key={specialization.id} value={specialization.id}>
+                    {specialization.title}
+                  </MenuItem>
+                ))}
+              </TextField>
             </FieldGroup>
             <FieldGroup>
               <GroupTitle>Dates</GroupTitle>
@@ -231,6 +271,16 @@ export function CreateDoctorDialog({
               />
             </FieldGroup>
           </FieldGroups>
+          {!optionsReady && optionsError === null ? (
+            <Alert severity="info">Loading offices and specializations.</Alert>
+          ) : null}
+          {optionsError ? <Alert severity="error">{optionsError}</Alert> : null}
+          {optionsReady &&
+          (offices.length === 0 || specializations.length === 0) ? (
+            <Alert severity="error">
+              Offices and specializations are not available.
+            </Alert>
+          ) : null}
           {error ? <Alert severity="error">{error}</Alert> : null}
         </EditorForm>
       </DialogContent>
@@ -242,7 +292,7 @@ export function CreateDoctorDialog({
           type="submit"
           form="create-doctor-form"
           variant="contained"
-          disabled={isSaving}
+          disabled={!canCreate}
         >
           {isSaving ? 'Creating doctor' : 'Create doctor'}
         </Button>
@@ -251,7 +301,11 @@ export function CreateDoctorDialog({
   );
 }
 
-function validate(values: CreateDoctorValues): string | null {
+function validate(
+  values: CreateDoctorValues,
+  offices: readonly FacilityRecord[],
+  specializations: readonly FacilityRecord[],
+): string | null {
   if (!isEmail(values.email.trim())) {
     return 'Invalid email format.';
   }
@@ -270,7 +324,15 @@ function validate(values: CreateDoctorValues): string | null {
   if (values.birthDate.length === 0 || values.workStartDate.length === 0) {
     return 'Birth date and work start date must be in the past.';
   }
-  if (!isGuid(values.officeId) || !isGuid(values.specializationId)) {
+  const officeIsListed = offices.some(
+    (office) => isGuid(office.id) && office.id === values.officeId,
+  );
+  const specializationIsListed = specializations.some(
+    (specialization) =>
+      isGuid(specialization.id) &&
+      specialization.id === values.specializationId,
+  );
+  if (!officeIsListed || !specializationIsListed) {
     return 'Choose an office and a specialization.';
   }
   return null;
