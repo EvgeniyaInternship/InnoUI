@@ -72,6 +72,12 @@ export const emptyServiceFilter: ServiceFilter = {
 
 export const servicePageSize = 9;
 
+let filteredServices: { key: string; items: DoctorService[] } | null = null;
+
+export function forgetFilteredServices(): void {
+  filteredServices = null;
+}
+
 export async function loadServices(
   filter: ServiceFilter,
   pageNumber: number,
@@ -106,28 +112,10 @@ export async function loadServices(
       totalPages: page.totalPages,
     };
   }
-  const items = await readAllPages(facilityServicesUrl, parseServiceDto, {
-    ...facilityHttpOptions,
-    query: params,
-    fallbackMessage: 'Could not load services.',
-  });
-  const minPrice = Number(filter.minPrice);
-  const maxPrice = Number(filter.maxPrice);
-  const matched = items.filter((item) => {
-    if (title.length > 0 && !item.title.toLowerCase().includes(title)) {
-      return false;
-    }
-    if (filter.minPrice.trim().length > 0 && item.price < minPrice) {
-      return false;
-    }
-    if (filter.maxPrice.trim().length > 0 && item.price > maxPrice) {
-      return false;
-    }
-    return true;
-  });
+  const matched = await loadMatchedServices(filter, params);
   const start = pageNumber * servicePageSize;
   return {
-    items: matched.slice(start, start + servicePageSize).map(toDoctorService),
+    items: matched.slice(start, start + servicePageSize),
     totalPages: Math.ceil(matched.length / servicePageSize),
   };
 }
@@ -194,6 +182,50 @@ export async function createService(
     },
   );
   requireData(response);
+}
+
+function filteredServiceKey(filter: ServiceFilter): string {
+  return JSON.stringify({
+    title: filter.title.trim().toLowerCase(),
+    isActive: filter.isActive,
+    doctorId: filter.doctorId,
+    minPrice: filter.minPrice.trim(),
+    maxPrice: filter.maxPrice.trim(),
+  });
+}
+
+async function loadMatchedServices(
+  filter: ServiceFilter,
+  params: URLSearchParams,
+): Promise<DoctorService[]> {
+  const key = filteredServiceKey(filter);
+  if (filteredServices?.key === key) {
+    return filteredServices.items;
+  }
+  const title = filter.title.trim().toLowerCase();
+  const minPrice = Number(filter.minPrice);
+  const maxPrice = Number(filter.maxPrice);
+  const items = await readAllPages(facilityServicesUrl, parseServiceDto, {
+    ...facilityHttpOptions,
+    query: params,
+    fallbackMessage: 'Could not load services.',
+  });
+  const matched = items
+    .filter((item) => {
+      if (title.length > 0 && !item.title.toLowerCase().includes(title)) {
+        return false;
+      }
+      if (filter.minPrice.trim().length > 0 && item.price < minPrice) {
+        return false;
+      }
+      if (filter.maxPrice.trim().length > 0 && item.price > maxPrice) {
+        return false;
+      }
+      return true;
+    })
+    .map(toDoctorService);
+  filteredServices = { key, items: matched };
+  return matched;
 }
 
 async function loadServicePage(

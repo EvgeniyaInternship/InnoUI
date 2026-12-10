@@ -12,6 +12,7 @@ import { navigateTo } from '@/shared/lib/use-route';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import {
   emptyServiceFilter,
+  forgetFilteredServices,
   loadNamedDoctors,
   loadServices,
 } from '../api/services';
@@ -324,6 +325,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
         doctors={doctors}
         onClose={() => setIsCreating(false)}
         onCreated={() => {
+          forgetFilteredServices();
           setIsCreating(false);
           setPageNumber(0);
           setFilter({ ...filter });
