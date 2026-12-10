@@ -68,6 +68,7 @@ export function DoctorAccountView({
 }: DoctorAccountViewProps) {
   const [doctor, setDoctor] = useState<DoctorSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [lookupError, setLookupError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [loadedDoctorId, setLoadedDoctorId] = useState<string | null>(null);
   const isLoading =
@@ -121,6 +122,7 @@ export function DoctorAccountView({
     let isCurrent = true;
     setServices([]);
     setServicesReady(false);
+    setLookupError(null);
     void loadOffices()
       .then((nextOffices) => {
         if (isCurrent) {
@@ -129,7 +131,10 @@ export function DoctorAccountView({
       })
       .catch((loadError: unknown) => {
         if (isCurrent) {
-          setError(readLoadError(loadError, 'Could not load offices.'));
+          setLookupError(
+            (current) =>
+              current ?? readLoadError(loadError, 'Could not load offices.'),
+          );
         }
       });
     void loadSpecializations()
@@ -140,7 +145,11 @@ export function DoctorAccountView({
       })
       .catch((loadError: unknown) => {
         if (isCurrent) {
-          setError(readLoadError(loadError, 'Could not load specializations.'));
+          setLookupError(
+            (current) =>
+              current ??
+              readLoadError(loadError, 'Could not load specializations.'),
+          );
         }
       });
     void loadDoctorServices(doctorRecordId)
@@ -153,7 +162,10 @@ export function DoctorAccountView({
       })
       .catch((loadError: unknown) => {
         if (isCurrent) {
-          setError(readLoadError(loadError, 'Could not load services.'));
+          setLookupError(
+            (current) =>
+              current ?? readLoadError(loadError, 'Could not load services.'),
+          );
         }
       });
     return () => {
@@ -218,6 +230,7 @@ export function DoctorAccountView({
         <Typography color="text.secondary">Loading this doctor.</Typography>
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
+      {lookupError ? <Alert severity="error">{lookupError}</Alert> : null}
       {doctor ? (
         <>
           {canEdit ? (
