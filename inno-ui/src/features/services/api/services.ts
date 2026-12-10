@@ -71,6 +71,7 @@ export const emptyServiceFilter: ServiceFilter = {
 };
 
 export const servicePageSize = 9;
+const nameRequestLimit = 6;
 
 let filteredServices: { key: string; items: DoctorService[] } | null = null;
 
@@ -152,15 +153,21 @@ export async function loadNamedDoctors(): Promise<NamedDoctorResult> {
     ...profilesHttpOptions,
     fallbackMessage: 'Could not load doctors.',
   });
-  const named = await Promise.all(doctors.map(readNamedDoctor));
-  const loaded = named.flatMap((doctor) => (doctor === null ? [] : [doctor]));
-  return {
-    doctors: loaded,
-    nameError:
-      loaded.length === named.length
-        ? null
-        : 'Could not load every doctor name.',
-  };
+  return nameDoctors(doctors);
+}
+
+export async function loadDoctorNames(
+  doctorIds: readonly string[],
+): Promise<NamedDoctorResult> {
+  const wanted = new Set(doctorIds);
+  if (wanted.size === 0) {
+    return { doctors: [], nameError: null };
+  }
+  const doctors = await readAllPages(doctorsUrl, parseDoctorDto, {
+    ...profilesHttpOptions,
+    fallbackMessage: 'Could not load doctors.',
+  });
+  return nameDoctors(doctors.filter((doctor) => wanted.has(doctor.id)));
 }
 
 export async function createService(
@@ -238,6 +245,41 @@ async function loadServicePage(
     parse: parsePagedResultDto(parseServiceDto),
   });
   return requireData(response);
+}
+
+async function nameDoctors(
+  doctors: readonly DoctorDto[],
+): Promise<NamedDoctorResult> {
+  const named = await mapWithLimit(doctors, nameRequestLimit, readNamedDoctor);
+  const loaded = named.flatMap((doctor) => (doctor === null ? [] : [doctor]));
+  return {
+    doctors: loaded,
+    nameError:
+      loaded.length === named.length
+        ? null
+        : 'Could not load every doctor name.',
+  };
+}
+
+async function mapWithLimit<T, TResult>(
+  items: readonly T[],
+  limit: number,
+  mapItem: (item: T) => Promise<TResult>,
+): Promise<TResult[]> {
+  const results = new Array<TResult>(items.length);
+  let nextIndex = 0;
+  const workerCount = Math.min(limit, items.length);
+  async function takeNext(): Promise<void> {
+    const index = nextIndex;
+    if (index >= items.length) {
+      return;
+    }
+    nextIndex += 1;
+    results[index] = await mapItem(items[index]);
+    await takeNext();
+  }
+  await Promise.all(Array.from({ length: workerCount }, () => takeNext()));
+  return results;
 }
 
 async function readNamedDoctor(doctor: DoctorDto): Promise<NamedDoctor | null> {

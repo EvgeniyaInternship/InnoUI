@@ -15,7 +15,7 @@ import { servicesPath } from '@/shared/config/routes';
 import { navigateTo } from '@/shared/lib/use-route';
 import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
 import {
-  loadNamedDoctors,
+  loadDoctorNames,
   loadService,
   loadServicesByTitle,
 } from '../api/services';
@@ -100,21 +100,6 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
           setLoadedServiceId(serviceId);
         }
       });
-    void loadNamedDoctors()
-      .then((nextDoctors) => {
-        if (!isCurrent) {
-          return;
-        }
-        setDoctors(nextDoctors.doctors);
-        if (nextDoctors.nameError !== null) {
-          setDoctorError(nextDoctors.nameError);
-        }
-      })
-      .catch((loadError: unknown) => {
-        if (isCurrent) {
-          setDoctorError(readLoadError(loadError, 'Could not load doctors.'));
-        }
-      });
     void loadSpecializations()
       .then((nextSpecializations) => {
         if (isCurrent) {
@@ -132,6 +117,31 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
       isCurrent = false;
     };
   }, [serviceId]);
+
+  const offerDoctorIds = offers.map((offer) => offer.doctorId).join('\n');
+
+  useEffect(() => {
+    if (offerDoctorIds.length === 0) {
+      return;
+    }
+    let isCurrent = true;
+    void loadDoctorNames(offerDoctorIds.split('\n'))
+      .then((named) => {
+        if (!isCurrent) {
+          return;
+        }
+        setDoctors(named.doctors);
+        setDoctorError(named.nameError);
+      })
+      .catch((loadError: unknown) => {
+        if (isCurrent) {
+          setDoctorError(readLoadError(loadError, 'Could not load doctors.'));
+        }
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [offerDoctorIds]);
 
   const doctor = doctors.find((item) => item.id === service?.doctorId) ?? null;
   const specialization = recordTitle(
