@@ -45,6 +45,14 @@ export function CreateDoctorDialog({
   const [optionsReady, setOptionsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [trackedOpen, setTrackedOpen] = useState(open);
+  if (open !== trackedOpen) {
+    setTrackedOpen(open);
+    if (open) {
+      setOptionsReady(false);
+      setOptionsError(null);
+    }
+  }
   const canCreate =
     optionsReady &&
     optionsError === null &&
@@ -59,8 +67,6 @@ export function CreateDoctorDialog({
       return;
     }
     let isCurrent = true;
-    setOptionsReady(false);
-    setOptionsError(null);
     void Promise.all([loadOffices(), loadSpecializations()])
       .then(([nextOffices, nextSpecializations]) => {
         if (!isCurrent) {

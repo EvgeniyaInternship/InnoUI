@@ -114,15 +114,21 @@ export function DoctorAccountView({
   }, [account, doctorId, isSessionReady]);
 
   const doctorRecordId = doctor?.id ?? null;
+  const [trackedDoctorRecordId, setTrackedDoctorRecordId] = useState<
+    string | null
+  >(doctorRecordId);
+  if (doctorRecordId !== trackedDoctorRecordId) {
+    setTrackedDoctorRecordId(doctorRecordId);
+    setServices([]);
+    setServicesReady(false);
+    setLookupError(null);
+  }
 
   useEffect(() => {
     if (doctorRecordId === null) {
       return;
     }
     let isCurrent = true;
-    setServices([]);
-    setServicesReady(false);
-    setLookupError(null);
     void loadOffices()
       .then((nextOffices) => {
         if (isCurrent) {

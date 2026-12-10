@@ -54,10 +54,9 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
   const [offersError, setOffersError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loadedServiceId, setLoadedServiceId] = useState<string | null>(null);
-  const isLoading = loadedServiceId !== serviceId;
-
-  useEffect(() => {
-    let isCurrent = true;
+  const [trackedServiceId, setTrackedServiceId] = useState(serviceId);
+  if (serviceId !== trackedServiceId) {
+    setTrackedServiceId(serviceId);
     setService(null);
     setOffers([]);
     setDoctors([]);
@@ -67,6 +66,11 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
     setSpecializationError(null);
     setOffersError(null);
     setLoadedServiceId(null);
+  }
+  const isLoading = loadedServiceId !== serviceId;
+
+  useEffect(() => {
+    let isCurrent = true;
     void loadService(serviceId)
       .then((nextService) => {
         if (!isCurrent) {
