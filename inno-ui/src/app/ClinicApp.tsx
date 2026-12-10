@@ -1,5 +1,12 @@
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Outlet, ScrollRestoration, useNavigate } from 'react-router';
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router';
 import { homePath } from '@/shared/config/routes';
 import { authLogoutUrl } from '@/shared/config/auth';
 import {
@@ -66,13 +73,17 @@ export function ClinicApp() {
           onSignIn={() => setIsAccountAccessOpen(true)}
           onLogout={logOut}
         />
-        <PageMain>
-          <Suspense fallback={<PageStatus>Loading</PageStatus>}>
+        <PageMain data-outlet="">
+          <Suspense
+            fallback={
+              <PageStatus data-page-status="loading">Loading</PageStatus>
+            }
+          >
             <Outlet />
           </Suspense>
         </PageMain>
         <Bottom />
-        <ScrollRestoration />
+        <DelayedScrollRestoration />
         <AccountAccessDialog
           open={isAccountAccessOpen}
           onClose={() => setIsAccountAccessOpen(false)}
@@ -80,4 +91,100 @@ export function ClinicApp() {
       </PageRoot>
     </ClinicSessionProvider>
   );
+}
+
+const scrollStorageKey = 'react-router-scroll-positions';
+
+function DelayedScrollRestoration() {
+  const location = useLocation();
+  useEffect(() => {
+    window.history.scrollRestoration = 'manual';
+    return () => {
+      window.history.scrollRestoration = 'auto';
+    };
+  }, []);
+  useEffect(() => {
+    const savePosition = (): void => {
+      writeScrollPosition(location.key, window.scrollY);
+    };
+    window.addEventListener('pagehide', savePosition);
+    return () => {
+      window.removeEventListener('pagehide', savePosition);
+    };
+  }, [location.key]);
+  useLayoutEffect(() => {
+    const saved = readScrollPositions()[location.key];
+    let didRestore = false;
+    let isCurrent = true;
+    const tryRestore = (): void => {
+      if (!isCurrent || didRestore) {
+        return;
+      }
+      if (saved === undefined) {
+        window.scrollTo(0, 0);
+        didRestore = true;
+        return;
+      }
+      const isLoading =
+        document.querySelector('[data-page-status="loading"]') !== null;
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (isLoading || (saved > 0 && maxScroll + 1 < saved)) {
+        return;
+      }
+      window.scrollTo(0, saved);
+      didRestore = true;
+    };
+    tryRestore();
+    const observer = new ResizeObserver(tryRestore);
+    observer.observe(document.documentElement);
+    const outlet = document.querySelector('[data-outlet]');
+    const mutations = new MutationObserver(tryRestore);
+    if (outlet !== null) {
+      mutations.observe(outlet, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+    }
+    return () => {
+      isCurrent = false;
+      observer.disconnect();
+      mutations.disconnect();
+      writeScrollPosition(location.key, window.scrollY);
+    };
+  }, [location.key]);
+  return null;
+}
+
+function readScrollPositions(): Record<string, number> {
+  try {
+    const stored = sessionStorage.getItem(scrollStorageKey);
+    if (stored === null) {
+      return {};
+    }
+    const parsed: unknown = JSON.parse(stored);
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      Array.isArray(parsed)
+    ) {
+      return {};
+    }
+    const positions: Record<string, number> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        positions[key] = value;
+      }
+    }
+    return positions;
+  } catch {
+    return {};
+  }
+}
+
+function writeScrollPosition(key: string, position: number): void {
+  const positions = readScrollPositions();
+  positions[key] = position;
+  sessionStorage.setItem(scrollStorageKey, JSON.stringify(positions));
 }
