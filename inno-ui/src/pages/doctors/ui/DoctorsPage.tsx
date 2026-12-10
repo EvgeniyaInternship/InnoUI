@@ -9,6 +9,7 @@ export function DoctorsPage() {
   if (doctorId !== undefined) {
     return (
       <DoctorAccountView
+        key={doctorId}
         doctorId={doctorId}
         account={account}
         isSessionReady={isSessionReady}
