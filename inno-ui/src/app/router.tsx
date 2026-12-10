@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, Outlet } from 'react-router';
+import type { RouteObject } from 'react-router';
 import { MainPage } from '@/pages/main/ui/MainPage';
 import {
   accountPath,
@@ -13,23 +14,27 @@ import { ClinicApp } from './ClinicApp';
 import { DoctorsPage, ServicesPage } from './lazy-pages';
 import { RouteError } from './RouteError';
 
-export const router = createBrowserRouter([
-  {
-    element: <ClinicApp />,
-    children: [
-      {
-        element: <Outlet />,
-        errorElement: <RouteError />,
-        children: [
-          { index: true, element: <MainPage /> },
-          { path: accountPath, element: <AccountRoute /> },
-          { path: doctorsPath, element: <DoctorsPage /> },
-          { path: doctorAccountPattern, element: <DoctorsPage /> },
-          { path: servicesPath, element: <ServicesPage /> },
-          { path: servicePattern, element: <ServicesPage /> },
-          { path: '*', element: <Navigate to={homePath} replace /> },
-        ],
-      },
-    ],
-  },
-]);
+export function createClinicRoutes(): RouteObject[] {
+  return [
+    {
+      element: <ClinicApp />,
+      children: [
+        {
+          element: <Outlet />,
+          errorElement: <RouteError />,
+          children: [
+            { index: true, element: <MainPage /> },
+            { path: accountPath, element: <AccountRoute /> },
+            { path: doctorsPath, element: <DoctorsPage /> },
+            { path: doctorAccountPattern, element: <DoctorsPage /> },
+            { path: servicesPath, element: <ServicesPage /> },
+            { path: servicePattern, element: <ServicesPage /> },
+            { path: '*', element: <Navigate to={homePath} replace /> },
+          ],
+        },
+      ],
+    },
+  ];
+}
+
+export const router = createBrowserRouter(createClinicRoutes());
