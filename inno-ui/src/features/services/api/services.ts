@@ -49,6 +49,11 @@ export type NamedDoctor = {
   specializationId: string;
 };
 
+export type NamedDoctorResult = {
+  doctors: NamedDoctor[];
+  nameError: string | null;
+};
+
 export type CreateServiceValues = {
   title: string;
   description: string;
@@ -154,12 +159,20 @@ export async function loadService(serviceId: string): Promise<DoctorService> {
   return toDoctorService(requireData(response));
 }
 
-export async function loadNamedDoctors(): Promise<NamedDoctor[]> {
+export async function loadNamedDoctors(): Promise<NamedDoctorResult> {
   const doctors = await readAllPages(doctorsUrl, parseDoctorDto, {
     ...profilesHttpOptions,
     fallbackMessage: 'Could not load doctors.',
   });
-  return Promise.all(doctors.map(readNamedDoctor));
+  const named = await Promise.all(doctors.map(readNamedDoctor));
+  const loaded = named.flatMap((doctor) => (doctor === null ? [] : [doctor]));
+  return {
+    doctors: loaded,
+    nameError:
+      loaded.length === named.length
+        ? null
+        : 'Could not load every doctor name.',
+  };
 }
 
 export async function createService(
@@ -195,16 +208,21 @@ async function loadServicePage(
   return requireData(response);
 }
 
-async function readNamedDoctor(doctor: DoctorDto): Promise<NamedDoctor> {
+async function readNamedDoctor(doctor: DoctorDto): Promise<NamedDoctor | null> {
   const accountResponse = await httpClient.get<DoctorAccountDto>(
     buildUrl(accountUrl, { path: doctor.accountId }),
     { ...facilityHttpOptions, parse: parseDoctorAccountDto },
   );
-  const account = accountResponse.ok ? accountResponse.data : null;
-  const name = account === null ? '' : formatPersonName(account);
+  if (!accountResponse.ok || accountResponse.data === null) {
+    return null;
+  }
+  const name = formatPersonName(accountResponse.data);
+  if (name.length === 0) {
+    return null;
+  }
   return {
     id: doctor.id,
-    name: name.length > 0 ? name : 'Doctor',
+    name,
     specializationId: doctor.specializationId,
   };
 }

@@ -102,8 +102,12 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
       });
     void loadNamedDoctors()
       .then((nextDoctors) => {
-        if (isCurrent) {
-          setDoctors(nextDoctors);
+        if (!isCurrent) {
+          return;
+        }
+        setDoctors(nextDoctors.doctors);
+        if (nextDoctors.nameError !== null) {
+          setDoctorError(nextDoctors.nameError);
         }
       })
       .catch((loadError: unknown) => {

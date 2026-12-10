@@ -67,10 +67,10 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
         if (!isCurrent) {
           return;
         }
-        setDoctors(nextDoctors);
+        setDoctors(nextDoctors.doctors);
         setSpecializations(nextSpecializations);
         setNamesReady(true);
-        setReferenceError(null);
+        setReferenceError(nextDoctors.nameError);
       })
       .catch((loadError: unknown) => {
         if (!isCurrent) {
