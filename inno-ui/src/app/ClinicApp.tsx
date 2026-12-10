@@ -29,9 +29,7 @@ export function ClinicApp() {
       if (!isCurrent) {
         return;
       }
-      if (nextAccount !== null) {
-        setAccount(nextAccount);
-      }
+      setAccount(nextAccount);
       setIsSessionReady(true);
     });
     return () => {
