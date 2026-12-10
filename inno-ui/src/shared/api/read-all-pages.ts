@@ -17,7 +17,13 @@ export async function readAllPages<T>(
   options: ReadAllPagesOptions,
 ): Promise<T[]> {
   const first = await readPage(url, parseItem, options, 0);
-  const pageCount = Math.max(first.totalPages, 1);
+  if (first.totalPages < 1) {
+    if (first.items.length > 0) {
+      throw new Error(options.fallbackMessage);
+    }
+    return [];
+  }
+  const pageCount = first.totalPages;
   if (pageCount === 1) {
     return [...first.items];
   }

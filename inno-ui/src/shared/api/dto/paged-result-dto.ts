@@ -17,16 +17,18 @@ export function parsePagedResultDto<T>(
       return null;
     }
     const itemsValue = readField(record, 'items');
-    const items = Array.isArray(itemsValue)
-      ? itemsValue.flatMap((item) => {
-          const parsed = parseItem(item);
-          return parsed === null ? [] : [parsed];
-        })
-      : [];
+    const totalPages = readNumber(readField(record, 'totalPages'));
+    if (!Array.isArray(itemsValue) || totalPages === null) {
+      return null;
+    }
+    const items = itemsValue.flatMap((item) => {
+      const parsed = parseItem(item);
+      return parsed === null ? [] : [parsed];
+    });
     return {
       items,
       totalCount: readNumber(readField(record, 'totalCount')) ?? items.length,
-      totalPages: readNumber(readField(record, 'totalPages')) ?? 0,
+      totalPages,
       pageNumber: readNumber(readField(record, 'pageNumber')) ?? 0,
       pageSize: readNumber(readField(record, 'pageSize')) ?? items.length,
     };
