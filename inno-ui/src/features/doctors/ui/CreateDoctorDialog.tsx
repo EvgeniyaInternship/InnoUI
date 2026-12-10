@@ -12,7 +12,12 @@ import { todayDateInputValue } from '@/shared/lib/iso-date';
 import { createDoctor } from '../api/doctors';
 import { loadOffices, loadSpecializations } from '@/shared/api/facility';
 import type { FacilityRecord } from '@/shared/api/facility';
-import { emptyCreateDoctor, isEmail, isPhoneNumber } from '../model/doctor';
+import {
+  emptyCreateDoctor,
+  isEmail,
+  isGuid,
+  isPhoneNumber,
+} from '../model/doctor';
 import type { CreateDoctorValues } from '../model/doctor';
 import {
   EditorForm,
@@ -49,10 +54,12 @@ export function CreateDoctorDialog({
     }
   }
   const officeIsListed = offices.some(
-    (office) => office.id === values.officeId,
+    (office) => isGuid(office.id) && office.id === values.officeId,
   );
   const specializationIsListed = specializations.some(
-    (specialization) => specialization.id === values.specializationId,
+    (specialization) =>
+      isGuid(specialization.id) &&
+      specialization.id === values.specializationId,
   );
   const canCreate =
     optionsReady &&
@@ -318,10 +325,12 @@ function validate(
     return 'Birth date and work start date must be in the past.';
   }
   const officeIsListed = offices.some(
-    (office) => office.id === values.officeId,
+    (office) => isGuid(office.id) && office.id === values.officeId,
   );
   const specializationIsListed = specializations.some(
-    (specialization) => specialization.id === values.specializationId,
+    (specialization) =>
+      isGuid(specialization.id) &&
+      specialization.id === values.specializationId,
   );
   if (!officeIsListed || !specializationIsListed) {
     return 'Choose an office and a specialization.';
