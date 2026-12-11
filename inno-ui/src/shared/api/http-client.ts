@@ -1,3 +1,9 @@
+import { authRefreshUrl } from '@/shared/config/auth';
+import {
+  hasStoredSession,
+  refreshSignedInSession,
+} from '@/shared/session/refresh-session';
+
 export type EmptySuccess = {
   success: true;
 };
@@ -75,6 +81,7 @@ async function send<T>(
   url: string,
   body: object | undefined,
   options?: HttpOptions<T>,
+  attempt = 0,
 ): Promise<HttpResult<T>> {
   const headers = new Headers({ Accept: 'application/json' });
   if (body !== undefined) {
@@ -87,11 +94,18 @@ async function send<T>(
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    return await readResponse<T>(
+    const result = await readResponse<T>(
       response,
       options?.fallbackMessage ?? defaultFallbackMessage,
       options?.parse,
     );
+    if (canRenewSession(result.status, url, options?.credentials, attempt)) {
+      const renewed = await refreshSignedInSession();
+      if (renewed) {
+        return send(method, url, body, options, attempt + 1);
+      }
+    }
+    return result;
   } catch {
     return {
       ok: false,
@@ -100,6 +114,21 @@ async function send<T>(
       message: options?.networkMessage ?? defaultNetworkMessage,
     };
   }
+}
+
+function canRenewSession(
+  status: number,
+  url: string,
+  credentials: RequestCredentials | undefined,
+  attempt: number,
+): boolean {
+  return (
+    status === 401 &&
+    attempt === 0 &&
+    credentials !== 'omit' &&
+    url !== authRefreshUrl &&
+    hasStoredSession()
+  );
 }
 
 async function readResponse<T>(

@@ -14,13 +14,13 @@ export const ActionCard = styled(Button)(({ theme }) => ({
   whiteSpace: 'normal',
   color: theme.palette.text.primary,
   backgroundColor: theme.palette.background.paper,
-  border: `1px solid ${theme.palette.divider}`,
+  border: theme.layout.hairline(theme.palette.divider),
   borderRadius: theme.shape.borderRadius,
-  boxShadow: 'none',
+  boxShadow: theme.layout.none,
   '&:hover': {
     backgroundColor: theme.palette.primary.light,
     borderColor: theme.palette.primary.main,
-    boxShadow: 'none',
+    boxShadow: theme.layout.none,
   },
 })) as typeof Button;
 
@@ -28,7 +28,7 @@ export const ActionIcon = styled('span')(({ theme }) => ({
   display: 'inline-flex',
   color: theme.palette.primary.main,
   '& svg': {
-    fontSize: 28,
+    fontSize: theme.layout.icon.action,
   },
 }));
 

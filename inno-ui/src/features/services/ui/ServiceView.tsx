@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -13,38 +12,47 @@ import { loadSpecializations, recordTitle } from '@/shared/api/facility';
 import type { DoctorService, FacilityRecord } from '@/shared/api/facility';
 import { Link } from 'react-router';
 import { servicesPath } from '@/shared/config/routes';
+import {
+  BackButton,
+  PageSection as ServicePage,
+} from '@/shared/ui/page-section/page-section.styles';
 import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
 import {
+  adminRole,
   loadDoctorNames,
+  loadNamedDoctors,
   loadService,
   loadServicesByTitle,
 } from '../api/services';
 import type { NamedDoctor } from '../api/services';
+import type { SignedInAccount } from '@/shared/session/signed-in-account';
+import { ServiceEditor } from './ServiceEditor';
 import {
-  BackButton,
+  AppointmentButton,
   Description,
-  Heading,
-  NameRow,
   PriceLine,
   ProviderTable,
-  ServicePage,
+  ServiceHeader,
+  ServiceTitle,
+  SpecialtyLine,
   SpecialtyMark,
   Summary,
-  TitleRow,
 } from './Services.styles';
 
 type ServiceViewProps = {
   serviceId: string;
+  account: SignedInAccount | null;
 };
 
 function readLoadError(loadError: unknown, fallback: string): string {
   return loadError instanceof Error ? loadError.message : fallback;
 }
 
-export function ServiceView({ serviceId }: ServiceViewProps) {
+export function ServiceView({ serviceId, account }: ServiceViewProps) {
   const [service, setService] = useState<DoctorService | null>(null);
   const [offers, setOffers] = useState<DoctorService[]>([]);
   const [doctors, setDoctors] = useState<NamedDoctor[]>([]);
+  const [editorDoctors, setEditorDoctors] = useState<NamedDoctor[]>([]);
   const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
   const [serviceError, setServiceError] = useState<string | null>(null);
   const [doctorError, setDoctorError] = useState<string | null>(null);
@@ -60,6 +68,7 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
     setService(null);
     setOffers([]);
     setDoctors([]);
+    setEditorDoctors([]);
     setSpecializations([]);
     setServiceError(null);
     setDoctorError(null);
@@ -147,6 +156,29 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
     };
   }, [offerDoctorIds]);
 
+  const isAdmin = account?.role === adminRole;
+
+  useEffect(() => {
+    if (!isAdmin) {
+      return;
+    }
+    let isCurrent = true;
+    void loadNamedDoctors()
+      .then((named) => {
+        if (isCurrent) {
+          setEditorDoctors(named.doctors);
+        }
+      })
+      .catch(() => {
+        if (isCurrent) {
+          setEditorDoctors([]);
+        }
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [isAdmin]);
+
   const doctor = doctors.find((item) => item.id === service?.doctorId) ?? null;
   const specialization = recordTitle(
     specializations,
@@ -155,7 +187,7 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
 
   return (
     <ServicePage>
-      <TitleRow>
+      <ServiceHeader>
         <BackButton
           component={Link}
           to={servicesPath}
@@ -163,35 +195,44 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
         >
           Back
         </BackButton>
-        <Heading>
-          <NameRow>
-            <SpecialtyMark aria-hidden="true">
-              <SpecializationIcon title={specialization} />
-            </SpecialtyMark>
-            <Typography variant="h4" component="h1">
-              {service?.title ?? 'Service'}
-            </Typography>
-            {service ? (
-              <PriceLine>{`$${service.price.toFixed(2)}`}</PriceLine>
-            ) : null}
-          </NameRow>
-          {specializationError ? (
-            <Alert severity="error">{specializationError}</Alert>
-          ) : specialization.length > 0 ? (
+        <ServiceTitle>{service?.title ?? 'Service'}</ServiceTitle>
+        <SpecialtyLine>
+          <SpecialtyMark aria-hidden="true">
+            <SpecializationIcon title={specialization} />
+          </SpecialtyMark>
+          {specialization.length > 0 ? (
             <Typography color="text.secondary">{specialization}</Typography>
           ) : null}
-        </Heading>
-      </TitleRow>
+        </SpecialtyLine>
+        {service ? (
+          <PriceLine>{`$${service.price.toFixed(2)}`}</PriceLine>
+        ) : null}
+      </ServiceHeader>
+      {specializationError ? (
+        <Alert severity="error">{specializationError}</Alert>
+      ) : null}
       {isLoading ? (
         <Typography color="text.secondary">Loading this service.</Typography>
       ) : null}
       {serviceError ? <Alert severity="error">{serviceError}</Alert> : null}
+      {service && isAdmin ? (
+        <ServiceEditor
+          service={service}
+          doctors={editorDoctors}
+          onSaved={(saved) => {
+            setService(saved);
+            setOffers((current) =>
+              current.map((offer) => (offer.id === saved.id ? saved : offer)),
+            );
+          }}
+        />
+      ) : null}
       {service ? (
-        <Summary style={{ opacity: service.isActive ? 1 : 0.6 }}>
-          {service.isActive ? null : (
+        <Summary inactive={!service.isActive}>
+          {isAdmin || service.isActive ? null : (
             <Chip label="Unavailable yet" size="small" />
           )}
-          <Description>{service.description}</Description>
+          {isAdmin ? null : <Description>{service.description}</Description>}
           <Typography variant="h6" component="h2">
             Doctors who provide this service
           </Typography>
@@ -232,16 +273,15 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
               </TableBody>
             </Table>
           </ProviderTable>
-          <Button
+          <AppointmentButton
             type="button"
             variant="contained"
-            sx={{ alignSelf: 'flex-end' }}
             onClick={() =>
               setNotice('Creating an appointment is not connected yet.')
             }
           >
             Create an appointment
-          </Button>
+          </AppointmentButton>
           {notice ? <Alert severity="info">{notice}</Alert> : null}
         </Summary>
       ) : null}

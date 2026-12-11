@@ -22,6 +22,7 @@ export type ServiceDto = {
   readonly title: string;
   readonly description: string;
   readonly price: number;
+  readonly durationMinutes: number;
   readonly isActive: boolean;
   readonly doctorId: string;
 };
@@ -30,6 +31,17 @@ export type CreateServiceDto = {
   readonly title: string;
   readonly description: string;
   readonly price: number;
+  readonly durationMinutes: number;
+  readonly isActive: boolean;
+  readonly doctorId: string;
+};
+
+export type UpdateServiceDto = {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly price: number;
+  readonly durationMinutes: number;
   readonly isActive: boolean;
   readonly doctorId: string;
 };
@@ -72,10 +84,20 @@ export function parseServiceDto(value: unknown): ServiceDto | null {
   const title = readString(record, 'title');
   const description = readString(record, 'description') ?? '';
   const price = readNumber(readField(record, 'price'));
+  const durationMinutes = readNumber(readField(record, 'durationMinutes'));
   const isActive = readBoolean(readField(record, 'isActive'));
   const doctorId = readString(record, 'doctorId') ?? '';
   if (id === null || title === null || price === null || isActive === null) {
     return null;
   }
-  return { id, title, description, price, isActive, doctorId };
+  return {
+    id,
+    title,
+    description,
+    price,
+    durationMinutes:
+      durationMinutes !== null && durationMinutes > 0 ? durationMinutes : 30,
+    isActive,
+    doctorId,
+  };
 }

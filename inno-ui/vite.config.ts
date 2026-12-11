@@ -27,6 +27,32 @@ export default defineConfig(({ command, mode }) => {
       command === 'serve' && !isTest
         ? {
             proxy: {
+              '/auth': {
+                target: readEnv(env, 'VITE_AUTH_API_URL'),
+                changeOrigin: true,
+                rewrite: (requestPath) => requestPath.replace(/^\/auth/, ''),
+                configure: (proxy) => {
+                  proxy.on('proxyReq', (proxyReq, request) => {
+                    if (!request.url?.includes('/Auth/refresh-token')) {
+                      return;
+                    }
+                    const refreshToken = readCookie(
+                      request.headers.cookie,
+                      'refreshToken',
+                    );
+                    if (refreshToken === null) {
+                      return;
+                    }
+                    const body = JSON.stringify({ refreshToken });
+                    proxyReq.setHeader('Content-Type', 'application/json');
+                    proxyReq.setHeader(
+                      'Content-Length',
+                      Buffer.byteLength(body),
+                    );
+                    proxyReq.write(body);
+                  });
+                },
+              },
               '/profiles': {
                 target: readEnv(env, 'PROFILES_PROXY_TARGET'),
                 changeOrigin: true,
@@ -44,6 +70,19 @@ export default defineConfig(({ command, mode }) => {
         : undefined,
   };
 });
+
+function readCookie(header: string | undefined, name: string): string | null {
+  if (header === undefined) {
+    return null;
+  }
+  for (const part of header.split(';')) {
+    const [rawName, ...rawValue] = part.trim().split('=');
+    if (rawName === name) {
+      return decodeURIComponent(rawValue.join('='));
+    }
+  }
+  return null;
+}
 
 function readEnv(env: Record<string, string>, name: string): string {
   const value = env[name];

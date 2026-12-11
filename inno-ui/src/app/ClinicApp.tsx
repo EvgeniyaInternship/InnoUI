@@ -10,6 +10,10 @@ import { Outlet, useLocation, useNavigate } from 'react-router';
 import { homePath } from '@/shared/config/routes';
 import { authLogoutUrl } from '@/shared/config/auth';
 import {
+  refreshSignedInSession,
+  sessionRefreshIntervalMs,
+} from '@/shared/session/refresh-session';
+import {
   clearSignedInAccount,
   loadSignedInAccount,
   readSignedInAccount,
@@ -29,6 +33,27 @@ export function ClinicApp() {
   const [account, setAccount] = useState<SignedInAccount | null>(
     readSignedInAccount,
   );
+
+  useEffect(() => {
+    if (account === null) {
+      return;
+    }
+    const renew = (): void => {
+      void refreshSignedInSession();
+    };
+    renew();
+    const timer = window.setInterval(renew, sessionRefreshIntervalMs);
+    const renewWhenVisible = (): void => {
+      if (document.visibilityState === 'visible') {
+        renew();
+      }
+    };
+    document.addEventListener('visibilitychange', renewWhenVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', renewWhenVisible);
+    };
+  }, [account]);
 
   useEffect(() => {
     let isCurrent = true;

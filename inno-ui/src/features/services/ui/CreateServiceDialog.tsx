@@ -6,18 +6,22 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import NotesOutlinedIcon from '@mui/icons-material/NotesOutlined';
+import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
+import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
+import TitleOutlinedIcon from '@mui/icons-material/TitleOutlined';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Switch from '@mui/material/Switch';
-import TextField from '@mui/material/TextField';
 import { createService } from '../api/services';
 import type { NamedDoctor } from '../api/services';
+import { FieldGroup } from '@/shared/ui/editor-fields/FieldGroup';
 import {
+  ControlRow,
   EditorForm,
-  FieldGroup,
-  GroupTitle,
   WideControl,
-} from './Services.styles';
+} from '@/shared/ui/editor-fields/editor-fields.styles';
+import { IconField } from '@/shared/ui/form-grid/IconField';
 
 type CreateServiceDialogProps = {
   open: boolean;
@@ -92,19 +96,17 @@ export function CreateServiceDialog({
       <DialogTitle>Create service</DialogTitle>
       <DialogContent sx={{ paddingTop: 1 }}>
         <EditorForm id="create-service-form" onSubmit={handleSubmit}>
-          <FieldGroup>
-            <GroupTitle>Service</GroupTitle>
-            <TextField
+          <FieldGroup title="Service">
+            <IconField
+              icon={TitleOutlinedIcon}
               label="Title"
-              size="small"
               value={values.title}
               onChange={update('title')}
               required
-              fullWidth
             />
-            <TextField
+            <IconField
+              icon={PaymentsOutlinedIcon}
               label="Price"
-              size="small"
               type="number"
               value={values.price}
               slotProps={{ htmlInput: { min: 0 } }}
@@ -119,52 +121,52 @@ export function CreateServiceDialog({
                 update('price')(event);
               }}
               required
-              fullWidth
             />
             <WideControl>
-              <TextField
+              <IconField
+                icon={NotesOutlinedIcon}
                 label="Description"
-                size="small"
                 value={values.description}
                 onChange={update('description')}
                 required
-                fullWidth
                 multiline
                 minRows={2}
               />
             </WideControl>
           </FieldGroup>
-          <FieldGroup>
-            <GroupTitle>Assignment</GroupTitle>
-            <TextField
-              select
-              label="Doctor"
-              size="small"
-              value={values.doctorId}
-              onChange={update('doctorId')}
-              required
-              fullWidth
-            >
-              {doctors.map((doctor) => (
-                <MenuItem key={doctor.id} value={doctor.id}>
-                  {doctor.name}
-                </MenuItem>
-              ))}
-            </TextField>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={values.isActive}
-                  onChange={(event) =>
-                    setValues((current) => ({
-                      ...current,
-                      isActive: event.target.checked,
-                    }))
+          <FieldGroup title="Assignment">
+            <WideControl>
+              <ControlRow>
+                <IconField
+                  select
+                  icon={PersonOutlinedIcon}
+                  label="Doctor"
+                  value={values.doctorId}
+                  onChange={update('doctorId')}
+                  required
+                >
+                  {doctors.map((doctor) => (
+                    <MenuItem key={doctor.id} value={doctor.id}>
+                      {doctor.name}
+                    </MenuItem>
+                  ))}
+                </IconField>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={values.isActive}
+                      onChange={(event) =>
+                        setValues((current) => ({
+                          ...current,
+                          isActive: event.target.checked,
+                        }))
+                      }
+                    />
                   }
+                  label="Active"
                 />
-              }
-              label="Active"
-            />
+              </ControlRow>
+            </WideControl>
           </FieldGroup>
           {error ? <Alert severity="error">{error}</Alert> : null}
         </EditorForm>

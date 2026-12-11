@@ -1,19 +1,29 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
+import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
+import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
+import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
+import MedicalServicesOutlinedIcon from '@mui/icons-material/MedicalServicesOutlined';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
+import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
+import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
+import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
-import TextField from '@mui/material/TextField';
+import { FieldIcon } from '@/shared/ui/form-grid/FieldIcon';
+import { IconField } from '@/shared/ui/form-grid/IconField';
 import Typography from '@mui/material/Typography';
 import dayjs from 'dayjs';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
+import { DateField } from '@/shared/ui/date-field/DateField';
 import { Link } from 'react-router';
 import { authLoginUrl } from '@/shared/config/auth';
 import { doctorsPath } from '@/shared/config/routes';
@@ -29,24 +39,30 @@ import type { DoctorService, FacilityRecord } from '@/shared/api/facility';
 import { canEditDoctor, doctorName, isGuid, adminRole } from '../model/doctor';
 import type { DoctorSummary } from '../model/doctor';
 import {
-  BackButton,
   DetailLabel,
   DetailList,
   DetailRow,
   DetailValue,
+} from '@/shared/ui/detail-list/detail-list.styles';
+import { FieldGroup } from '@/shared/ui/editor-fields/FieldGroup';
+import {
+  FieldGroups,
+  FormSubmit,
+  PageEditor,
+  WideControl,
+} from '@/shared/ui/editor-fields/editor-fields.styles';
+import {
+  BackButton,
+  PageHeading as DoctorHeading,
+  PageSection as DoctorPage,
+  TitleRow as DoctorTitleRow,
+} from '@/shared/ui/page-section/page-section.styles';
+import {
   DoctorAvatar,
-  DoctorHeading,
   DoctorIdentity,
   DoctorMeta,
-  DoctorPage,
-  DoctorTitleRow,
-  EditorForm,
-  FieldGroup,
-  FieldGroups,
-  GroupTitle,
   ServiceSection,
   ServiceTableWrap,
-  WideControl,
 } from './DoctorCatalog.styles';
 
 type DoctorAccountViewProps = {
@@ -240,12 +256,12 @@ export function DoctorAccountView({
       {doctor ? (
         <>
           {canEdit ? (
-            <EditorForm onSubmit={save}>
+            <PageEditor onSubmit={save}>
               <FieldGroups>
                 {isAdmin ? (
-                  <FieldGroup>
-                    <GroupTitle>Name</GroupTitle>
-                    <TextField
+                  <FieldGroup title="Name">
+                    <IconField
+                      icon={PersonOutlinedIcon}
                       label="First name"
                       size="small"
                       value={doctor.firstName}
@@ -258,7 +274,8 @@ export function DoctorAccountView({
                       }
                       fullWidth
                     />
-                    <TextField
+                    <IconField
+                      icon={AccountCircleOutlinedIcon}
                       label="Middle name"
                       size="small"
                       value={doctor.middleName ?? ''}
@@ -272,7 +289,8 @@ export function DoctorAccountView({
                       fullWidth
                     />
                     <WideControl>
-                      <TextField
+                      <IconField
+                        icon={BadgeOutlinedIcon}
                         label="Last name"
                         size="small"
                         value={doctor.lastName}
@@ -288,9 +306,9 @@ export function DoctorAccountView({
                     </WideControl>
                   </FieldGroup>
                 ) : null}
-                <FieldGroup>
-                  <GroupTitle>Contact</GroupTitle>
-                  <TextField
+                <FieldGroup title="Contact">
+                  <IconField
+                    icon={EmailOutlinedIcon}
                     label="Email"
                     size="small"
                     value={doctor.email ?? ''}
@@ -304,7 +322,8 @@ export function DoctorAccountView({
                     fullWidth
                     disabled={!isAdmin}
                   />
-                  <TextField
+                  <IconField
+                    icon={PhoneOutlinedIcon}
                     label="Phone number"
                     size="small"
                     value={doctor.phoneNumber ?? ''}
@@ -320,7 +339,8 @@ export function DoctorAccountView({
                   />
                   {isAdmin ? (
                     <WideControl>
-                      <TextField
+                      <IconField
+                        icon={PhotoCameraOutlinedIcon}
                         label="Photo"
                         size="small"
                         value={doctor.photoId ?? ''}
@@ -342,10 +362,10 @@ export function DoctorAccountView({
                     </WideControl>
                   ) : null}
                 </FieldGroup>
-                <FieldGroup>
-                  <GroupTitle>Practice</GroupTitle>
-                  <TextField
+                <FieldGroup title="Practice">
+                  <IconField
                     select
+                    icon={MedicalServicesOutlinedIcon}
                     label="Specialization"
                     size="small"
                     value={doctor.specializationId}
@@ -377,9 +397,10 @@ export function DoctorAccountView({
                         Unknown
                       </MenuItem>
                     )}
-                  </TextField>
-                  <TextField
+                  </IconField>
+                  <IconField
                     select
+                    icon={ApartmentOutlinedIcon}
                     label="Office"
                     size="small"
                     value={doctor.officeId}
@@ -402,13 +423,11 @@ export function DoctorAccountView({
                     ) ? null : (
                       <MenuItem value={doctor.officeId}>Unknown</MenuItem>
                     )}
-                  </TextField>
+                  </IconField>
                 </FieldGroup>
-                <FieldGroup>
-                  <GroupTitle>Dates</GroupTitle>
-                  <TextField
+                <FieldGroup title="Dates">
+                  <DateField
                     label="Birth date"
-                    type="date"
                     size="small"
                     value={doctor.birthDate}
                     onChange={(event) =>
@@ -420,13 +439,16 @@ export function DoctorAccountView({
                     }
                     fullWidth
                     slotProps={{
-                      inputLabel: { shrink: true },
                       htmlInput: { max: todayDateInputValue() },
+                      input: {
+                        startAdornment: (
+                          <FieldIcon icon={CalendarMonthOutlinedIcon} />
+                        ),
+                      },
                     }}
                   />
-                  <TextField
+                  <DateField
                     label="Work start date"
-                    type="date"
                     size="small"
                     value={doctor.workStartDate}
                     onChange={(event) =>
@@ -438,17 +460,21 @@ export function DoctorAccountView({
                     }
                     fullWidth
                     slotProps={{
-                      inputLabel: { shrink: true },
                       htmlInput: { max: todayDateInputValue() },
+                      input: {
+                        startAdornment: (
+                          <FieldIcon icon={WorkOutlineOutlinedIcon} />
+                        ),
+                      },
                     }}
                   />
                 </FieldGroup>
               </FieldGroups>
               {message ? <Alert severity="success">{message}</Alert> : null}
-              <Button type="submit" variant="contained" disabled={isSaving}>
+              <FormSubmit type="submit" variant="contained" disabled={isSaving}>
                 {isSaving ? 'Saving doctor' : 'Save doctor'}
-              </Button>
-            </EditorForm>
+              </FormSubmit>
+            </PageEditor>
           ) : (
             <DetailList>
               <DetailRow>

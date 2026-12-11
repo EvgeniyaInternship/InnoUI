@@ -21,6 +21,7 @@ import Typography from '@mui/material/Typography';
 import dayjs from 'dayjs';
 import { Link } from 'react-router';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
+import { DateField } from '@/shared/ui/date-field/DateField';
 import { homePath } from '@/shared/config/routes';
 import {
   loadOffices,
@@ -49,27 +50,33 @@ import type {
   StaffDetails,
 } from '../model/account-profile';
 import {
-  DangerZone,
   DetailLabel,
   DetailList,
   DetailRow,
   DetailValue,
+} from '@/shared/ui/detail-list/detail-list.styles';
+import {
   FieldGrid,
   FieldIconSlot,
+  InsurancePattern,
+  WideField,
+} from '@/shared/ui/form-grid/form-grid.styles';
+import {
+  BackButton,
+  PageHeading as ProfileHeading,
+  PageSection as ProfilePage,
+  TitleRow as ProfileTitleRow,
+} from '@/shared/ui/page-section/page-section.styles';
+import {
+  DangerZone,
   FormActions,
   IdentityCard,
   IdentityCopy,
-  InsurancePattern,
   PhotoCaption,
   PhotoFrame,
   ProfileCard,
-  BackButton,
   ProfileForm,
-  ProfileHeading,
   ProfileLead,
-  ProfilePage,
-  ProfileTitleRow,
-  WideField,
 } from './AccountProfile.styles';
 
 type AccountProfileProps = {
@@ -404,9 +411,8 @@ function PatientDetailsForm({ patient }: { patient: PatientDetails }) {
       </Typography>
       <ProfileForm noValidate onSubmit={handleSubmit}>
         <FieldGrid>
-          <TextField
+          <DateField
             label="Birth date"
-            type="date"
             value={values.birthDate}
             onChange={handleBirthDateChange}
             required
@@ -414,7 +420,6 @@ function PatientDetailsForm({ patient }: { patient: PatientDetails }) {
             error={Boolean(formatErrors.birthDate)}
             helperText={formatErrors.birthDate}
             slotProps={{
-              inputLabel: { shrink: true },
               htmlInput: { max: todayDateInputValue() },
               input: {
                 startAdornment: iconAdornment(CalendarMonthOutlinedIcon),

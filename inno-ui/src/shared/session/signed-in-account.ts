@@ -5,6 +5,7 @@ import {
   currentAccountUrl,
   profilesCurrentAccountUrl,
 } from '@/shared/config/auth';
+import { signedInAccountStorageKey } from './session-storage-key';
 
 export type SignedInAccount = {
   id?: string | null;
@@ -14,7 +15,7 @@ export type SignedInAccount = {
   lastName: string;
 };
 
-const storageKey = 'clinic.signedInAccount';
+const storageKey = signedInAccountStorageKey;
 
 export function formatAccountLabel(account: SignedInAccount): string {
   const firstInitial = account.firstName.trim().charAt(0).toLocaleUpperCase();
