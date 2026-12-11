@@ -16,6 +16,12 @@ import DialogTitle from '@mui/material/DialogTitle';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
+import {
+  FieldGrid,
+  FieldIconSlot,
+  InsurancePattern,
+  WideField,
+} from '@/shared/ui/form-grid/form-grid.styles';
 import { registerPatient } from '../api/register-patient';
 import {
   emptyPatientRegistration,
@@ -24,13 +30,9 @@ import {
 } from '../model/patient-registration';
 import type { PatientRegistrationValues } from '../model/patient-registration';
 import {
-  FieldGrid,
-  FieldIconSlot,
   FormContent,
-  InsurancePattern,
   RegistrationForm,
   RequiredNote,
-  WideField,
 } from './PatientRegistrationForm.styles';
 
 type PatientRegistrationFormProps = {

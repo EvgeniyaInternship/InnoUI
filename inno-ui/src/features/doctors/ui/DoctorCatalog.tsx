@@ -20,23 +20,27 @@ import {
 } from '@/shared/api/facility';
 import type { FacilityRecord } from '@/shared/api/facility';
 import { Pager } from '@/shared/ui/pager/Pager';
+import {
+  CatalogHeader,
+  FilterActions,
+  FilterPanel,
+} from '@/shared/ui/catalog-filter/catalog-filter.styles';
+import {
+  BackButton,
+  PageHeading as DoctorHeading,
+  PageSection as DoctorPage,
+  TitleRow as DoctorTitleRow,
+} from '@/shared/ui/page-section/page-section.styles';
 import { adminRole, doctorName, emptyDoctorFilter } from '../model/doctor';
 import type { DoctorFilter, DoctorSummary } from '../model/doctor';
 import { CreateDoctorDialog } from './CreateDoctorDialog';
 import {
-  BackButton,
-  CatalogHeader,
   DoctorAvatar,
   DoctorCard,
   DoctorGrid,
-  DoctorHeading,
   DoctorIdentity,
   DoctorMeta,
-  DoctorPage,
-  DoctorTitleRow,
-  FilterActions,
   FilterFields,
-  FilterPanel,
 } from './DoctorCatalog.styles';
 
 type DoctorCatalogProps = {

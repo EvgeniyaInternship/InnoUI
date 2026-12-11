@@ -29,24 +29,30 @@ import type { DoctorService, FacilityRecord } from '@/shared/api/facility';
 import { canEditDoctor, doctorName, isGuid, adminRole } from '../model/doctor';
 import type { DoctorSummary } from '../model/doctor';
 import {
-  BackButton,
   DetailLabel,
   DetailList,
   DetailRow,
   DetailValue,
-  DoctorAvatar,
-  DoctorHeading,
-  DoctorIdentity,
-  DoctorMeta,
-  DoctorPage,
-  DoctorTitleRow,
+} from '@/shared/ui/detail-list/detail-list.styles';
+import {
   EditorForm,
   FieldGroup,
-  FieldGroups,
   GroupTitle,
+  WideControl,
+} from '@/shared/ui/editor-fields/editor-fields.styles';
+import {
+  BackButton,
+  PageHeading as DoctorHeading,
+  PageSection as DoctorPage,
+  TitleRow as DoctorTitleRow,
+} from '@/shared/ui/page-section/page-section.styles';
+import {
+  DoctorAvatar,
+  DoctorIdentity,
+  DoctorMeta,
+  FieldGroups,
   ServiceSection,
   ServiceTableWrap,
-  WideControl,
 } from './DoctorCatalog.styles';
 
 type DoctorAccountViewProps = {

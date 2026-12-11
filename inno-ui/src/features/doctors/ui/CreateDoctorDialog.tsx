@@ -22,10 +22,10 @@ import type { CreateDoctorValues } from '../model/doctor';
 import {
   EditorForm,
   FieldGroup,
-  FieldGroups,
   GroupTitle,
   WideControl,
-} from './DoctorCatalog.styles';
+} from '@/shared/ui/editor-fields/editor-fields.styles';
+import { FieldGroups } from './DoctorCatalog.styles';
 
 type CreateDoctorDialogProps = {
   open: boolean;

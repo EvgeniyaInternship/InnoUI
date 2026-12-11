@@ -20,24 +20,28 @@ import type { NamedDoctor, ServiceFilter } from '../api/services';
 import { loadSpecializations, recordTitle } from '@/shared/api/facility';
 import type { DoctorService, FacilityRecord } from '@/shared/api/facility';
 import { Pager } from '@/shared/ui/pager/Pager';
+import {
+  CatalogHeader,
+  FilterActions,
+  FilterPanel,
+} from '@/shared/ui/catalog-filter/catalog-filter.styles';
+import {
+  BackButton,
+  PageHeading as Heading,
+  PageSection as ServicePage,
+  TitleRow,
+} from '@/shared/ui/page-section/page-section.styles';
 import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
 import { CreateServiceDialog } from './CreateServiceDialog';
 import {
-  BackButton,
   CardDescription,
   CardFooter,
-  CatalogHeader,
-  FilterActions,
   FilterFields,
-  FilterPanel,
-  Heading,
   NameRow,
   ServiceCard,
   ServiceGrid,
   ServiceMeta,
-  ServicePage,
   SpecialtyMark,
-  TitleRow,
 } from './Services.styles';
 
 type ServiceCatalogProps = {
@@ -55,7 +59,6 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
   const [namesReady, setNamesReady] = useState(false);
   const [referenceError, setReferenceError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [referenceError, setReferenceError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [queryVersion, setQueryVersion] = useState(0);
   const refreshOnLoad = useRef(false);

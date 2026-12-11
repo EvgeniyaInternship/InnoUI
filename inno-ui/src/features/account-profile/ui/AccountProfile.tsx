@@ -49,27 +49,33 @@ import type {
   StaffDetails,
 } from '../model/account-profile';
 import {
-  DangerZone,
   DetailLabel,
   DetailList,
   DetailRow,
   DetailValue,
+} from '@/shared/ui/detail-list/detail-list.styles';
+import {
   FieldGrid,
   FieldIconSlot,
+  InsurancePattern,
+  WideField,
+} from '@/shared/ui/form-grid/form-grid.styles';
+import {
+  BackButton,
+  PageHeading as ProfileHeading,
+  PageSection as ProfilePage,
+  TitleRow as ProfileTitleRow,
+} from '@/shared/ui/page-section/page-section.styles';
+import {
+  DangerZone,
   FormActions,
   IdentityCard,
   IdentityCopy,
-  InsurancePattern,
   PhotoCaption,
   PhotoFrame,
   ProfileCard,
-  BackButton,
   ProfileForm,
-  ProfileHeading,
   ProfileLead,
-  ProfilePage,
-  ProfileTitleRow,
-  WideField,
 } from './AccountProfile.styles';
 
 type AccountProfileProps = {

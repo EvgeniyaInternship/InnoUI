@@ -17,7 +17,7 @@ import {
   FieldGroup,
   GroupTitle,
   WideControl,
-} from './Services.styles';
+} from '@/shared/ui/editor-fields/editor-fields.styles';
 
 type CreateServiceDialogProps = {
   open: boolean;

@@ -13,6 +13,12 @@ import { loadSpecializations, recordTitle } from '@/shared/api/facility';
 import type { DoctorService, FacilityRecord } from '@/shared/api/facility';
 import { Link } from 'react-router';
 import { servicesPath } from '@/shared/config/routes';
+import {
+  BackButton,
+  PageHeading as Heading,
+  PageSection as ServicePage,
+  TitleRow,
+} from '@/shared/ui/page-section/page-section.styles';
 import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
 import {
   loadDoctorNames,
@@ -21,16 +27,12 @@ import {
 } from '../api/services';
 import type { NamedDoctor } from '../api/services';
 import {
-  BackButton,
   Description,
-  Heading,
   NameRow,
   PriceLine,
   ProviderTable,
-  ServicePage,
   SpecialtyMark,
   Summary,
-  TitleRow,
 } from './Services.styles';
 
 type ServiceViewProps = {
