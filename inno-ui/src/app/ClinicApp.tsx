@@ -199,7 +199,11 @@ function readScrollPositions(): Record<string, number> {
 }
 
 function writeScrollPosition(key: string, position: number): void {
-  const positions = readScrollPositions();
-  positions[key] = position;
-  sessionStorage.setItem(scrollStorageKey, JSON.stringify(positions));
+  try {
+    const positions = readScrollPositions();
+    positions[key] = position;
+    sessionStorage.setItem(scrollStorageKey, JSON.stringify(positions));
+  } catch {
+    return;
+  }
 }
