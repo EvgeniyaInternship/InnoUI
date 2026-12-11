@@ -97,6 +97,7 @@ export async function updateDoctor(
       id: doctor.accountId,
       phoneNumber: doctor.phoneNumber?.trim() ?? '',
       email: doctor.email?.trim() ?? '',
+      role: doctor.role > 0 ? doctor.role : doctorRole,
       photoId: doctor.photoId,
       firstName: doctor.firstName.trim(),
       lastName: doctor.lastName.trim(),

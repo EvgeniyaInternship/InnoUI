@@ -4,32 +4,46 @@ import { styled } from '@mui/material/styles';
 export const FilterFields = styled('div')(({ theme }) => ({
   display: 'grid',
   gap: theme.spacing(1.5),
-  gridTemplateColumns: '1fr',
+  gridTemplateColumns: theme.layout.grid.filters,
   alignItems: 'end',
-  [theme.breakpoints.up('md')]: {
-    gridTemplateColumns:
-      'minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(12rem, 0.9fr) auto',
+  width: '100%',
+  minWidth: 0,
+  '& > *': {
+    minWidth: 0,
+    maxWidth: '100%',
+  },
+  '& .MuiFormControl-root': {
+    width: '100%',
+    minWidth: 0,
+    maxWidth: '100%',
   },
 }));
 
 export const FieldGroups = styled('div')(({ theme }) => ({
   display: 'grid',
   gap: theme.spacing(2),
-  gridTemplateColumns: '1fr',
+  gridTemplateColumns: theme.layout.grid.fieldSets,
   width: '100%',
-  [theme.breakpoints.up('md')]: {
-    gridTemplateColumns: '1fr 1fr',
-  },
+  minWidth: 0,
+  maxWidth: '100%',
 }));
 
-export const DoctorGrid = styled('div')(({ theme }) => ({
+export const DoctorGrid = styled('div', {
+  shouldForwardProp: (prop) => prop !== 'busy',
+})<{ busy?: boolean }>(({ theme, busy }) => ({
   display: 'grid',
   gap: theme.spacing(2),
-  gridTemplateColumns: 'repeat(auto-fill, minmax(16rem, 18rem))',
-  justifyContent: 'start',
+  width: '100%',
+  minWidth: 0,
+  gridTemplateColumns: theme.layout.grid.doctorCards,
   alignContent: 'start',
+  opacity: busy ? theme.layout.opacity.busy : theme.layout.opacity.solid,
+  transition: `opacity ${theme.layout.motion.fade}`,
+  '@media (prefers-reduced-motion: reduce)': {
+    transition: theme.layout.none,
+  },
   [theme.breakpoints.up('md')]: {
-    minHeight: `calc(3 * 146px + 2 * ${theme.spacing(2)})`,
+    minHeight: theme.layout.catalogMinHeight,
   },
 }));
 
@@ -46,7 +60,7 @@ export const DoctorCard = styled(Button)(({ theme }) => ({
   whiteSpace: 'normal',
   color: theme.palette.text.primary,
   backgroundColor: theme.palette.background.paper,
-  border: `1px solid ${theme.palette.divider}`,
+  border: theme.layout.hairline(theme.palette.divider),
   borderRadius: theme.shape.borderRadius,
   '&:hover': {
     backgroundColor: theme.palette.primary.light,
@@ -65,11 +79,11 @@ export const DoctorAvatar = styled('span')(({ theme }) => ({
   placeItems: 'center',
   width: theme.spacing(6),
   height: theme.spacing(6),
-  borderRadius: '50%',
+  borderRadius: theme.layout.circle,
   backgroundColor: theme.palette.success.light,
   color: theme.palette.success.dark,
   '& svg': {
-    fontSize: 28,
+    fontSize: theme.layout.icon.action,
   },
 }));
 
@@ -89,17 +103,24 @@ export const ServiceSection = styled('section')(({ theme }) => ({
 
 export const ServiceTableWrap = styled('div')(({ theme }) => ({
   width: '100%',
+  maxWidth: '100%',
+  minWidth: 0,
   overflowX: 'auto',
-  border: `1px solid ${theme.palette.divider}`,
+  border: theme.layout.hairline(theme.palette.divider),
   borderRadius: theme.shape.borderRadius,
   backgroundColor: theme.palette.background.paper,
   '& th': {
     backgroundColor: theme.palette.success.light,
     color: theme.palette.success.dark,
-    fontWeight: 600,
+    fontWeight: theme.layout.fontWeight.semibold,
   },
   '& td': {
     color: theme.palette.text.primary,
     borderColor: theme.palette.divider,
+  },
+  '& .MuiTableCell-root': {
+    paddingInline: theme.spacing(1),
+    whiteSpace: 'normal',
+    overflowWrap: 'break-word',
   },
 }));

@@ -1,33 +1,65 @@
+import Button from '@mui/material/Button';
 import { styled } from '@mui/material/styles';
 
 export const EditorForm = styled('form')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'flex-start',
+  alignItems: 'stretch',
   gap: theme.spacing(2),
   width: '100%',
+  minWidth: 0,
+  maxWidth: '100%',
 }));
 
-export const FieldGroup = styled('fieldset')(({ theme }) => ({
+export const PageEditor = styled(EditorForm)(({ theme }) => ({
+  maxWidth: theme.layout.formMaxWidth,
+}));
+
+export const FormSubmit = styled(Button)({
+  alignSelf: 'flex-end',
+  width: 'auto',
+  maxWidth: '100%',
+});
+
+export const PlainFields = styled('div')(({ theme }) => ({
   display: 'grid',
   gap: theme.spacing(1.5),
-  gridTemplateColumns: '1fr',
-  margin: 0,
+  width: '100%',
   minWidth: 0,
-  padding: theme.spacing(2),
-  border: `1px solid ${theme.palette.divider}`,
-  borderRadius: theme.shape.borderRadius,
-  [theme.breakpoints.up('sm')]: {
-    gridTemplateColumns: '1fr 1fr',
+  gridTemplateColumns: theme.layout.grid.fields,
+  '& > *': {
+    minWidth: 0,
+    maxWidth: '100%',
+  },
+  '& .MuiFormControl-root': {
+    width: '100%',
+    minWidth: 0,
+    maxWidth: '100%',
   },
 }));
 
-export const GroupTitle = styled('legend')(({ theme }) => ({
-  paddingInline: theme.spacing(0.5),
-  color: theme.palette.text.secondary,
-  fontSize: theme.typography.body2.fontSize,
+export const WideControl = styled('div')(({ theme }) => ({
+  gridColumn: theme.layout.grid.fullSpan,
+  minWidth: 0,
+  maxWidth: '100%',
 }));
 
-export const WideControl = styled('div')({
-  gridColumn: '1 / -1',
-});
+export const ControlRow = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: theme.spacing(2),
+  width: '100%',
+  minWidth: 0,
+  '&& .MuiFormControl-root': {
+    flex: `1 1 ${theme.layout.fieldBasis}`,
+    width: 'auto',
+    minWidth: `min(100%, ${theme.layout.fieldBasis})`,
+    maxWidth: '100%',
+  },
+  '& .MuiFormControlLabel-root': {
+    flex: theme.layout.flexFixed,
+    marginLeft: 0,
+    maxWidth: '100%',
+  },
+}));

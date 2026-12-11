@@ -6,9 +6,21 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
+import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
+import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import MedicalServicesOutlinedIcon from '@mui/icons-material/MedicalServicesOutlined';
+import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
+import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
+import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import MenuItem from '@mui/material/MenuItem';
-import TextField from '@mui/material/TextField';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
+import { DateField } from '@/shared/ui/date-field/DateField';
+import { FieldIcon } from '@/shared/ui/form-grid/FieldIcon';
+import { IconField } from '@/shared/ui/form-grid/IconField';
 import { createDoctor } from '../api/doctors';
 import { loadOffices, loadSpecializations } from '@/shared/api/facility';
 import type { FacilityRecord } from '@/shared/api/facility';
@@ -21,11 +33,9 @@ import {
 import type { CreateDoctorValues } from '../model/doctor';
 import {
   EditorForm,
-  FieldGroup,
-  GroupTitle,
+  PlainFields,
   WideControl,
 } from '@/shared/ui/editor-fields/editor-fields.styles';
-import { FieldGroups } from './DoctorCatalog.styles';
 
 type CreateDoctorDialogProps = {
   open: boolean;
@@ -144,133 +154,114 @@ export function CreateDoctorDialog({
       <DialogTitle>Create doctor</DialogTitle>
       <DialogContent sx={{ paddingTop: 1 }}>
         <EditorForm id="create-doctor-form" onSubmit={handleSubmit}>
-          <FieldGroups>
-            <FieldGroup>
-              <GroupTitle>Account</GroupTitle>
-              <TextField
-                label="Email"
-                type="email"
-                size="small"
-                value={values.email}
-                onChange={update('email')}
+          <PlainFields>
+            <IconField
+              icon={EmailOutlinedIcon}
+              label="Email"
+              type="email"
+              value={values.email}
+              onChange={update('email')}
+              required
+            />
+            <IconField
+              icon={LockOutlinedIcon}
+              label="Password"
+              type="password"
+              value={values.password}
+              onChange={update('password')}
+              required
+            />
+            <IconField
+              icon={PersonOutlinedIcon}
+              label="First name"
+              value={values.firstName}
+              onChange={update('firstName')}
+              required
+            />
+            <IconField
+              icon={AccountCircleOutlinedIcon}
+              label="Middle name"
+              value={values.middleName}
+              onChange={update('middleName')}
+            />
+            <WideControl>
+              <IconField
+                icon={BadgeOutlinedIcon}
+                label="Last name"
+                value={values.lastName}
+                onChange={update('lastName')}
                 required
-                fullWidth
               />
-              <TextField
-                label="Password"
-                type="password"
-                size="small"
-                value={values.password}
-                onChange={update('password')}
+            </WideControl>
+            <WideControl>
+              <IconField
+                icon={PhoneOutlinedIcon}
+                label="Phone number"
+                value={values.phoneNumber}
+                onChange={update('phoneNumber')}
+                helperText="International format, such as +447911123456."
                 required
-                fullWidth
               />
-            </FieldGroup>
-            <FieldGroup>
-              <GroupTitle>Name</GroupTitle>
-              <TextField
-                label="First name"
-                size="small"
-                value={values.firstName}
-                onChange={update('firstName')}
-                required
-                fullWidth
-              />
-              <TextField
-                label="Middle name"
-                size="small"
-                value={values.middleName}
-                onChange={update('middleName')}
-                fullWidth
-              />
-              <WideControl>
-                <TextField
-                  label="Last name"
-                  size="small"
-                  value={values.lastName}
-                  onChange={update('lastName')}
-                  required
-                  fullWidth
-                />
-              </WideControl>
-            </FieldGroup>
-            <FieldGroup>
-              <GroupTitle>Contact</GroupTitle>
-              <WideControl>
-                <TextField
-                  label="Phone number"
-                  size="small"
-                  value={values.phoneNumber}
-                  onChange={update('phoneNumber')}
-                  helperText="International format, such as +447911123456."
-                  required
-                  fullWidth
-                />
-              </WideControl>
-            </FieldGroup>
-            <FieldGroup>
-              <GroupTitle>Practice</GroupTitle>
-              <TextField
-                select
-                label="Office"
-                size="small"
-                value={values.officeId}
-                onChange={update('officeId')}
-                required
-                fullWidth
-              >
-                {offices.map((office) => (
-                  <MenuItem key={office.id} value={office.id}>
-                    {office.title}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                select
-                label="Specialization"
-                size="small"
-                value={values.specializationId}
-                onChange={update('specializationId')}
-                required
-                fullWidth
-              >
-                {specializations.map((specialization) => (
-                  <MenuItem key={specialization.id} value={specialization.id}>
-                    {specialization.title}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </FieldGroup>
-            <FieldGroup>
-              <GroupTitle>Dates</GroupTitle>
-              <TextField
-                label="Birth date"
-                type="date"
-                size="small"
-                value={values.birthDate}
-                onChange={update('birthDate')}
-                required
-                fullWidth
-                slotProps={{
-                  inputLabel: { shrink: true },
-                  htmlInput: { max: todayDateInputValue() },
-                }}
-              />
-              <TextField
-                label="Work start date"
-                type="date"
-                size="small"
-                value={values.workStartDate}
-                onChange={update('workStartDate')}
-                required
-                fullWidth
-                slotProps={{
-                  inputLabel: { shrink: true },
-                  htmlInput: { max: todayDateInputValue() },
-                }}
-              />
-            </FieldGroup>
-          </FieldGroups>
+            </WideControl>
+            <IconField
+              select
+              icon={ApartmentOutlinedIcon}
+              label="Office"
+              value={values.officeId}
+              onChange={update('officeId')}
+              required
+            >
+              {offices.map((office) => (
+                <MenuItem key={office.id} value={office.id}>
+                  {office.title}
+                </MenuItem>
+              ))}
+            </IconField>
+            <IconField
+              select
+              icon={MedicalServicesOutlinedIcon}
+              label="Specialization"
+              value={values.specializationId}
+              onChange={update('specializationId')}
+              required
+            >
+              {specializations.map((specialization) => (
+                <MenuItem key={specialization.id} value={specialization.id}>
+                  {specialization.title}
+                </MenuItem>
+              ))}
+            </IconField>
+            <DateField
+              label="Birth date"
+              size="small"
+              value={values.birthDate}
+              onChange={update('birthDate')}
+              required
+              fullWidth
+              slotProps={{
+                htmlInput: { max: todayDateInputValue() },
+                input: {
+                  startAdornment: (
+                    <FieldIcon icon={CalendarMonthOutlinedIcon} />
+                  ),
+                },
+              }}
+            />
+            <DateField
+              label="Work start date"
+              size="small"
+              value={values.workStartDate}
+              onChange={update('workStartDate')}
+              required
+              fullWidth
+              slotProps={{
+                htmlInput: { max: todayDateInputValue() },
+                input: {
+                  startAdornment: <FieldIcon icon={WorkOutlineOutlinedIcon} />,
+                },
+              }}
+            />
+          </PlainFields>
           {!optionsReady && optionsError === null ? (
             <Alert severity="info">Loading offices and specializations.</Alert>
           ) : null}
@@ -301,6 +292,14 @@ export function CreateDoctorDialog({
   );
 }
 
+function isPastDateInput(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.getTime() < Date.now();
+}
+
 function validate(
   values: CreateDoctorValues,
   offices: readonly FacilityRecord[],
@@ -321,7 +320,10 @@ function validate(
   if (!isPhoneNumber(values.phoneNumber)) {
     return 'Invalid phone number format.';
   }
-  if (values.birthDate.length === 0 || values.workStartDate.length === 0) {
+  if (
+    !isPastDateInput(values.birthDate) ||
+    !isPastDateInput(values.workStartDate)
+  ) {
     return 'Birth date and work start date must be in the past.';
   }
   const officeIsListed = offices.some(

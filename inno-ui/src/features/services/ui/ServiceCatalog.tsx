@@ -22,6 +22,7 @@ import type { DoctorService, FacilityRecord } from '@/shared/api/facility';
 import { Pager } from '@/shared/ui/pager/Pager';
 import {
   CatalogHeader,
+  CreateAction,
   FilterActions,
   FilterPanel,
 } from '@/shared/ui/catalog-filter/catalog-filter.styles';
@@ -183,14 +184,13 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
             </Typography>
           </Heading>
           {isAdmin ? (
-            <Button
+            <CreateAction
               type="button"
               variant="contained"
-              sx={{ marginLeft: 'auto', flexShrink: 0, alignSelf: 'flex-end' }}
               onClick={() => setIsCreating(true)}
             >
               Create service
-            </Button>
+            </CreateAction>
           ) : null}
         </TitleRow>
       </CatalogHeader>
@@ -289,7 +289,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
       </FilterPanel>
       {referenceError ? <Alert severity="error">{referenceError}</Alert> : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
-      {isLoading ? (
+      {isLoading && services.length === 0 ? (
         <Typography color="text.secondary">Loading services.</Typography>
       ) : null}
       {!isLoading && error === null && services.length === 0 ? (
@@ -297,7 +297,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
           No services match this filter.
         </Typography>
       ) : null}
-      <ServiceGrid>
+      <ServiceGrid busy={isLoading && services.length > 0}>
         {services.map((service) => {
           const doctor = doctors.find((item) => item.id === service.doctorId);
           const specialization = namesReady

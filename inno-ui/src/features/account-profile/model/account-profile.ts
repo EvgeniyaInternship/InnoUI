@@ -114,6 +114,7 @@ export function createUpdateAccountDto(
     id: values.id,
     phoneNumber: values.phoneNumber.trim(),
     email: values.email.trim(),
+    role: values.role,
     photoId: values.photoId,
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),

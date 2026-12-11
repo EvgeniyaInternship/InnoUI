@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -15,9 +14,7 @@ import { Link } from 'react-router';
 import { servicesPath } from '@/shared/config/routes';
 import {
   BackButton,
-  PageHeading as Heading,
   PageSection as ServicePage,
-  TitleRow,
 } from '@/shared/ui/page-section/page-section.styles';
 import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
 import {
@@ -27,10 +24,13 @@ import {
 } from '../api/services';
 import type { NamedDoctor } from '../api/services';
 import {
+  AppointmentButton,
   Description,
-  NameRow,
   PriceLine,
   ProviderTable,
+  ServiceHeader,
+  ServiceTitle,
+  SpecialtyLine,
   SpecialtyMark,
   Summary,
 } from './Services.styles';
@@ -157,7 +157,7 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
 
   return (
     <ServicePage>
-      <TitleRow>
+      <ServiceHeader>
         <BackButton
           component={Link}
           to={servicesPath}
@@ -165,31 +165,28 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
         >
           Back
         </BackButton>
-        <Heading>
-          <NameRow>
-            <SpecialtyMark aria-hidden="true">
-              <SpecializationIcon title={specialization} />
-            </SpecialtyMark>
-            <Typography variant="h4" component="h1">
-              {service?.title ?? 'Service'}
-            </Typography>
-            {service ? (
-              <PriceLine>{`$${service.price.toFixed(2)}`}</PriceLine>
-            ) : null}
-          </NameRow>
-          {specializationError ? (
-            <Alert severity="error">{specializationError}</Alert>
-          ) : specialization.length > 0 ? (
+        <ServiceTitle>{service?.title ?? 'Service'}</ServiceTitle>
+        <SpecialtyLine>
+          <SpecialtyMark aria-hidden="true">
+            <SpecializationIcon title={specialization} />
+          </SpecialtyMark>
+          {specialization.length > 0 ? (
             <Typography color="text.secondary">{specialization}</Typography>
           ) : null}
-        </Heading>
-      </TitleRow>
+        </SpecialtyLine>
+        {service ? (
+          <PriceLine>{`$${service.price.toFixed(2)}`}</PriceLine>
+        ) : null}
+      </ServiceHeader>
+      {specializationError ? (
+        <Alert severity="error">{specializationError}</Alert>
+      ) : null}
       {isLoading ? (
         <Typography color="text.secondary">Loading this service.</Typography>
       ) : null}
       {serviceError ? <Alert severity="error">{serviceError}</Alert> : null}
       {service ? (
-        <Summary style={{ opacity: service.isActive ? 1 : 0.6 }}>
+        <Summary inactive={!service.isActive}>
           {service.isActive ? null : (
             <Chip label="Unavailable yet" size="small" />
           )}
@@ -234,16 +231,15 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
               </TableBody>
             </Table>
           </ProviderTable>
-          <Button
+          <AppointmentButton
             type="button"
             variant="contained"
-            sx={{ alignSelf: 'flex-end' }}
             onClick={() =>
               setNotice('Creating an appointment is not connected yet.')
             }
           >
             Create an appointment
-          </Button>
+          </AppointmentButton>
           {notice ? <Alert severity="info">{notice}</Alert> : null}
         </Summary>
       ) : null}

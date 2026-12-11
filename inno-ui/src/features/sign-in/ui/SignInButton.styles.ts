@@ -7,6 +7,6 @@ export const SignInButtonRoot = styled(Button)(({ theme }) => ({
   '&:hover': {
     color: theme.palette.primary.contrastText,
     borderColor: theme.palette.primary.contrastText,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: theme.layout.contrastHover,
   },
 }));

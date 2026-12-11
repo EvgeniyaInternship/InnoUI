@@ -13,7 +13,8 @@ import type {
 } from '@/features/account-profile/model/account-profile';
 import { patientRole } from '@/features/account-profile/model/account-profile';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
-import { ProfileNotice, ProfileStatus } from './AccountPage.styles';
+import { PageSection } from '@/shared/ui/page-section/page-section.styles';
+import { ProfileStatus } from './AccountPage.styles';
 
 type AccountPageProps = {
   onAccountUpdated: (account: SignedInAccount) => void;
@@ -83,9 +84,9 @@ export function AccountPage({ onAccountUpdated, onDeleted }: AccountPageProps) {
   }
   if (error || account === null) {
     return (
-      <ProfileNotice>
+      <PageSection>
         <Alert severity="error">{error ?? 'Could not load the account.'}</Alert>
-      </ProfileNotice>
+      </PageSection>
     );
   }
   return (

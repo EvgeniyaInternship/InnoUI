@@ -16,6 +16,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
+import { DateField } from '@/shared/ui/date-field/DateField';
 import {
   FieldGrid,
   FieldIconSlot,
@@ -180,16 +181,14 @@ export function PatientRegistrationForm({
                 }}
               />
             </WideField>
-            <TextField
+            <DateField
               name="birthDate"
               label="Birth date"
-              type="date"
               value={values.birthDate}
               onChange={handleChange}
               required
               fullWidth
               slotProps={{
-                inputLabel: { shrink: true },
                 htmlInput: { max: todayDateInputValue() },
                 input: {
                   startAdornment: iconAdornment(CalendarMonthOutlinedIcon),

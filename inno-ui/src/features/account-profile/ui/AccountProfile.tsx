@@ -21,6 +21,7 @@ import Typography from '@mui/material/Typography';
 import dayjs from 'dayjs';
 import { Link } from 'react-router';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
+import { DateField } from '@/shared/ui/date-field/DateField';
 import { homePath } from '@/shared/config/routes';
 import {
   loadOffices,
@@ -410,9 +411,8 @@ function PatientDetailsForm({ patient }: { patient: PatientDetails }) {
       </Typography>
       <ProfileForm noValidate onSubmit={handleSubmit}>
         <FieldGrid>
-          <TextField
+          <DateField
             label="Birth date"
-            type="date"
             value={values.birthDate}
             onChange={handleBirthDateChange}
             required
@@ -420,7 +420,6 @@ function PatientDetailsForm({ patient }: { patient: PatientDetails }) {
             error={Boolean(formatErrors.birthDate)}
             helperText={formatErrors.birthDate}
             slotProps={{
-              inputLabel: { shrink: true },
               htmlInput: { max: todayDateInputValue() },
               input: {
                 startAdornment: iconAdornment(CalendarMonthOutlinedIcon),
