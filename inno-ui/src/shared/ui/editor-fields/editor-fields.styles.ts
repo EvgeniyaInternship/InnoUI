@@ -11,9 +11,11 @@ export const EditorForm = styled('form')(({ theme }) => ({
   maxWidth: '100%',
 }));
 
-export const PageEditor = styled(EditorForm)(({ theme }) => ({
-  maxWidth: theme.layout.formMaxWidth,
-}));
+export const PageEditor = styled(EditorForm)({
+  alignSelf: 'stretch',
+  width: '100%',
+  maxWidth: '100%',
+});
 
 export const FormSubmit = styled(Button)({
   alignSelf: 'flex-end',
@@ -36,6 +38,15 @@ export const PlainFields = styled('div')(({ theme }) => ({
     minWidth: 0,
     maxWidth: '100%',
   },
+}));
+
+export const FieldGroups = styled('div')(({ theme }) => ({
+  display: 'grid',
+  gap: theme.spacing(2),
+  gridTemplateColumns: theme.layout.grid.fieldSets,
+  width: '100%',
+  minWidth: 0,
+  maxWidth: '100%',
 }));
 
 export const WideControl = styled('div')(({ theme }) => ({

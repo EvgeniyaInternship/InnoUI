@@ -18,11 +18,15 @@ import {
 } from '@/shared/ui/page-section/page-section.styles';
 import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
 import {
+  adminRole,
   loadDoctorNames,
+  loadNamedDoctors,
   loadService,
   loadServicesByTitle,
 } from '../api/services';
 import type { NamedDoctor } from '../api/services';
+import type { SignedInAccount } from '@/shared/session/signed-in-account';
+import { ServiceEditor } from './ServiceEditor';
 import {
   AppointmentButton,
   Description,
@@ -37,16 +41,18 @@ import {
 
 type ServiceViewProps = {
   serviceId: string;
+  account: SignedInAccount | null;
 };
 
 function readLoadError(loadError: unknown, fallback: string): string {
   return loadError instanceof Error ? loadError.message : fallback;
 }
 
-export function ServiceView({ serviceId }: ServiceViewProps) {
+export function ServiceView({ serviceId, account }: ServiceViewProps) {
   const [service, setService] = useState<DoctorService | null>(null);
   const [offers, setOffers] = useState<DoctorService[]>([]);
   const [doctors, setDoctors] = useState<NamedDoctor[]>([]);
+  const [editorDoctors, setEditorDoctors] = useState<NamedDoctor[]>([]);
   const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
   const [serviceError, setServiceError] = useState<string | null>(null);
   const [doctorError, setDoctorError] = useState<string | null>(null);
@@ -62,6 +68,7 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
     setService(null);
     setOffers([]);
     setDoctors([]);
+    setEditorDoctors([]);
     setSpecializations([]);
     setServiceError(null);
     setDoctorError(null);
@@ -149,6 +156,29 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
     };
   }, [offerDoctorIds]);
 
+  const isAdmin = account?.role === adminRole;
+
+  useEffect(() => {
+    if (!isAdmin) {
+      return;
+    }
+    let isCurrent = true;
+    void loadNamedDoctors()
+      .then((named) => {
+        if (isCurrent) {
+          setEditorDoctors(named.doctors);
+        }
+      })
+      .catch(() => {
+        if (isCurrent) {
+          setEditorDoctors([]);
+        }
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [isAdmin]);
+
   const doctor = doctors.find((item) => item.id === service?.doctorId) ?? null;
   const specialization = recordTitle(
     specializations,
@@ -185,12 +215,24 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
         <Typography color="text.secondary">Loading this service.</Typography>
       ) : null}
       {serviceError ? <Alert severity="error">{serviceError}</Alert> : null}
+      {service && isAdmin ? (
+        <ServiceEditor
+          service={service}
+          doctors={editorDoctors}
+          onSaved={(saved) => {
+            setService(saved);
+            setOffers((current) =>
+              current.map((offer) => (offer.id === saved.id ? saved : offer)),
+            );
+          }}
+        />
+      ) : null}
       {service ? (
         <Summary inactive={!service.isActive}>
-          {service.isActive ? null : (
+          {isAdmin || service.isActive ? null : (
             <Chip label="Unavailable yet" size="small" />
           )}
-          <Description>{service.description}</Description>
+          {isAdmin ? null : <Description>{service.description}</Description>}
           <Typography variant="h6" component="h2">
             Doctors who provide this service
           </Typography>

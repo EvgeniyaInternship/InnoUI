@@ -19,15 +19,6 @@ export const FilterFields = styled('div')(({ theme }) => ({
   },
 }));
 
-export const FieldGroups = styled('div')(({ theme }) => ({
-  display: 'grid',
-  gap: theme.spacing(2),
-  gridTemplateColumns: theme.layout.grid.fieldSets,
-  width: '100%',
-  minWidth: 0,
-  maxWidth: '100%',
-}));
-
 export const DoctorGrid = styled('div', {
   shouldForwardProp: (prop) => prop !== 'busy',
 })<{ busy?: boolean }>(({ theme, busy }) => ({

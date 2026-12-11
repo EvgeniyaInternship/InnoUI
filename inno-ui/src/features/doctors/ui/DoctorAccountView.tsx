@@ -46,6 +46,7 @@ import {
 } from '@/shared/ui/detail-list/detail-list.styles';
 import { FieldGroup } from '@/shared/ui/editor-fields/FieldGroup';
 import {
+  FieldGroups,
   FormSubmit,
   PageEditor,
   WideControl,
@@ -60,7 +61,6 @@ import {
   DoctorAvatar,
   DoctorIdentity,
   DoctorMeta,
-  FieldGroups,
   ServiceSection,
   ServiceTableWrap,
 } from './DoctorCatalog.styles';

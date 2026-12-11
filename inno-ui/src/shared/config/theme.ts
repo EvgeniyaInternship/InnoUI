@@ -59,7 +59,6 @@ function accent(borderColor: string): string {
 
 type ClinicLayout = {
   contentMaxWidth: number;
-  formMaxWidth: number;
   fieldBasis: string;
   introMaxWidth: number;
   controlRadius: number;
@@ -112,7 +111,6 @@ declare module '@mui/material/styles' {
 
 const layout: ClinicLayout = {
   contentMaxWidth: 1120,
-  formMaxWidth: 768,
   fieldBasis,
   introMaxWidth: 640,
   controlRadius,
