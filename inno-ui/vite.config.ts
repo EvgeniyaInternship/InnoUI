@@ -8,6 +8,7 @@ const sourceRoot = fileURLToPath(new URL('./src', import.meta.url));
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const isTest = mode === 'test';
   return {
     plugins: [react()],
     resolve: {
@@ -17,9 +18,13 @@ export default defineConfig(({ command, mode }) => {
     },
     test: {
       environment: 'jsdom',
+      env: {
+        VITE_AUTH_API_URL: 'http://auth.test',
+        VITE_PROFILES_API_URL: 'http://profiles.test',
+      },
     },
     server:
-      command === 'serve'
+      command === 'serve' && !isTest
         ? {
             proxy: {
               '/profiles': {
