@@ -15,7 +15,7 @@ import { Link } from 'react-router';
 import { servicesPath } from '@/shared/config/routes';
 import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
 import {
-  loadNamedDoctors,
+  loadDoctorNames,
   loadService,
   loadServicesByTitle,
 } from '../api/services';
@@ -37,45 +37,65 @@ type ServiceViewProps = {
   serviceId: string;
 };
 
+function readLoadError(loadError: unknown, fallback: string): string {
+  return loadError instanceof Error ? loadError.message : fallback;
+}
+
 export function ServiceView({ serviceId }: ServiceViewProps) {
   const [service, setService] = useState<DoctorService | null>(null);
   const [offers, setOffers] = useState<DoctorService[]>([]);
   const [doctors, setDoctors] = useState<NamedDoctor[]>([]);
   const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [serviceError, setServiceError] = useState<string | null>(null);
   const [doctorError, setDoctorError] = useState<string | null>(null);
+  const [specializationError, setSpecializationError] = useState<string | null>(
+    null,
+  );
+  const [offersError, setOffersError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loadedServiceId, setLoadedServiceId] = useState<string | null>(null);
+  const [trackedServiceId, setTrackedServiceId] = useState(serviceId);
+  if (serviceId !== trackedServiceId) {
+    setTrackedServiceId(serviceId);
+    setService(null);
+    setOffers([]);
+    setDoctors([]);
+    setSpecializations([]);
+    setServiceError(null);
+    setDoctorError(null);
+    setSpecializationError(null);
+    setOffersError(null);
+    setLoadedServiceId(null);
+  }
   const isLoading = loadedServiceId !== serviceId;
 
   useEffect(() => {
     let isCurrent = true;
-    void Promise.all([
-      loadService(serviceId),
-      loadNamedDoctors(),
-      loadSpecializations(),
-    ])
-      .then(([nextService, namedDoctors, nextSpecializations]) => {
+    void loadService(serviceId)
+      .then((nextService) => {
         if (!isCurrent) {
           return;
         }
         setService(nextService);
-        setDoctors(namedDoctors.doctors);
-        setDoctorError(namedDoctors.nameError);
-        setSpecializations(nextSpecializations);
         setOffers([nextService]);
-        return loadServicesByTitle(nextService.title).then((sameTitle) => {
-          if (isCurrent && sameTitle.length > 0) {
-            setOffers(sameTitle);
-          }
-        });
+        void loadServicesByTitle(nextService.title)
+          .then((sameTitle) => {
+            if (isCurrent && sameTitle.length > 0) {
+              setOffers(sameTitle);
+            }
+          })
+          .catch((loadError: unknown) => {
+            if (isCurrent) {
+              setOffersError(
+                readLoadError(loadError, 'Could not load services.'),
+              );
+            }
+          });
       })
       .catch((loadError: unknown) => {
         if (isCurrent) {
-          setError(
-            loadError instanceof Error
-              ? loadError.message
-              : 'Could not load this service.',
+          setServiceError(
+            readLoadError(loadError, 'Could not load this service.'),
           );
         }
       })
@@ -84,10 +104,48 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
           setLoadedServiceId(serviceId);
         }
       });
+    void loadSpecializations()
+      .then((nextSpecializations) => {
+        if (isCurrent) {
+          setSpecializations(nextSpecializations);
+        }
+      })
+      .catch((loadError: unknown) => {
+        if (isCurrent) {
+          setSpecializationError(
+            readLoadError(loadError, 'Could not load specializations.'),
+          );
+        }
+      });
     return () => {
       isCurrent = false;
     };
   }, [serviceId]);
+
+  const offerDoctorIds = offers.map((offer) => offer.doctorId).join('\n');
+
+  useEffect(() => {
+    if (offerDoctorIds.length === 0) {
+      return;
+    }
+    let isCurrent = true;
+    void loadDoctorNames(offerDoctorIds.split('\n'))
+      .then((named) => {
+        if (!isCurrent) {
+          return;
+        }
+        setDoctors(named.doctors);
+        setDoctorError(named.nameError);
+      })
+      .catch((loadError: unknown) => {
+        if (isCurrent) {
+          setDoctorError(readLoadError(loadError, 'Could not load doctors.'));
+        }
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [offerDoctorIds]);
 
   const doctor = doctors.find((item) => item.id === service?.doctorId) ?? null;
   const specialization = recordTitle(
@@ -117,7 +175,9 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
               <PriceLine>{`$${service.price.toFixed(2)}`}</PriceLine>
             ) : null}
           </NameRow>
-          {specialization.length > 0 ? (
+          {specializationError ? (
+            <Alert severity="error">{specializationError}</Alert>
+          ) : specialization.length > 0 ? (
             <Typography color="text.secondary">{specialization}</Typography>
           ) : null}
         </Heading>
@@ -125,8 +185,7 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
       {isLoading ? (
         <Typography color="text.secondary">Loading this service.</Typography>
       ) : null}
-      {error ? <Alert severity="error">{error}</Alert> : null}
-      {doctorError ? <Alert severity="error">{doctorError}</Alert> : null}
+      {serviceError ? <Alert severity="error">{serviceError}</Alert> : null}
       {service ? (
         <Summary style={{ opacity: service.isActive ? 1 : 0.6 }}>
           {service.isActive ? null : (
@@ -136,6 +195,8 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
           <Typography variant="h6" component="h2">
             Doctors who provide this service
           </Typography>
+          {doctorError ? <Alert severity="error">{doctorError}</Alert> : null}
+          {offersError ? <Alert severity="error">{offersError}</Alert> : null}
           <ProviderTable>
             <Table size="small">
               <TableHead>
