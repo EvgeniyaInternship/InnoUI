@@ -116,12 +116,25 @@ function DelayedScrollRestoration() {
     const saved = readScrollPositions()[location.key];
     let didRestore = false;
     let isCurrent = true;
+    let isApplyingScroll = false;
+    const cancelRestore = (): void => {
+      if (!isApplyingScroll) {
+        didRestore = true;
+      }
+    };
+    const applyScroll = (top: number): void => {
+      isApplyingScroll = true;
+      window.scrollTo(0, top);
+      window.requestAnimationFrame(() => {
+        isApplyingScroll = false;
+      });
+    };
     const tryRestore = (): void => {
       if (!isCurrent || didRestore) {
         return;
       }
       if (saved === undefined) {
-        window.scrollTo(0, 0);
+        applyScroll(0);
         didRestore = true;
         return;
       }
@@ -132,10 +145,11 @@ function DelayedScrollRestoration() {
       if (isLoading || (saved > 0 && maxScroll + 1 < saved)) {
         return;
       }
-      window.scrollTo(0, saved);
+      applyScroll(saved);
       didRestore = true;
     };
     tryRestore();
+    window.addEventListener('scroll', cancelRestore);
     const observer = new ResizeObserver(tryRestore);
     observer.observe(document.documentElement);
     const outlet = document.querySelector('[data-outlet]');
@@ -149,6 +163,7 @@ function DelayedScrollRestoration() {
     }
     return () => {
       isCurrent = false;
+      window.removeEventListener('scroll', cancelRestore);
       observer.disconnect();
       mutations.disconnect();
       writeScrollPosition(location.key, window.scrollY);
