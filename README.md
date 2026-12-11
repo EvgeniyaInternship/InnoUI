@@ -4,7 +4,7 @@ The clinic web client lives in [`inno-ui`](inno-ui/README.md). That document has
 
 ## Local setup
 
-Node.js 22 or later, and npm.
+Node.js 22.22.2 or later on the 22 line, 24.15.0 or later on the 24 line, or 26, and npm.
 
 ```powershell
 git clone https://github.com/EvgeniyaInternship/InnoUI.git

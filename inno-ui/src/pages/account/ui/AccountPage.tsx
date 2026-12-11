@@ -17,15 +17,10 @@ import { ProfileNotice, ProfileStatus } from './AccountPage.styles';
 
 type AccountPageProps = {
   onAccountUpdated: (account: SignedInAccount) => void;
-  onBack: () => void;
   onDeleted: () => void;
 };
 
-export function AccountPage({
-  onAccountUpdated,
-  onBack,
-  onDeleted,
-}: AccountPageProps) {
+export function AccountPage({ onAccountUpdated, onDeleted }: AccountPageProps) {
   const [account, setAccount] = useState<AccountDetails | null>(null);
   const [patient, setPatient] = useState<PatientDetails | null>(null);
   const [staff, setStaff] = useState<StaffDetails | null>(null);
@@ -100,7 +95,6 @@ export function AccountPage({
       staff={staff}
       personalError={personalError}
       onAccountUpdated={onAccountUpdated}
-      onBack={onBack}
       onDeleted={onDeleted}
     />
   );

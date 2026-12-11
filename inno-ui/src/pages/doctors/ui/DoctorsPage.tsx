@@ -1,21 +1,15 @@
+import { useParams } from 'react-router';
 import { DoctorCatalog } from '@/features/doctors/ui/DoctorCatalog';
 import { DoctorAccountView } from '@/features/doctors/ui/DoctorAccountView';
-import type { SignedInAccount } from '@/shared/session/signed-in-account';
+import { useClinicSession } from '@/shared/session/clinic-session';
 
-type DoctorsPageProps = {
-  doctorId: string | null;
-  account: SignedInAccount | null;
-  isSessionReady: boolean;
-};
-
-export function DoctorsPage({
-  doctorId,
-  account,
-  isSessionReady,
-}: DoctorsPageProps) {
-  if (doctorId !== null) {
+export function DoctorsPage() {
+  const { doctorId } = useParams();
+  const { account, isSessionReady } = useClinicSession();
+  if (doctorId !== undefined) {
     return (
       <DoctorAccountView
+        key={doctorId}
         doctorId={doctorId}
         account={account}
         isSessionReady={isSessionReady}

@@ -19,7 +19,9 @@ import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import dayjs from 'dayjs';
+import { Link } from 'react-router';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
+import { homePath } from '@/shared/config/routes';
 import {
   loadOffices,
   loadSpecializations,
@@ -76,7 +78,6 @@ type AccountProfileProps = {
   staff: StaffDetails | null;
   personalError: string | null;
   onAccountUpdated: (account: SignedInAccount) => void;
-  onBack: () => void;
   onDeleted: () => void;
 };
 
@@ -86,7 +87,6 @@ export function AccountProfile({
   staff,
   personalError,
   onAccountUpdated,
-  onBack,
   onDeleted,
 }: AccountProfileProps) {
   const [displayAccount, setDisplayAccount] = useState(account);
@@ -108,8 +108,8 @@ export function AccountProfile({
     <ProfilePage>
       <ProfileTitleRow>
         <BackButton
-          type="button"
-          onClick={onBack}
+          component={Link}
+          to={homePath}
           startIcon={<ArrowBackOutlinedIcon />}
         >
           Back

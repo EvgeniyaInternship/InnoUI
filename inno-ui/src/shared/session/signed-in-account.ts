@@ -55,27 +55,47 @@ export function clearSignedInAccount(): void {
   sessionStorage.removeItem(storageKey);
 }
 
+type CurrentAccountLookup =
+  | { status: 'found'; account: SignedInAccount }
+  | { status: 'unauthorized' }
+  | { status: 'missing' };
+
 export async function loadSignedInAccount(): Promise<SignedInAccount | null> {
+  let wasUnauthorized = false;
   for (const url of [currentAccountUrl, profilesCurrentAccountUrl]) {
-    const account = await requestCurrentAccount(url);
-    if (account !== null) {
-      saveSignedInAccount(account);
-      return account;
+    const lookup = await requestCurrentAccount(url);
+    if (lookup.status === 'found') {
+      saveSignedInAccount(lookup.account);
+      return lookup.account;
     }
+    if (lookup.status === 'unauthorized') {
+      wasUnauthorized = true;
+    }
+  }
+  if (wasUnauthorized) {
+    clearSignedInAccount();
+    return null;
   }
   return readSignedInAccount();
 }
 
 async function requestCurrentAccount(
   url: string,
-): Promise<SignedInAccount | null> {
+): Promise<CurrentAccountLookup> {
   const response = await httpClient.get<AccountDto>(url, {
     parse: parseAccountResponseDto,
   });
-  if (!response.ok || response.data === null) {
-    return null;
+  if (response.status === 401) {
+    return { status: 'unauthorized' };
   }
-  return toSignedInAccount(response.data);
+  if (!response.ok || response.data === null) {
+    return { status: 'missing' };
+  }
+  const account = toSignedInAccount(response.data);
+  if (account === null) {
+    return { status: 'missing' };
+  }
+  return { status: 'found', account };
 }
 
 export function toSignedInAccount(account: {

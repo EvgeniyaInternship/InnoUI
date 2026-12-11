@@ -1,42 +1,29 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { MainPage } from '@/pages/main/ui/MainPage';
 import {
-  accountPath,
-  doctorsPath,
-  homePath,
-  servicesPath,
-} from '@/shared/config/routes';
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router';
+import { homePath } from '@/shared/config/routes';
 import { authLogoutUrl } from '@/shared/config/auth';
-import { useRoute } from '@/shared/lib/use-route';
 import {
   clearSignedInAccount,
   loadSignedInAccount,
   readSignedInAccount,
 } from '@/shared/session/signed-in-account';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
+import type { ClinicSession } from '@/shared/session/clinic-session';
+import { ClinicSessionProvider } from '@/shared/session/clinic-session-provider';
 import { AccountAccessDialog } from '@/widgets/account-access/ui/AccountAccessDialog';
 import { Bottom } from '@/widgets/bottom/ui/Bottom';
 import { Header } from '@/widgets/header/ui/Header';
 import { PageMain, PageRoot, PageStatus } from './ClinicApp.styles';
 
-const AccountPage = lazy(() =>
-  import('@/pages/account/ui/AccountPage').then((module) => ({
-    default: module.AccountPage,
-  })),
-);
-const DoctorsPage = lazy(() =>
-  import('@/pages/doctors/ui/DoctorsPage').then((module) => ({
-    default: module.DoctorsPage,
-  })),
-);
-const ServicesPage = lazy(() =>
-  import('@/pages/services/ui/ServicesPage').then((module) => ({
-    default: module.ServicesPage,
-  })),
-);
-
 export function ClinicApp() {
-  const { path, navigate } = useRoute();
+  const navigate = useNavigate();
   const [isAccountAccessOpen, setIsAccountAccessOpen] = useState(false);
   const [isSessionReady, setIsSessionReady] = useState(false);
   const [account, setAccount] = useState<SignedInAccount | null>(
@@ -49,9 +36,7 @@ export function ClinicApp() {
       if (!isCurrent) {
         return;
       }
-      if (nextAccount !== null) {
-        setAccount(nextAccount);
-      }
+      setAccount(nextAccount);
       setIsSessionReady(true);
     });
     return () => {
@@ -59,64 +44,166 @@ export function ClinicApp() {
     };
   }, []);
 
-  useEffect(() => {
-    if (isSessionReady && path === accountPath && account === null) {
-      navigate(homePath);
-    }
-  }, [account, isSessionReady, navigate, path]);
+  const updateAccount = useCallback((nextAccount: SignedInAccount): void => {
+    setAccount(nextAccount);
+  }, []);
 
-  const logOut = (): void => {
+  const logOut = useCallback((): void => {
     clearSignedInAccount();
     setAccount(null);
-    navigate(homePath);
+    void navigate(homePath);
     window.location.assign(authLogoutUrl);
-  };
+  }, [navigate]);
 
-  const showAccount = path === accountPath && account !== null;
-  const doctorId = path.startsWith(`${doctorsPath}/`)
-    ? path.slice(doctorsPath.length + 1)
-    : null;
-  const showDoctors = path === doctorsPath || doctorId !== null;
-  const serviceId = path.startsWith(`${servicesPath}/`)
-    ? path.slice(servicesPath.length + 1)
-    : null;
-  const showServices = path === servicesPath || serviceId !== null;
+  const session = useMemo(
+    (): ClinicSession => ({
+      account,
+      isSessionReady,
+      updateAccount,
+      logOut,
+    }),
+    [account, isSessionReady, logOut, updateAccount],
+  );
 
   return (
-    <PageRoot>
-      <Header
-        account={account}
-        onSignIn={() => setIsAccountAccessOpen(true)}
-        onLogout={logOut}
-        onHome={() => navigate(homePath)}
-        onViewProfile={() => navigate(accountPath)}
-      />
-      <PageMain>
-        <Suspense fallback={<PageStatus>Loading</PageStatus>}>
-          {showAccount ? (
-            <AccountPage
-              onAccountUpdated={setAccount}
-              onBack={() => navigate(homePath)}
-              onDeleted={logOut}
-            />
-          ) : showDoctors ? (
-            <DoctorsPage
-              doctorId={doctorId}
-              account={account}
-              isSessionReady={isSessionReady}
-            />
-          ) : showServices ? (
-            <ServicesPage serviceId={serviceId} account={account} />
-          ) : (
-            <MainPage />
-          )}
-        </Suspense>
-      </PageMain>
-      <Bottom />
-      <AccountAccessDialog
-        open={isAccountAccessOpen}
-        onClose={() => setIsAccountAccessOpen(false)}
-      />
-    </PageRoot>
+    <ClinicSessionProvider value={session}>
+      <PageRoot>
+        <Header
+          account={account}
+          onSignIn={() => setIsAccountAccessOpen(true)}
+          onLogout={logOut}
+        />
+        <PageMain data-outlet="">
+          <Suspense
+            fallback={
+              <PageStatus data-page-status="loading">Loading</PageStatus>
+            }
+          >
+            <Outlet />
+          </Suspense>
+        </PageMain>
+        <Bottom />
+        <DelayedScrollRestoration />
+        <AccountAccessDialog
+          open={isAccountAccessOpen}
+          onClose={() => setIsAccountAccessOpen(false)}
+        />
+      </PageRoot>
+    </ClinicSessionProvider>
   );
+}
+
+const scrollStorageKey = 'react-router-scroll-positions';
+
+function DelayedScrollRestoration() {
+  const location = useLocation();
+  useEffect(() => {
+    window.history.scrollRestoration = 'manual';
+    return () => {
+      window.history.scrollRestoration = 'auto';
+    };
+  }, []);
+  useEffect(() => {
+    const savePosition = (): void => {
+      writeScrollPosition(location.key, window.scrollY);
+    };
+    window.addEventListener('pagehide', savePosition);
+    return () => {
+      window.removeEventListener('pagehide', savePosition);
+    };
+  }, [location.key]);
+  useLayoutEffect(() => {
+    const saved = readScrollPositions()[location.key];
+    let didRestore = false;
+    let isCurrent = true;
+    let isApplyingScroll = false;
+    const cancelRestore = (): void => {
+      if (!isApplyingScroll) {
+        didRestore = true;
+      }
+    };
+    const applyScroll = (top: number): void => {
+      isApplyingScroll = true;
+      window.scrollTo(0, top);
+      window.requestAnimationFrame(() => {
+        isApplyingScroll = false;
+      });
+    };
+    const tryRestore = (): void => {
+      if (!isCurrent || didRestore) {
+        return;
+      }
+      if (saved === undefined) {
+        applyScroll(0);
+        didRestore = true;
+        return;
+      }
+      const isLoading =
+        document.querySelector('[data-page-status="loading"]') !== null;
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (isLoading || (saved > 0 && maxScroll + 1 < saved)) {
+        return;
+      }
+      applyScroll(saved);
+      didRestore = true;
+    };
+    tryRestore();
+    window.addEventListener('scroll', cancelRestore);
+    const observer = new ResizeObserver(tryRestore);
+    observer.observe(document.documentElement);
+    const outlet = document.querySelector('[data-outlet]');
+    const mutations = new MutationObserver(tryRestore);
+    if (outlet !== null) {
+      mutations.observe(outlet, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+    }
+    return () => {
+      isCurrent = false;
+      window.removeEventListener('scroll', cancelRestore);
+      observer.disconnect();
+      mutations.disconnect();
+      writeScrollPosition(location.key, window.scrollY);
+    };
+  }, [location.key]);
+  return null;
+}
+
+function readScrollPositions(): Record<string, number> {
+  try {
+    const stored = sessionStorage.getItem(scrollStorageKey);
+    if (stored === null) {
+      return {};
+    }
+    const parsed: unknown = JSON.parse(stored);
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      Array.isArray(parsed)
+    ) {
+      return {};
+    }
+    const positions: Record<string, number> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        positions[key] = value;
+      }
+    }
+    return positions;
+  } catch {
+    return {};
+  }
+}
+
+function writeScrollPosition(key: string, position: number): void {
+  try {
+    const positions = readScrollPositions();
+    positions[key] = position;
+    sessionStorage.setItem(scrollStorageKey, JSON.stringify(positions));
+  } catch {
+    return;
+  }
 }

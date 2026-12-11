@@ -1,14 +1,16 @@
-import { buildUrl } from '@/shared/lib/build-url';
+import { generatePath } from 'react-router';
 
 export const homePath = '/';
 export const accountPath = '/account';
 export const doctorsPath = '/doctors';
 export const servicesPath = '/services';
+export const doctorAccountPattern = '/doctors/:doctorId';
+export const servicePattern = '/services/:serviceId';
 
 export function doctorAccountPath(doctorId: string): string {
-  return buildUrl(doctorsPath, { path: doctorId });
+  return generatePath(doctorAccountPattern, { doctorId });
 }
 
 export function servicePath(serviceId: string): string {
-  return buildUrl(servicesPath, { path: serviceId });
+  return generatePath(servicePattern, { serviceId });
 }

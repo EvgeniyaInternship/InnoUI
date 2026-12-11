@@ -30,7 +30,7 @@ export const BackButton = styled(Button)(({ theme }) => ({
   margin: 0,
   paddingInline: theme.spacing(1.5),
   justifyContent: 'flex-start',
-}));
+})) as typeof Button;
 
 export const DoctorHeading = styled('div')(({ theme }) => ({
   display: 'flex',

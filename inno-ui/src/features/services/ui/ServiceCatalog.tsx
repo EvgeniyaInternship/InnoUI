@@ -7,8 +7,8 @@ import Chip from '@mui/material/Chip';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { Link } from 'react-router';
 import { homePath, servicePath } from '@/shared/config/routes';
-import { navigateTo } from '@/shared/lib/use-route';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import {
   emptyServiceFilter,
@@ -55,6 +55,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
   const [namesReady, setNamesReady] = useState(false);
   const [referenceError, setReferenceError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [referenceError, setReferenceError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [queryVersion, setQueryVersion] = useState(0);
   const refreshOnLoad = useRef(false);
@@ -164,9 +165,9 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
       <CatalogHeader>
         <TitleRow>
           <BackButton
-            type="button"
+            component={Link}
+            to={homePath}
             startIcon={<ArrowBackOutlinedIcon />}
-            onClick={() => navigateTo(homePath)}
           >
             Back
           </BackButton>
@@ -303,7 +304,8 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
             <ServiceCard
               key={service.id}
               unavailable={!service.isActive}
-              onClick={() => navigateTo(servicePath(service.id))}
+              component={Link}
+              to={servicePath(service.id)}
             >
               <NameRow>
                 <SpecialtyMark aria-hidden="true">

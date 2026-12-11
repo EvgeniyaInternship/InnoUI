@@ -11,8 +11,8 @@ import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { loadSpecializations, recordTitle } from '@/shared/api/facility';
 import type { DoctorService, FacilityRecord } from '@/shared/api/facility';
+import { Link } from 'react-router';
 import { servicesPath } from '@/shared/config/routes';
-import { navigateTo } from '@/shared/lib/use-route';
 import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
 import {
   loadDoctorNames,
@@ -157,9 +157,9 @@ export function ServiceView({ serviceId }: ServiceViewProps) {
     <ServicePage>
       <TitleRow>
         <BackButton
-          type="button"
+          component={Link}
+          to={servicesPath}
           startIcon={<ArrowBackOutlinedIcon />}
-          onClick={() => navigateTo(servicesPath)}
         >
           Back
         </BackButton>

@@ -22,7 +22,7 @@ export const ActionCard = styled(Button)(({ theme }) => ({
     borderColor: theme.palette.primary.main,
     boxShadow: 'none',
   },
-}));
+})) as typeof Button;
 
 export const ActionIcon = styled('span')(({ theme }) => ({
   display: 'inline-flex',
