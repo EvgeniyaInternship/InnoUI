@@ -1,29 +1,19 @@
 import type { ElementType } from 'react';
 import TextField from '@mui/material/TextField';
 import type { TextFieldProps } from '@mui/material/TextField';
-import { FieldIcon } from './FieldIcon';
+import { FieldIconSlot, IconFieldRoot } from './form-grid.styles';
 
 type IconFieldProps = TextFieldProps & {
   icon: ElementType;
 };
 
-export function IconField({ icon, slotProps, ...props }: IconFieldProps) {
-  const input =
-    slotProps?.input !== undefined && typeof slotProps.input !== 'function'
-      ? slotProps.input
-      : {};
+export function IconField({ icon: Icon, ...props }: IconFieldProps) {
   return (
-    <TextField
-      size="small"
-      fullWidth
-      {...props}
-      slotProps={{
-        ...slotProps,
-        input: {
-          ...input,
-          startAdornment: <FieldIcon icon={icon} />,
-        },
-      }}
-    />
+    <IconFieldRoot>
+      <FieldIconSlot aria-hidden="true">
+        <Icon />
+      </FieldIconSlot>
+      <TextField size="small" fullWidth {...props} />
+    </IconFieldRoot>
   );
 }

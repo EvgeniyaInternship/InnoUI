@@ -62,7 +62,7 @@ export const ControlRow = styled('div')(({ theme }) => ({
   gap: theme.spacing(2),
   width: '100%',
   minWidth: 0,
-  '&& .MuiFormControl-root': {
+  '&& > .MuiFormControl-root': {
     flex: `1 1 ${theme.layout.fieldBasis}`,
     width: 'auto',
     minWidth: `min(100%, ${theme.layout.fieldBasis})`,
