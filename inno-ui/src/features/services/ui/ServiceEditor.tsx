@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
 import NotesOutlinedIcon from '@mui/icons-material/NotesOutlined';
 import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
@@ -24,6 +25,8 @@ import type { NamedDoctor } from '../api/services';
 type ServiceEditorProps = {
   service: DoctorService;
   doctors: NamedDoctor[];
+  doctorError: string | null;
+  onRetryDoctors: () => void;
   onSaved: (service: DoctorService) => void;
 };
 
@@ -56,6 +59,8 @@ function isAllowedPrice(value: string): boolean {
 export function ServiceEditor({
   service,
   doctors,
+  doctorError,
+  onRetryDoctors,
   onSaved,
 }: ServiceEditorProps) {
   const [draft, setDraft] = useState<ServiceDraft>(() =>
@@ -143,7 +148,7 @@ export function ServiceEditor({
             label="Price"
             type="number"
             value={draft.price}
-            slotProps={{ htmlInput: { min: 0 } }}
+            slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
             onChange={(event) => {
               if (!isAllowedPrice(event.target.value)) {
                 return;
@@ -196,6 +201,23 @@ export function ServiceEditor({
                 label="Active"
               />
             </ControlRow>
+            {doctorError !== null ? (
+              <Alert
+                severity="error"
+                action={
+                  <Button
+                    type="button"
+                    color="inherit"
+                    size="small"
+                    onClick={onRetryDoctors}
+                  >
+                    Retry
+                  </Button>
+                }
+              >
+                {doctorError}
+              </Alert>
+            ) : null}
           </WideControl>
         </FieldGroup>
       </FieldGroups>

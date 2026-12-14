@@ -60,6 +60,14 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
     null,
   );
   const [offersError, setOffersError] = useState<string | null>(null);
+  const [editorDoctorError, setEditorDoctorError] = useState<string | null>(
+    null,
+  );
+  const [doctorLookupAttempt, setDoctorLookupAttempt] = useState(0);
+  const [offerQuery, setOfferQuery] = useState<{
+    title: string;
+    request: number;
+  } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loadedServiceId, setLoadedServiceId] = useState<string | null>(null);
   const [trackedServiceId, setTrackedServiceId] = useState(serviceId);
@@ -74,6 +82,8 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
     setDoctorError(null);
     setSpecializationError(null);
     setOffersError(null);
+    setEditorDoctorError(null);
+    setOfferQuery(null);
     setLoadedServiceId(null);
   }
   const isLoading = loadedServiceId !== serviceId;
@@ -87,19 +97,7 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
         }
         setService(nextService);
         setOffers([nextService]);
-        void loadServicesByTitle(nextService.title)
-          .then((sameTitle) => {
-            if (isCurrent && sameTitle.length > 0) {
-              setOffers(sameTitle);
-            }
-          })
-          .catch((loadError: unknown) => {
-            if (isCurrent) {
-              setOffersError(
-                readLoadError(loadError, 'Could not load services.'),
-              );
-            }
-          });
+        setOfferQuery({ title: nextService.title, request: 0 });
       })
       .catch((loadError: unknown) => {
         if (isCurrent) {
@@ -130,6 +128,37 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
       isCurrent = false;
     };
   }, [serviceId]);
+
+  useEffect(() => {
+    if (offerQuery === null) {
+      return;
+    }
+    let isCurrent = true;
+    const title = offerQuery.title;
+    void loadServicesByTitle(title)
+      .then((sameTitle) => {
+        if (!isCurrent) {
+          return;
+        }
+        setOffers((current) => {
+          if (sameTitle.length > 0) {
+            return sameTitle;
+          }
+          return current.filter(
+            (offer) =>
+              offer.title.trim().toLowerCase() === title.trim().toLowerCase(),
+          );
+        });
+      })
+      .catch((loadError: unknown) => {
+        if (isCurrent) {
+          setOffersError(readLoadError(loadError, 'Could not load services.'));
+        }
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [offerQuery]);
 
   const offerDoctorIds = offers.map((offer) => offer.doctorId).join('\n');
 
@@ -165,19 +194,25 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
     let isCurrent = true;
     void loadNamedDoctors()
       .then((named) => {
-        if (isCurrent) {
-          setEditorDoctors(named.doctors);
+        if (!isCurrent) {
+          return;
         }
+        setEditorDoctors(named.doctors);
+        setEditorDoctorError(named.nameError);
       })
-      .catch(() => {
-        if (isCurrent) {
-          setEditorDoctors([]);
+      .catch((loadError: unknown) => {
+        if (!isCurrent) {
+          return;
         }
+        setEditorDoctors([]);
+        setEditorDoctorError(
+          readLoadError(loadError, 'Could not load doctors.'),
+        );
       });
     return () => {
       isCurrent = false;
     };
-  }, [isAdmin]);
+  }, [isAdmin, doctorLookupAttempt]);
 
   const doctor = doctors.find((item) => item.id === service?.doctorId) ?? null;
   const specialization = recordTitle(
@@ -219,11 +254,26 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
         <ServiceEditor
           service={service}
           doctors={editorDoctors}
+          doctorError={editorDoctorError}
+          onRetryDoctors={() =>
+            setDoctorLookupAttempt((current) => current + 1)
+          }
           onSaved={(saved) => {
             setService(saved);
+            setOffersError(null);
             setOffers((current) =>
-              current.map((offer) => (offer.id === saved.id ? saved : offer)),
+              current
+                .map((offer) => (offer.id === saved.id ? saved : offer))
+                .filter(
+                  (offer) =>
+                    offer.title.trim().toLowerCase() ===
+                    saved.title.trim().toLowerCase(),
+                ),
             );
+            setOfferQuery((current) => ({
+              title: saved.title,
+              request: (current?.request ?? 0) + 1,
+            }));
           }}
         />
       ) : null}

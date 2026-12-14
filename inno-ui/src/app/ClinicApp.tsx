@@ -12,6 +12,7 @@ import { authLogoutUrl } from '@/shared/config/auth';
 import {
   refreshSignedInSession,
   sessionRefreshIntervalMs,
+  subscribeToRejectedSession,
 } from '@/shared/session/refresh-session';
 import {
   clearSignedInAccount,
@@ -32,6 +33,14 @@ export function ClinicApp() {
   const [isSessionReady, setIsSessionReady] = useState(false);
   const [account, setAccount] = useState<SignedInAccount | null>(
     readSignedInAccount,
+  );
+
+  useEffect(
+    () =>
+      subscribeToRejectedSession(() => {
+        setAccount(null);
+      }),
+    [],
   );
 
   useEffect(() => {

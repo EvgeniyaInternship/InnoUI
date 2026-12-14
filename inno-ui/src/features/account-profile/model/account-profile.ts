@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { toIsoDate } from '@/shared/lib/iso-date';
+import { isPastCalendarDate, toIsoDate } from '@/shared/lib/iso-date';
 import type {
   UpdateAccountDto,
   UpdatePatientDto,
@@ -142,6 +142,5 @@ function isEmail(value: string): boolean {
 }
 
 function isPastDate(value: string): boolean {
-  const date = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(date.getTime()) && date.getTime() < Date.now();
+  return isPastCalendarDate(value);
 }

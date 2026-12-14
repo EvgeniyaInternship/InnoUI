@@ -22,7 +22,7 @@ import { FieldIcon } from '@/shared/ui/form-grid/FieldIcon';
 import { IconField } from '@/shared/ui/form-grid/IconField';
 import Typography from '@mui/material/Typography';
 import dayjs from 'dayjs';
-import { todayDateInputValue } from '@/shared/lib/iso-date';
+import { isPastCalendarDate, todayDateInputValue } from '@/shared/lib/iso-date';
 import { DateField } from '@/shared/ui/date-field/DateField';
 import { Link } from 'react-router';
 import { authLoginUrl } from '@/shared/config/auth';
@@ -205,6 +205,15 @@ export function DoctorAccountView({
     }
     if (!isGuid(doctor.officeId) || !isGuid(doctor.specializationId)) {
       setError('Office and specialization must be identifiers.');
+      return;
+    }
+    if (
+      !isPastCalendarDate(doctor.birthDate) ||
+      !isPastCalendarDate(doctor.workStartDate)
+    ) {
+      setError(
+        'Birth date and work start date must be real dates in the past.',
+      );
       return;
     }
     setIsSaving(true);

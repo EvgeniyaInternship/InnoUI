@@ -101,7 +101,7 @@ async function send<T>(
     );
     if (canRenewSession(result.status, url, options?.credentials, attempt)) {
       const renewed = await refreshSignedInSession();
-      if (renewed) {
+      if (renewed === 'renewed') {
         return send(method, url, body, options, attempt + 1);
       }
     }
