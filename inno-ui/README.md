@@ -104,6 +104,7 @@ Roles used by the UI: Admin `1`, Receptionist `2`, Doctor `3`, Patient `4`.
 | `api/mock`                     | Sample clinic seed and handlers. Started when `VITE_API_MODE` is `mock`                                                                              |
 | `lib/build-url.ts`             | Joins a base, a path segment, and a query string. Path segments are encoded                                                                          |
 | `lib/iso-date.ts`              | Date-only values and ISO timestamps sent to the APIs                                                                                                 |
+| `lib/validation.ts`            | Zod schemas for email, phone, National Insurance number, password length, GUID, and a price of zero or greater                                       |
 | `session/signed-in-account.ts` | Signed-in account for this browser tab (`sessionStorage` key `clinic.signedInAccount`)                                                               |
 | `session/clinic-session.ts`    | Current account and whether the session check has finished                                                                                           |
 | `ui/pager`                     | Page controls for the catalogs                                                                                                                       |
@@ -244,6 +245,7 @@ Versions are the ranges declared in `package.json`.
 | @mui/material       | ^9.5.0   |
 | @mui/icons-material | ^9.5.0   |
 | dayjs               | ^1.11.23 |
+| zod                 | ^4.6.7   |
 | msw                 | ^3.0.10  |
 | @emotion/react      | ^11.14.0 |
 | @emotion/styled     | ^11.14.1 |

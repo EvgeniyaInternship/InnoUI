@@ -1,5 +1,11 @@
 import dayjs from 'dayjs';
 import { isPastCalendarDate, toIsoDate } from '@/shared/lib/iso-date';
+import {
+  accountContactSchema,
+  fieldIssueMessages,
+  firstIssueMessage,
+  nationalInsuranceFieldSchema,
+} from '@/shared/lib/validation';
 import type {
   UpdateAccountDto,
   UpdatePatientDto,
@@ -43,10 +49,6 @@ export type PatientFieldErrors = Partial<
   Pick<PatientDetails, 'birthDate' | 'insuranceNumber'>
 >;
 
-const phoneNumberPattern = /^\+?[1-9]\d{1,14}$/;
-const nationalInsuranceNumberPattern =
-  /^(?!(?:BG|GB|KN|NK|NT|TN|ZZ))[A-CEGHJ-PR-TW-Z][A-NP-Z](?:\s*\d{2}){3}\s*[A-D]$/i;
-
 const roleLabels: Record<number, string> = {
   1: 'Admin',
   2: 'Receptionist',
@@ -72,13 +74,17 @@ export function validateAccountDetails(
   values: AccountDetails,
 ): AccountFieldErrors {
   const errors: AccountFieldErrors = {};
-  const email = values.email.trim();
-  const phoneNumber = values.phoneNumber.trim();
-  if (email.length > 0 && !isEmail(email)) {
-    errors.email = 'Invalid email format.';
+  const messages = fieldIssueMessages(accountContactSchema, {
+    email: values.email,
+    phoneNumber: values.phoneNumber,
+  });
+  const email = messages.get('email');
+  const phoneNumber = messages.get('phoneNumber');
+  if (email !== undefined) {
+    errors.email = email;
   }
-  if (phoneNumber.length > 0 && !phoneNumberPattern.test(phoneNumber)) {
-    errors.phoneNumber = 'Invalid phone number format.';
+  if (phoneNumber !== undefined) {
+    errors.phoneNumber = phoneNumber;
   }
   return errors;
 }
@@ -87,14 +93,14 @@ export function validatePatientDetails(
   values: PatientDetails,
 ): PatientFieldErrors {
   const errors: PatientFieldErrors = {};
-  const insuranceNumber = values.insuranceNumber.trim();
-  if (
-    insuranceNumber.length > 0 &&
-    !nationalInsuranceNumberPattern.test(insuranceNumber)
-  ) {
-    errors.insuranceNumber = 'Invalid National Insurance Number format.';
+  const insuranceNumber = firstIssueMessage(
+    nationalInsuranceFieldSchema,
+    values.insuranceNumber,
+  );
+  if (insuranceNumber !== null) {
+    errors.insuranceNumber = insuranceNumber;
   }
-  if (!isPastDate(values.birthDate)) {
+  if (!isPastCalendarDate(values.birthDate)) {
     errors.birthDate = 'Birth date must be in the past.';
   }
   return errors;
@@ -130,17 +136,4 @@ export function createUpdatePatientDto(
     birthDate: toIsoDate(values.birthDate),
     insuranceNumber: values.insuranceNumber.trim(),
   };
-}
-
-function isEmail(value: string): boolean {
-  const atIndex = value.indexOf('@');
-  return (
-    atIndex > 0 &&
-    atIndex !== value.length - 1 &&
-    atIndex === value.lastIndexOf('@')
-  );
-}
-
-function isPastDate(value: string): boolean {
-  return isPastCalendarDate(value);
 }

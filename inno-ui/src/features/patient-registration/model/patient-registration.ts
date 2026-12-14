@@ -1,5 +1,11 @@
 import type { RegisterPatientDto } from '@/shared/api/dto/profiles-dto';
 import { toIsoDate } from '@/shared/lib/iso-date';
+import {
+  accountContactSchema,
+  fieldIssueMessages,
+  firstIssueMessage,
+  nationalInsuranceFieldSchema,
+} from '@/shared/lib/validation';
 
 export type PatientRegistrationValues = {
   email: string;
@@ -11,10 +17,6 @@ export type PatientRegistrationValues = {
   birthDate: string;
   insuranceNumber: string;
 };
-
-const phoneNumberPattern = /^\+?[1-9]\d{1,14}$/;
-const nationalInsuranceNumberPattern =
-  /^(?!(?:BG|GB|KN|NK|NT|TN|ZZ))[A-CEGHJ-PR-TW-Z][A-NP-Z](?:\s*\d{2}){3}\s*[A-D]$/i;
 
 export type PatientRegistrationErrors = Partial<
   Pick<PatientRegistrationValues, 'email' | 'phoneNumber' | 'insuranceNumber'>
@@ -35,20 +37,24 @@ export function validatePatientRegistration(
   values: PatientRegistrationValues,
 ): PatientRegistrationErrors {
   const errors: PatientRegistrationErrors = {};
-  const email = values.email.trim();
-  const phoneNumber = values.phoneNumber.trim();
-  const insuranceNumber = values.insuranceNumber.trim();
-  if (email.length > 0 && !isAspNetCoreEmail(email)) {
-    errors.email = 'Invalid email format.';
+  const messages = fieldIssueMessages(accountContactSchema, {
+    email: values.email,
+    phoneNumber: values.phoneNumber,
+  });
+  const email = messages.get('email');
+  const phoneNumber = messages.get('phoneNumber');
+  const insuranceNumber = firstIssueMessage(
+    nationalInsuranceFieldSchema,
+    values.insuranceNumber,
+  );
+  if (email !== undefined) {
+    errors.email = email;
   }
-  if (phoneNumber.length > 0 && !phoneNumberPattern.test(phoneNumber)) {
-    errors.phoneNumber = 'Invalid phone number format.';
+  if (phoneNumber !== undefined) {
+    errors.phoneNumber = phoneNumber;
   }
-  if (
-    insuranceNumber.length > 0 &&
-    !nationalInsuranceNumberPattern.test(insuranceNumber)
-  ) {
-    errors.insuranceNumber = 'Invalid National Insurance Number format.';
+  if (insuranceNumber !== null) {
+    errors.insuranceNumber = insuranceNumber;
   }
   return errors;
 }
@@ -78,13 +84,4 @@ export function createRegisterPatientDto(
     photoId: null,
     insuranceNumber: values.insuranceNumber.trim(),
   };
-}
-
-function isAspNetCoreEmail(value: string): boolean {
-  const atIndex = value.indexOf('@');
-  return (
-    atIndex > 0 &&
-    atIndex !== value.length - 1 &&
-    atIndex === value.lastIndexOf('@')
-  );
 }

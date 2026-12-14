@@ -62,8 +62,6 @@ export const emptyCreateDoctor: CreateDoctorValues = {
   specializationId: '',
 };
 
-const phoneNumberPattern = /^\+?[1-9]\d{1,14}$/;
-
 export function doctorName(doctor: DoctorSummary): string {
   const middle = doctor.middleName?.trim() ?? '';
   return [doctor.firstName, middle, doctor.lastName]
@@ -73,25 +71,6 @@ export function doctorName(doctor: DoctorSummary): string {
 
 export function canEditDoctor(role: number | null | undefined): boolean {
   return role === adminRole;
-}
-
-export function isGuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-    value.trim(),
-  );
-}
-
-export function isEmail(value: string): boolean {
-  const atIndex = value.indexOf('@');
-  return (
-    atIndex > 0 &&
-    atIndex !== value.length - 1 &&
-    atIndex === value.lastIndexOf('@')
-  );
-}
-
-export function isPhoneNumber(value: string): boolean {
-  return phoneNumberPattern.test(value.trim());
 }
 
 export { dateInputValue, toIsoDate } from '@/shared/lib/iso-date';

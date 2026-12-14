@@ -23,6 +23,7 @@ import { IconField } from '@/shared/ui/form-grid/IconField';
 import Typography from '@mui/material/Typography';
 import dayjs from 'dayjs';
 import { isPastCalendarDate, todayDateInputValue } from '@/shared/lib/iso-date';
+import { guidSchema } from '@/shared/lib/validation';
 import { DateField } from '@/shared/ui/date-field/DateField';
 import { Link } from 'react-router';
 import { authLoginUrl } from '@/shared/config/auth';
@@ -36,7 +37,7 @@ import {
   recordTitle,
 } from '@/shared/api/facility';
 import type { DoctorService, FacilityRecord } from '@/shared/api/facility';
-import { canEditDoctor, doctorName, isGuid, adminRole } from '../model/doctor';
+import { canEditDoctor, doctorName, adminRole } from '../model/doctor';
 import type { DoctorSummary } from '../model/doctor';
 import {
   DetailLabel,
@@ -203,7 +204,10 @@ export function DoctorAccountView({
     if (doctor === null) {
       return;
     }
-    if (!isGuid(doctor.officeId) || !isGuid(doctor.specializationId)) {
+    if (
+      !guidSchema.safeParse(doctor.officeId).success ||
+      !guidSchema.safeParse(doctor.specializationId).success
+    ) {
       setError('Office and specialization must be identifiers.');
       return;
     }

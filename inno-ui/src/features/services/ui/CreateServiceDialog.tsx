@@ -21,6 +21,7 @@ import {
   EditorForm,
   WideControl,
 } from '@/shared/ui/editor-fields/editor-fields.styles';
+import { zeroOrGreaterSchema } from '@/shared/lib/validation';
 import { IconField } from '@/shared/ui/form-grid/IconField';
 
 type CreateServiceDialogProps = {
@@ -65,7 +66,7 @@ export function CreateServiceDialog({
       setError('Title and description are required.');
       return;
     }
-    if (Number.isNaN(price) || price < 0) {
+    if (!zeroOrGreaterSchema.safeParse(price).success) {
       setError('Price must be zero or greater.');
       return;
     }
@@ -114,7 +115,7 @@ export function CreateServiceDialog({
                 const price = Number(event.target.value);
                 if (
                   event.target.value.trim().length > 0 &&
-                  (Number.isNaN(price) || price < 0)
+                  !zeroOrGreaterSchema.safeParse(price).success
                 ) {
                   return;
                 }
