@@ -10,6 +10,11 @@ import { Outlet, useLocation, useNavigate } from 'react-router';
 import { homePath } from '@/shared/config/routes';
 import { authLogoutUrl } from '@/shared/config/auth';
 import {
+  isMockApiEnabled,
+  signInMockVisitor,
+  signOutMockVisitor,
+} from '@/shared/api/mock/api-mode';
+import {
   refreshSignedInSession,
   sessionRefreshIntervalMs,
   subscribeToRejectedSession,
@@ -83,6 +88,12 @@ export function ClinicApp() {
   }, []);
 
   const logOut = useCallback((): void => {
+    if (isMockApiEnabled()) {
+      signOutMockVisitor();
+      setAccount(null);
+      void navigate(homePath);
+      return;
+    }
     clearSignedInAccount();
     setAccount(null);
     void navigate(homePath);
@@ -104,7 +115,14 @@ export function ClinicApp() {
       <PageRoot>
         <Header
           account={account}
-          onSignIn={() => setIsAccountAccessOpen(true)}
+          onSignIn={() => {
+            if (isMockApiEnabled()) {
+              signInMockVisitor();
+              window.location.assign(homePath);
+              return;
+            }
+            setIsAccountAccessOpen(true);
+          }}
           onLogout={logOut}
         />
         <PageMain data-outlet="">
