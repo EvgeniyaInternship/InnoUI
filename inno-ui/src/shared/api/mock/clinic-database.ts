@@ -258,7 +258,7 @@ export function saveDatabase(): void {
   try {
     sessionStorage.setItem(databaseStorageKey, JSON.stringify(memory));
   } catch {
-    // The in-memory copy still serves this page.
+    return;
   }
 }
 

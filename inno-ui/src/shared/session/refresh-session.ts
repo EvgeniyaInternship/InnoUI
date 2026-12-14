@@ -96,11 +96,19 @@ async function readProblemText(response: Response): Promise<string> {
 
 function clearRejectedSession(): void {
   refreshTokenRejected = true;
+  forgetStoredSession();
+  notifyRejectedSession();
+}
+
+function forgetStoredSession(): void {
   try {
     sessionStorage.removeItem(signedInAccountStorageKey);
   } catch {
-    // Storage can be unavailable. The listeners still sign the UI out.
+    return;
   }
+}
+
+function notifyRejectedSession(): void {
   for (const listener of rejectedSessionListeners) {
     listener();
   }

@@ -18,17 +18,17 @@ export function signInMockVisitor(): void {
   try {
     sessionStorage.removeItem(mockSignedOutKey);
   } catch {
-    // The next account request still decides the session.
+    return;
   }
 }
 
 export function signOutMockVisitor(): void {
+  clearSignedInAccount();
   try {
     sessionStorage.setItem(mockSignedOutKey, '1');
   } catch {
-    // Clearing the stored account still signs the header out.
+    return;
   }
-  clearSignedInAccount();
 }
 
 export async function releaseMockWorker(): Promise<void> {
