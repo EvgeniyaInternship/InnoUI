@@ -101,6 +101,7 @@ Roles used by the UI: Admin `1`, Receptionist `2`, Doctor `3`, Patient `4`.
 | `api/http-options.ts`          | Network messages for Profiles and Facility                                                                                                           |
 | `api/dto`                      | Request and response DTOs for Facility and Profiles, plus `PagedResultDto<T>`                                                                        |
 | `api/facility.ts`              | Offices, specializations, and the services offered by one doctor                                                                                     |
+| `api/mock`                     | Sample clinic seed and handlers. Started when `VITE_API_MODE` is `mock`                                                                              |
 | `lib/build-url.ts`             | Joins a base, a path segment, and a query string. Path segments are encoded                                                                          |
 | `lib/iso-date.ts`              | Date-only values and ISO timestamps sent to the APIs                                                                                                 |
 | `session/signed-in-account.ts` | Signed-in account for this browser tab (`sessionStorage` key `clinic.signedInAccount`)                                                               |
@@ -122,8 +123,9 @@ Copy `.env.example` to `.env`. `.env` is gitignored. `.env.example` is tracked a
 | `VITE_PROFILES_API_URL` | Browser         | Profiles origin for patient registration and the current-account fallback |
 | `PROFILES_PROXY_TARGET` | Vite dev server | Target for requests that start with `/profiles`                           |
 | `FACILITY_PROXY_TARGET` | Vite dev server | Target for requests that start with `/facility`                           |
+| `VITE_API_MODE`         | Browser         | `mock` for sample data. Anything else uses the real APIs                  |
 
-`VITE_` variables reach the browser through `import.meta.env`. The proxy targets are read only by `vite.config.ts`. A missing variable stops startup with `Missing NAME. Set it in .env.` Restart `npm run dev` after changing `.env`.
+`VITE_` variables reach the browser through `import.meta.env`. The proxy targets are read only by `vite.config.ts`. Auth, Profiles, and the two proxy targets are required. A missing one stops startup with `Missing NAME. Set it in .env.` `VITE_API_MODE` is optional. Restart `npm run dev` after changing `.env`.
 
 Cookie calls for Profiles and Facility go through the dev proxies. Vite strips the `/profiles` or `/facility` prefix and forwards the rest. Login, logout, and patient registration call the origins from `.env` directly. Patient registration sends `credentials: 'omit'`. Every other call sends cookies with `credentials: 'include'`.
 
@@ -139,6 +141,58 @@ Addresses built from this config:
 | Doctor registration by an admin    | `/profiles/Registration`                                                                     |
 | Accounts, patients, doctors, staff | `/profiles/Account`, `/profiles/Patient`, `/profiles/Doctor`, and the `/current` staff paths |
 | Offices, specializations, services | `/facility/Office`, `/facility/Specialization`, `/facility/Service`                          |
+
+## Sample clinic data
+
+`VITE_API_MODE` chooses where clinic data comes from. It is read when the app is built. The page has no switch.
+
+Leave it empty, or set any value other than `mock`, to call Auth, Profiles, and Facility.
+
+Set it to `mock` to answer those calls in the browser with a sample clinic. Use this when you are clicking through screens and do not need the real APIs.
+
+### Local dev server
+
+In `.env` in this directory:
+
+```
+VITE_API_MODE=
+```
+
+or, for the sample clinic:
+
+```
+VITE_API_MODE=mock
+```
+
+Start `npm run dev` again after changing it. Vite does not pick up the new value until the dev server starts again.
+
+### Docker
+
+The image is built from the infrastructure compose file. Set `VITE_API_MODE` in the infrastructure `.env`. The compose file passes it into the image as `VITE_API_MODE`.
+
+From the infrastructure directory, rebuild only the UI:
+
+```powershell
+docker compose up -d --build --no-deps inno-ui
+```
+
+Then refresh the browser with Ctrl+F5. An already open tab keeps the previous build until that refresh.
+
+### What sample mode does
+
+Before the first screen, `main.tsx` starts Mock Service Worker from `public/mockServiceWorker.js`. That file is generated. Do not edit it.
+
+The worker sits in front of `fetch`. Handlers in `src/shared/api/mock` return a sample clinic: Ada Admin, four doctors, and ten services. Pages, parsers, and `httpClient` stay the same as they are for the real APIs.
+
+The header signs you in as Ada Admin. Sign in does not open Auth. Sign out stays on the home page and does not call Auth logout. The footer says the data is sample data and stays in this browser. That signed-in header is how you can tell this build is the sample clinic.
+
+Creates and edits are stored in this browser tab under the `sessionStorage` key `clinic.mockDatabase`. They disappear when the tab closes. The next sample build starts from the seed again.
+
+A request the handlers do not cover is sent on to the real API.
+
+### Switching back to the real APIs
+
+Set `VITE_API_MODE` empty and start the dev server again, or rebuild the Docker image as above. The next page load unregisters `mockServiceWorker.js`, so an earlier sample build stops answering. Refresh with Ctrl+F5.
 
 ## Application flows
 
@@ -190,6 +244,7 @@ Versions are the ranges declared in `package.json`.
 | @mui/material       | ^9.5.0   |
 | @mui/icons-material | ^9.5.0   |
 | dayjs               | ^1.11.23 |
+| msw                 | ^3.0.10  |
 | @emotion/react      | ^11.14.0 |
 | @emotion/styled     | ^11.14.1 |
 | vite                | ^8.3.6   |

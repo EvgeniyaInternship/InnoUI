@@ -1,9 +1,20 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { releaseMockWorker } from '@/shared/api/mock/api-mode';
 import { App } from './app/App';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+async function startClinic(): Promise<void> {
+  if (import.meta.env.VITE_API_MODE === 'mock') {
+    const { startMockApi } = await import('@/shared/api/mock/browser');
+    await startMockApi();
+  } else {
+    await releaseMockWorker();
+  }
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+void startClinic();

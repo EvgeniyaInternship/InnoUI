@@ -1,3 +1,4 @@
+import { isMockApiEnabled } from '@/shared/api/mock/api-mode';
 import {
   FooterBrand,
   FooterInner,
@@ -6,12 +7,15 @@ import {
 } from './Bottom.styles';
 
 export function Bottom() {
+  const usesSampleData = isMockApiEnabled();
   return (
     <FooterRoot>
       <FooterInner>
         <FooterBrand variant="body2">Clinic</FooterBrand>
         <FooterNote variant="body2">
-          You can browse before you sign in.
+          {usesSampleData
+            ? 'Sample clinic data.'
+            : 'We care about your health.'}
         </FooterNote>
       </FooterInner>
     </FooterRoot>
