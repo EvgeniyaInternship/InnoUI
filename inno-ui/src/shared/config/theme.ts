@@ -1,81 +1,218 @@
-import { createTheme } from '@mui/material/styles';
+import { alpha, createTheme } from '@mui/material/styles';
+
+const color = {
+  primaryMain: '#146C80',
+  primaryDark: '#0E5160',
+  primaryLight: '#E5F3F6',
+  secondaryMain: '#C96B5A',
+  secondaryDark: '#A35345',
+  secondaryLight: '#F8E7E3',
+  successMain: '#8A9468',
+  successDark: '#5C6544',
+  successLight: '#F3F5EE',
+  background: '#F4F7F8',
+  paper: '#FFFFFF',
+  text: '#1A2A32',
+  textMuted: '#5C6E78',
+  divider: '#D5DEE3',
+  contrast: '#FFFFFF',
+} as const;
+
+const spacingUnit = 8;
+const shapeRadius = 12;
+const controlRadius = 10;
+const fontWeightMedium = 500;
+const fontWeightSemibold = 600;
+const tightTracking = '-0.02em';
+const borderWidth = '1px';
+const accentWidth = '3px';
+const overlayAlpha = 0.12;
+const fieldBasis = '16rem';
+const fieldSetBasis = '22rem';
+const filterBasis = '11rem';
+const catalogRows = 3;
+const catalogCardHeight = 146;
+const catalogGap = spacingUnit * 2;
+const snackbarDuration = 2500;
+
+const grid = {
+  one: '1fr',
+  two: 'minmax(0, 1fr) minmax(0, 1fr)',
+  detail: 'minmax(6.5rem, 0.7fr) minmax(0, 1.3fr)',
+  fullSpan: '1 / -1',
+  fields: `repeat(auto-fit, minmax(min(100%, ${fieldBasis}), 1fr))`,
+  fieldSets: `repeat(auto-fit, minmax(min(100%, ${fieldSetBasis}), 1fr))`,
+  filters: `repeat(auto-fit, minmax(min(100%, ${filterBasis}), 1fr))`,
+  doctorCards: 'repeat(auto-fit, minmax(min(100%, 16rem), 1fr))',
+  servicePair: 'repeat(2, minmax(0, 1fr))',
+  serviceTriple: 'repeat(3, minmax(0, 1fr))',
+  actions: 'repeat(auto-fit, minmax(min(100%, 16rem), 1fr))',
+} as const;
+
+function hairline(borderColor: string): string {
+  return `${borderWidth} solid ${borderColor}`;
+}
+
+function accent(borderColor: string): string {
+  return `${accentWidth} solid ${borderColor}`;
+}
+
+type ClinicLayout = {
+  contentMaxWidth: number;
+  fieldBasis: string;
+  introMaxWidth: number;
+  controlRadius: number;
+  pageMinHeight: string;
+  fullHeight: string;
+  circle: string;
+  none: string;
+  flexFixed: string;
+  flexFill: string;
+  lineClamp: number;
+  catalogMinHeight: string;
+  contrastHover: string;
+  motion: {
+    fade: string;
+  };
+  opacity: {
+    solid: number;
+    unavailable: number;
+    inactive: number;
+    busy: number;
+  };
+  icon: {
+    field: number;
+    action: number;
+    photo: number;
+  };
+  lineHeight: {
+    tight: number;
+    snug: number;
+    body: number;
+  };
+  fontWeight: {
+    medium: number;
+    semibold: number;
+  };
+  grid: typeof grid;
+  hairline: (borderColor: string) => string;
+  accent: (borderColor: string) => string;
+};
 
 declare module '@mui/material/styles' {
   interface Theme {
-    layout: {
-      contentMaxWidth: number;
-    };
+    layout: ClinicLayout;
   }
 
   interface ThemeOptions {
-    layout?: {
-      contentMaxWidth?: number;
-    };
+    layout?: ClinicLayout;
   }
 }
 
+const layout: ClinicLayout = {
+  contentMaxWidth: 1120,
+  fieldBasis,
+  introMaxWidth: 640,
+  controlRadius,
+  pageMinHeight: '100vh',
+  fullHeight: '100%',
+  circle: '50%',
+  none: 'none',
+  flexFixed: '0 0 auto',
+  flexFill: '1 1 auto',
+  lineClamp: 2,
+  catalogMinHeight: `calc(${catalogRows} * ${catalogCardHeight}px + ${catalogRows - 1} * ${catalogGap}px)`,
+  contrastHover: alpha(color.contrast, overlayAlpha),
+  motion: {
+    fade: '180ms ease',
+  },
+  opacity: {
+    solid: 1,
+    unavailable: 0.55,
+    inactive: 0.6,
+    busy: 0.72,
+  },
+  icon: {
+    field: 22,
+    action: 28,
+    photo: 72,
+  },
+  lineHeight: {
+    tight: 1.2,
+    snug: 1.5,
+    body: 1.6,
+  },
+  fontWeight: {
+    medium: fontWeightMedium,
+    semibold: fontWeightSemibold,
+  },
+  grid,
+  hairline,
+  accent,
+};
+
 export const theme = createTheme({
+  spacing: spacingUnit,
   palette: {
     primary: {
-      main: '#146C80',
-      dark: '#0E5160',
-      light: '#E5F3F6',
-      contrastText: '#FFFFFF',
+      main: color.primaryMain,
+      dark: color.primaryDark,
+      light: color.primaryLight,
+      contrastText: color.contrast,
     },
     secondary: {
-      main: '#C96B5A',
-      dark: '#A35345',
-      light: '#F8E7E3',
-      contrastText: '#FFFFFF',
+      main: color.secondaryMain,
+      dark: color.secondaryDark,
+      light: color.secondaryLight,
+      contrastText: color.contrast,
     },
     success: {
-      main: '#8A9468',
-      dark: '#5C6544',
-      light: '#F3F5EE',
-      contrastText: '#FFFFFF',
+      main: color.successMain,
+      dark: color.successDark,
+      light: color.successLight,
+      contrastText: color.contrast,
     },
     background: {
-      default: '#F4F7F8',
-      paper: '#FFFFFF',
+      default: color.background,
+      paper: color.paper,
     },
     text: {
-      primary: '#1A2A32',
-      secondary: '#5C6E78',
+      primary: color.text,
+      secondary: color.textMuted,
     },
-    divider: '#D5DEE3',
+    divider: color.divider,
   },
   typography: {
     fontFamily:
       "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    fontWeightMedium,
     h4: {
-      fontWeight: 600,
-      letterSpacing: '-0.02em',
+      fontWeight: fontWeightSemibold,
+      letterSpacing: tightTracking,
     },
     h6: {
-      fontWeight: 600,
+      fontWeight: fontWeightSemibold,
     },
     button: {
       textTransform: 'none',
-      fontWeight: 600,
+      fontWeight: fontWeightSemibold,
     },
   },
   shape: {
-    borderRadius: 12,
+    borderRadius: shapeRadius,
   },
-  layout: {
-    contentMaxWidth: 1120,
-  },
+  layout,
   components: {
     MuiCssBaseline: {
       styleOverrides: {
         html: {
-          height: '100%',
+          height: layout.fullHeight,
         },
         body: {
-          minHeight: '100%',
+          minHeight: layout.fullHeight,
         },
         '#root': {
-          minHeight: '100%',
+          minHeight: layout.fullHeight,
         },
       },
     },
@@ -87,7 +224,7 @@ export const theme = createTheme({
       },
       styleOverrides: {
         root: {
-          boxShadow: 'none',
+          boxShadow: layout.none,
         },
       },
     },
@@ -98,13 +235,13 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           textTransform: 'none',
-          fontWeight: 600,
-          borderRadius: 10,
+          fontWeight: fontWeightSemibold,
+          borderRadius: controlRadius,
         },
         contained: {
-          boxShadow: 'none',
+          boxShadow: layout.none,
           '&:hover': {
-            boxShadow: 'none',
+            boxShadow: layout.none,
           },
         },
       },
@@ -112,7 +249,38 @@ export const theme = createTheme({
     MuiSnackbar: {
       defaultProps: {
         anchorOrigin: { vertical: 'bottom', horizontal: 'center' },
-        autoHideDuration: 2500,
+        autoHideDuration: snackbarDuration,
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          minWidth: 0,
+        },
+      },
+    },
+    MuiDialogContent: {
+      styleOverrides: {
+        root: {
+          boxSizing: 'border-box',
+          minWidth: 0,
+        },
+      },
+    },
+    MuiDialogActions: {
+      styleOverrides: {
+        root: {
+          flexWrap: 'wrap',
+          gap: spacingUnit,
+        },
+      },
+    },
+    MuiFormControl: {
+      styleOverrides: {
+        root: {
+          minWidth: 0,
+          maxWidth: '100%',
+        },
       },
     },
   },

@@ -6,7 +6,7 @@ const PagerRow = styled('div')(({ theme }) => ({
   justifyContent: 'flex-end',
   width: '100%',
   paddingTop: theme.spacing(2),
-  borderTop: `1px solid ${theme.palette.divider}`,
+  borderTop: theme.layout.hairline(theme.palette.divider),
 }));
 
 type PagerProps = {

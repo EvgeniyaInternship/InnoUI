@@ -9,6 +9,7 @@ const profilesApiUrl = readApiUrl(
 
 export const authLoginUrl = `${authApiUrl}/Auth/login`;
 export const authLogoutUrl = `${authApiUrl}/Auth/logout`;
+export const authRefreshUrl = '/auth/Auth/refresh-token';
 export const currentAccountUrl = '/profiles/Account/current';
 export const accountUrl = '/profiles/Account';
 export const currentPatientUrl = '/profiles/Patient/current';

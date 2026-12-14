@@ -23,6 +23,7 @@ export type DoctorService = {
   title: string;
   description: string;
   price: number;
+  durationMinutes: number;
   isActive: boolean;
   doctorId: string;
 };
@@ -83,6 +84,7 @@ export function toDoctorService(service: ServiceDto): DoctorService {
     title: service.title,
     description: service.description,
     price: service.price,
+    durationMinutes: service.durationMinutes,
     isActive: service.isActive,
     doctorId: service.doctorId,
   };

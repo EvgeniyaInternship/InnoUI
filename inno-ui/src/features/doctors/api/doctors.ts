@@ -20,6 +20,7 @@ import {
   registrationProxyUrl,
 } from '@/shared/config/auth';
 import { buildUrl } from '@/shared/lib/build-url';
+import { isPastCalendarDate } from '@/shared/lib/iso-date';
 import {
   dateInputValue,
   doctorPageSize,
@@ -92,11 +93,20 @@ export async function updateDoctor(
   doctor: DoctorSummary,
   updateAccount: boolean,
 ): Promise<void> {
+  if (
+    !isPastCalendarDate(doctor.birthDate) ||
+    !isPastCalendarDate(doctor.workStartDate)
+  ) {
+    throw new Error(
+      'Birth date and work start date must be real dates in the past.',
+    );
+  }
   if (updateAccount) {
     const accountRequest: UpdateAccountDto = {
       id: doctor.accountId,
       phoneNumber: doctor.phoneNumber?.trim() ?? '',
       email: doctor.email?.trim() ?? '',
+      role: doctor.role > 0 ? doctor.role : doctorRole,
       photoId: doctor.photoId,
       firstName: doctor.firstName.trim(),
       lastName: doctor.lastName.trim(),

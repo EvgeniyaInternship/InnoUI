@@ -3,12 +3,15 @@ import Menu from '@mui/material/Menu';
 import { styled } from '@mui/material/styles';
 
 export const AccountButton = styled(Button)(({ theme }) => ({
+  minWidth: 0,
+  maxWidth: '100%',
+  flexShrink: 1,
   color: theme.palette.primary.contrastText,
   borderColor: theme.palette.primary.contrastText,
   '&:hover': {
     color: theme.palette.primary.contrastText,
     borderColor: theme.palette.primary.contrastText,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: theme.layout.contrastHover,
   },
 }));
 

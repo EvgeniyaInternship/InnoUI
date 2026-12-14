@@ -3,7 +3,7 @@ import { styled } from '@mui/material/styles';
 import { contentFrame } from '@/shared/ui/content-frame/content-frame.styles';
 
 export const FooterRoot = styled('footer')(({ theme }) => ({
-  borderTop: `1px solid ${theme.palette.divider}`,
+  borderTop: theme.layout.hairline(theme.palette.divider),
   backgroundColor: theme.palette.background.paper,
 }));
 
@@ -17,9 +17,9 @@ export const FooterInner = styled('div')(({ theme }) => ({
   paddingBlock: theme.spacing(2),
 }));
 
-export const FooterBrand = styled(Typography)({
-  fontWeight: 600,
-});
+export const FooterBrand = styled(Typography)(({ theme }) => ({
+  fontWeight: theme.layout.fontWeight.semibold,
+}));
 
 export const FooterNote = styled(Typography)(({ theme }) => ({
   color: theme.palette.text.secondary,

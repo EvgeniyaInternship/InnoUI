@@ -4,10 +4,14 @@ export function contentFrame(theme: Theme): CSSObject {
   return {
     width: '100%',
     maxWidth: theme.layout.contentMaxWidth,
+    minWidth: 0,
+    boxSizing: 'border-box',
     marginInline: 'auto',
-    paddingInline: theme.spacing(2),
+    paddingLeft: theme.spacing(2),
+    paddingRight: theme.spacing(2),
     [theme.breakpoints.up('sm')]: {
-      paddingInline: theme.spacing(3),
+      paddingLeft: theme.spacing(3),
+      paddingRight: theme.spacing(3),
     },
   };
 }

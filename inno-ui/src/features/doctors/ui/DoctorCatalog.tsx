@@ -6,6 +6,7 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
+import { DateField } from '@/shared/ui/date-field/DateField';
 import Typography from '@mui/material/Typography';
 import dayjs from 'dayjs';
 import { Link, useNavigate } from 'react-router';
@@ -20,23 +21,28 @@ import {
 } from '@/shared/api/facility';
 import type { FacilityRecord } from '@/shared/api/facility';
 import { Pager } from '@/shared/ui/pager/Pager';
+import {
+  CatalogHeader,
+  CreateAction,
+  FilterActions,
+  FilterPanel,
+} from '@/shared/ui/catalog-filter/catalog-filter.styles';
+import {
+  BackButton,
+  PageHeading as DoctorHeading,
+  PageSection as DoctorPage,
+  TitleRow as DoctorTitleRow,
+} from '@/shared/ui/page-section/page-section.styles';
 import { adminRole, doctorName, emptyDoctorFilter } from '../model/doctor';
 import type { DoctorFilter, DoctorSummary } from '../model/doctor';
 import { CreateDoctorDialog } from './CreateDoctorDialog';
 import {
-  BackButton,
-  CatalogHeader,
   DoctorAvatar,
   DoctorCard,
   DoctorGrid,
-  DoctorHeading,
   DoctorIdentity,
   DoctorMeta,
-  DoctorPage,
-  DoctorTitleRow,
-  FilterActions,
   FilterFields,
-  FilterPanel,
 } from './DoctorCatalog.styles';
 
 type DoctorCatalogProps = {
@@ -145,14 +151,13 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
             </Typography>
           </DoctorHeading>
           {isAdmin ? (
-            <Button
+            <CreateAction
               type="button"
               variant="contained"
-              sx={{ marginLeft: 'auto', flexShrink: 0, alignSelf: 'flex-end' }}
               onClick={() => setIsCreating(true)}
             >
               Create doctor
-            </Button>
+            </CreateAction>
           ) : null}
         </DoctorTitleRow>
       </CatalogHeader>
@@ -198,9 +203,8 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
               </MenuItem>
             ))}
           </TextField>
-          <TextField
+          <DateField
             label="Work start date"
-            type="date"
             size="small"
             value={draft.workStartDate}
             onChange={(event) =>
@@ -210,7 +214,6 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
               }))
             }
             fullWidth
-            slotProps={{ inputLabel: { shrink: true } }}
           />
           <FilterActions>
             <Button type="submit" variant="contained" size="medium">
@@ -232,7 +235,7 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
       </FilterPanel>
       {referenceError ? <Alert severity="error">{referenceError}</Alert> : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
-      {isLoading ? (
+      {isLoading && doctors.length === 0 ? (
         <Typography color="text.secondary">Loading doctors.</Typography>
       ) : null}
       {!isLoading && error === null && doctors.length === 0 ? (
@@ -240,7 +243,7 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
           No doctors match this filter.
         </Typography>
       ) : null}
-      <DoctorGrid>
+      <DoctorGrid busy={isLoading && doctors.length > 0}>
         {doctors.map((doctor) => (
           <DoctorCard
             key={doctor.id}

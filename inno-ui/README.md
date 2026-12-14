@@ -104,7 +104,7 @@ Roles used by the UI: Admin `1`, Receptionist `2`, Doctor `3`, Patient `4`.
 | `lib/build-url.ts`             | Joins a base, a path segment, and a query string. Path segments are encoded                                                                          |
 | `lib/iso-date.ts`              | Date-only values and ISO timestamps sent to the APIs                                                                                                 |
 | `session/signed-in-account.ts` | Signed-in account for this browser tab (`sessionStorage` key `clinic.signedInAccount`)                                                               |
-| `session/clinic-session.ts`     | Current account and whether the session check has finished                                                                                           |
+| `session/clinic-session.ts`    | Current account and whether the session check has finished                                                                                           |
 | `ui/pager`                     | Page controls for the catalogs                                                                                                                       |
 | `ui/specialization-icon`       | Icon chosen from the specialization title                                                                                                            |
 | `ui/mock-action-button`        | Action card on the home page                                                                                                                         |

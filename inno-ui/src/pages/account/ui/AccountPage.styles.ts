@@ -5,7 +5,3 @@ export const ProfileStatus = styled('p')(({ theme }) => ({
   paddingBlock: theme.spacing(5),
   color: theme.palette.text.secondary,
 }));
-
-export const ProfileNotice = styled('div')(({ theme }) => ({
-  paddingBlock: theme.spacing(5),
-}));

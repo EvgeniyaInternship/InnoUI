@@ -10,6 +10,7 @@ import type { DoctorService } from '@/shared/api/facility';
 import type {
   CreateServiceDto,
   ServiceDto,
+  UpdateServiceDto,
 } from '@/shared/api/dto/facility-dto';
 import { parseServiceDto } from '@/shared/api/dto/facility-dto';
 import { parsePagedResultDto } from '@/shared/api/dto/paged-result-dto';
@@ -71,6 +72,8 @@ export const emptyServiceFilter: ServiceFilter = {
 };
 
 export const servicePageSize = 9;
+export const adminRole = 1;
+const defaultDurationMinutes = 30;
 const nameRequestLimit = 6;
 
 let filteredServices: { key: string; items: DoctorService[] } | null = null;
@@ -193,6 +196,7 @@ export async function createService(
     title: values.title.trim(),
     description: values.description.trim(),
     price: Number(values.price),
+    durationMinutes: defaultDurationMinutes,
     isActive: values.isActive,
     doctorId: values.doctorId,
   };
@@ -202,6 +206,30 @@ export async function createService(
     {
       ...facilityHttpOptions,
       fallbackMessage: 'Could not create the service.',
+    },
+  );
+  requireData(response);
+}
+
+export async function updateService(service: DoctorService): Promise<void> {
+  const request: UpdateServiceDto = {
+    id: service.id,
+    title: service.title.trim(),
+    description: service.description.trim(),
+    price: service.price,
+    durationMinutes:
+      service.durationMinutes > 0
+        ? service.durationMinutes
+        : defaultDurationMinutes,
+    isActive: service.isActive,
+    doctorId: service.doctorId,
+  };
+  const response = await httpClient.put<EmptySuccess, UpdateServiceDto>(
+    facilityServicesUrl,
+    request,
+    {
+      ...facilityHttpOptions,
+      fallbackMessage: 'Could not save the service.',
     },
   );
   requireData(response);

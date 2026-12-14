@@ -15,7 +15,7 @@ export const SectionIntro = styled('div')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   gap: theme.spacing(1),
-  maxWidth: 640,
+  maxWidth: theme.layout.introMaxWidth,
 }));
 
 export const SectionLead = styled(Typography)(({ theme }) => ({
@@ -26,5 +26,5 @@ export const ActionGrid = styled('div')(({ theme }) => ({
   display: 'grid',
   gap: theme.spacing(2),
   alignItems: 'stretch',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 16rem), 1fr))',
+  gridTemplateColumns: theme.layout.grid.actions,
 }));
