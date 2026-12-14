@@ -11,7 +11,6 @@ import { homePath } from '@/shared/config/routes';
 import { authLogoutUrl } from '@/shared/config/auth';
 import {
   isMockApiEnabled,
-  signInMockVisitor,
   signOutMockVisitor,
 } from '@/shared/api/mock/api-mode';
 import {
@@ -28,6 +27,7 @@ import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import type { ClinicSession } from '@/shared/session/clinic-session';
 import { ClinicSessionProvider } from '@/shared/session/clinic-session-provider';
 import { AccountAccessDialog } from '@/widgets/account-access/ui/AccountAccessDialog';
+import { SampleSignInDialog } from '@/widgets/account-access/ui/SampleSignInDialog';
 import { Bottom } from '@/widgets/bottom/ui/Bottom';
 import { Header } from '@/widgets/header/ui/Header';
 import { PageMain, PageRoot, PageStatus } from './ClinicApp.styles';
@@ -35,6 +35,7 @@ import { PageMain, PageRoot, PageStatus } from './ClinicApp.styles';
 export function ClinicApp() {
   const navigate = useNavigate();
   const [isAccountAccessOpen, setIsAccountAccessOpen] = useState(false);
+  const [isSampleSignInOpen, setIsSampleSignInOpen] = useState(false);
   const [isSessionReady, setIsSessionReady] = useState(false);
   const [account, setAccount] = useState<SignedInAccount | null>(
     readSignedInAccount,
@@ -117,8 +118,7 @@ export function ClinicApp() {
           account={account}
           onSignIn={() => {
             if (isMockApiEnabled()) {
-              signInMockVisitor();
-              window.location.assign(homePath);
+              setIsSampleSignInOpen(true);
               return;
             }
             setIsAccountAccessOpen(true);
@@ -139,6 +139,10 @@ export function ClinicApp() {
         <AccountAccessDialog
           open={isAccountAccessOpen}
           onClose={() => setIsAccountAccessOpen(false)}
+        />
+        <SampleSignInDialog
+          open={isSampleSignInOpen}
+          onClose={() => setIsSampleSignInOpen(false)}
         />
       </PageRoot>
     </ClinicSessionProvider>

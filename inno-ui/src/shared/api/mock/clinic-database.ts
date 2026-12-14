@@ -6,6 +6,8 @@ const helenAccountId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1';
 const omarAccountId = 'cccccccc-cccc-4ccc-8ccc-ccccccccccc1';
 const danAccountId = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1';
 const minaAccountId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1';
+const receptionistAccountId = 'ffffffff-ffff-4fff-8fff-fffffffffff1';
+const patientAccountId = '99999999-9999-4999-8999-999999999991';
 
 export const mockAdminAccountId = adminAccountId;
 
@@ -49,6 +51,16 @@ export type MockPatient = {
   createdAt: string;
 };
 
+export type MockStaff = {
+  id: string;
+  accountId: string;
+  birthDate: string;
+  workStartDate: string;
+  officeId: string;
+  specializationId: string | null;
+  createdAt: string;
+};
+
 export type MockOffice = {
   id: string;
   title: string;
@@ -64,6 +76,7 @@ export type MockDatabase = {
   accounts: MockAccount[];
   doctors: MockDoctor[];
   patients: MockPatient[];
+  staff: MockStaff[];
   services: MockService[];
   offices: MockOffice[];
   specializations: MockSpecialization[];
@@ -80,6 +93,14 @@ function createSeed(): MockDatabase {
   return {
     accounts: [
       account(adminAccountId, 'Ada', 'Admin', null, 'ada.admin@clinic.test', 1),
+      account(
+        receptionistAccountId,
+        'Ria',
+        'Reid',
+        null,
+        'ria.reid@clinic.test',
+        2,
+      ),
       account(
         helenAccountId,
         'Helen',
@@ -98,6 +119,14 @@ function createSeed(): MockDatabase {
       ),
       account(danAccountId, 'Dan', 'Miller', null, 'dan.miller@clinic.test', 3),
       account(minaAccountId, 'Mina', 'Chen', null, 'mina.chen@clinic.test', 3),
+      account(
+        patientAccountId,
+        'Pia',
+        'Patel',
+        null,
+        'pia.patel@clinic.test',
+        4,
+      ),
     ],
     doctors: [
       doctor(
@@ -133,7 +162,31 @@ function createSeed(): MockDatabase {
         cardiologyId,
       ),
     ],
-    patients: [],
+    patients: [
+      {
+        id: '99999999-9999-4999-8999-999999999992',
+        accountId: patientAccountId,
+        birthDate: '1996-08-20T00:00:00.000Z',
+        insuranceNumber: 'AB123456C',
+        createdAt,
+      },
+    ],
+    staff: [
+      staff(
+        'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2',
+        adminAccountId,
+        '1982-04-09T00:00:00.000Z',
+        '2012-01-16T00:00:00.000Z',
+        generalOfficeId,
+      ),
+      staff(
+        'ffffffff-ffff-4fff-8fff-fffffffffff2',
+        receptionistAccountId,
+        '1992-05-14T00:00:00.000Z',
+        '2019-06-01T00:00:00.000Z',
+        generalOfficeId,
+      ),
+    ],
     services: [
       service(
         '33333333-3333-4333-8333-333333333301',
@@ -247,8 +300,22 @@ export function readDatabase(): MockDatabase {
   if (memory !== null) {
     return memory;
   }
-  memory = readStoredDatabase() ?? createSeed();
+  const stored = readStoredDatabase();
+  if (stored === null) {
+    memory = createSeed();
+    return memory;
+  }
+  memory = stored.staffWasStored
+    ? stored.database
+    : addSamplePeople(stored.database);
+  if (!stored.staffWasStored) {
+    saveDatabase();
+  }
   return memory;
+}
+
+export function listSignInAccounts(): readonly MockAccount[] {
+  return [...readDatabase().accounts].sort(compareSignInAccounts);
 }
 
 export function saveDatabase(): void {
@@ -262,7 +329,10 @@ export function saveDatabase(): void {
   }
 }
 
-function readStoredDatabase(): MockDatabase | null {
+function readStoredDatabase(): {
+  database: MockDatabase;
+  staffWasStored: boolean;
+} | null {
   try {
     const stored = sessionStorage.getItem(databaseStorageKey);
     if (stored === null) {
@@ -272,18 +342,58 @@ function readStoredDatabase(): MockDatabase | null {
     if (!isDatabase(parsed)) {
       return null;
     }
+    const staffWasStored = Array.isArray(parsed.staff);
     return {
-      ...parsed,
-      patients: Array.isArray(parsed.patients) ? parsed.patients : [],
+      staffWasStored,
+      database: {
+        ...parsed,
+        patients: Array.isArray(parsed.patients) ? parsed.patients : [],
+        staff: staffWasStored ? parsed.staff : [],
+      },
     };
   } catch {
     return null;
   }
 }
 
+function addSamplePeople(database: MockDatabase): MockDatabase {
+  const seed = createSeed();
+  const accountIds = new Set(database.accounts.map((item) => item.id));
+  const patientIds = new Set(database.patients.map((item) => item.id));
+  return {
+    ...database,
+    accounts: [
+      ...database.accounts,
+      ...seed.accounts.filter(
+        (item) =>
+          !accountIds.has(item.id) &&
+          (item.id === receptionistAccountId || item.id === patientAccountId),
+      ),
+    ],
+    patients: [
+      ...database.patients,
+      ...seed.patients.filter((item) => !patientIds.has(item.id)),
+    ],
+    staff: seed.staff,
+  };
+}
+
+function compareSignInAccounts(left: MockAccount, right: MockAccount): number {
+  const roleOrder = [1, 2, 3, 4];
+  const roleGap = roleOrder.indexOf(left.role) - roleOrder.indexOf(right.role);
+  if (roleGap !== 0) {
+    return roleGap;
+  }
+  const lastNameGap = left.lastName.localeCompare(right.lastName);
+  if (lastNameGap !== 0) {
+    return lastNameGap;
+  }
+  return left.firstName.localeCompare(right.firstName);
+}
+
 function isDatabase(
   value: unknown,
-): value is MockDatabase & { patients?: MockPatient[] } {
+): value is MockDatabase & { patients?: MockPatient[]; staff?: MockStaff[] } {
   if (typeof value !== 'object' || value === null) {
     return false;
   }
@@ -314,6 +424,24 @@ function account(
     firstName,
     lastName,
     middleName,
+    createdAt,
+  };
+}
+
+function staff(
+  id: string,
+  accountId: string,
+  birthDate: string,
+  workStartDate: string,
+  officeId: string,
+): MockStaff {
+  return {
+    id,
+    accountId,
+    birthDate,
+    workStartDate,
+    officeId,
+    specializationId: null,
     createdAt,
   };
 }

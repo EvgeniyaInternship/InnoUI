@@ -7,7 +7,7 @@ import {
   readString,
 } from '@/shared/api/json-record';
 import type { JsonRecord } from '@/shared/api/json-record';
-import { isMockVisitorSignedOut } from './api-mode';
+import { isMockVisitorSignedOut, readMockAccountId } from './api-mode';
 import {
   mockAdminAccountId,
   readDatabase,
@@ -18,8 +18,11 @@ import type {
   MockDoctor,
   MockPatient,
   MockService,
+  MockStaff,
 } from './clinic-database';
 
+const adminRole = 1;
+const receptionistRole = 2;
 const doctorRole = 3;
 const patientRole = 4;
 
@@ -38,23 +41,35 @@ function unauthorized() {
 export const handlers = [
   http.post('/auth/Auth/refresh-token', () => HttpResponse.json({})),
   http.get('/profiles/Account/current', () => {
-    if (isMockVisitorSignedOut()) {
-      return unauthorized();
-    }
-    const account = findAccount(mockAdminAccountId);
+    const account = signedInAccount();
     return account === undefined
-      ? missing()
+      ? unauthorized()
       : HttpResponse.json(toAccount(account));
   }),
   http.get('/profiles/Patient/current', () => {
-    const patient = findPatientByAccount(mockAdminAccountId);
+    const patient = profileForRole(patientRole, findPatientByAccount);
     return patient === undefined
       ? missing()
       : HttpResponse.json(toPatient(patient));
   }),
-  http.get('/profiles/Receptionist/current', () => missing()),
-  http.get('/profiles/Admin/current', () => missing()),
-  http.get('/profiles/Doctor/current', () => missing()),
+  http.get('/profiles/Receptionist/current', () => {
+    const member = profileForRole(receptionistRole, findStaffByAccount);
+    return member === undefined
+      ? missing()
+      : HttpResponse.json(toStaff(member));
+  }),
+  http.get('/profiles/Admin/current', () => {
+    const member = profileForRole(adminRole, findStaffByAccount);
+    return member === undefined
+      ? missing()
+      : HttpResponse.json(toStaff(member));
+  }),
+  http.get('/profiles/Doctor/current', () => {
+    const doctor = profileForRole(doctorRole, findDoctorByAccount);
+    return doctor === undefined
+      ? missing()
+      : HttpResponse.json(toDoctor(doctor));
+  }),
   http.get('/profiles/Account/:id', ({ params }) => {
     const account = findAccount(String(params.id));
     return account === undefined
@@ -225,6 +240,24 @@ function registrationRole(body: JsonRecord): number | null {
   return null;
 }
 
+function signedInAccount(): MockAccount | undefined {
+  if (isMockVisitorSignedOut()) {
+    return undefined;
+  }
+  return findAccount(readMockAccountId() ?? mockAdminAccountId);
+}
+
+function profileForRole<T>(
+  role: number,
+  findProfile: (accountId: string) => T | undefined,
+): T | undefined {
+  const account = signedInAccount();
+  if (account === undefined || account.role !== role) {
+    return undefined;
+  }
+  return findProfile(account.id);
+}
+
 function findAccount(id: string): MockAccount | undefined {
   return readDatabase().accounts.find((account) => account.id === id);
 }
@@ -241,6 +274,16 @@ function findPatientByAccount(accountId: string): MockPatient | undefined {
   return readDatabase().patients.find(
     (patient) => patient.accountId === accountId,
   );
+}
+
+function findDoctorByAccount(accountId: string): MockDoctor | undefined {
+  return readDatabase().doctors.find(
+    (doctor) => doctor.accountId === accountId,
+  );
+}
+
+function findStaffByAccount(accountId: string): MockStaff | undefined {
+  return readDatabase().staff.find((member) => member.accountId === accountId);
 }
 
 function findService(id: string): MockService | undefined {
@@ -261,6 +304,7 @@ function removeAccount(id: string): void {
   database.patients = database.patients.filter(
     (patient) => patient.accountId !== id,
   );
+  database.staff = database.staff.filter((member) => member.accountId !== id);
   database.services = database.services.filter(
     (service) => !doctorIds.has(service.doctorId),
   );
@@ -321,6 +365,10 @@ function toAccount(account: MockAccount) {
 
 function toDoctor(doctor: MockDoctor) {
   return { ...doctor, updatedAt: doctor.createdAt };
+}
+
+function toStaff(member: MockStaff) {
+  return { ...member, updatedAt: member.createdAt };
 }
 
 function toPatient(patient: MockPatient) {

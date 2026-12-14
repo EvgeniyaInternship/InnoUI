@@ -183,9 +183,9 @@ Then refresh the browser with Ctrl+F5. An already open tab keeps the previous bu
 
 Before the first screen, `main.tsx` starts Mock Service Worker from `public/mockServiceWorker.js`. That file is generated. Do not edit it.
 
-The worker sits in front of `fetch`. Handlers in `src/shared/api/mock` return a sample clinic: Ada Admin, four doctors, and ten services. Pages, parsers, and `httpClient` stay the same as they are for the real APIs.
+The worker sits in front of `fetch`. Handlers in `src/shared/api/mock` return a sample clinic: Ada Admin, receptionist Ria Reid, patient Pia Patel, four doctors, and ten services. Pages, parsers, and `httpClient` stay the same as they are for the real APIs.
 
-The header signs you in as Ada Admin. Sign in does not open Auth. Sign out stays on the home page and does not call Auth logout. The footer says the data is sample data and stays in this browser. That signed-in header is how you can tell this build is the sample clinic.
+The first visit signs you in as Ada Admin. Sign out, then choose Sign in, and pick another sample person. There is no password, and Auth does not open. Sign out stays on the home page and does not call Auth logout. The footer says the data is sample data and stays in this browser. That signed-in header is how you can tell this build is the sample clinic.
 
 Creates and edits are stored in this browser tab under the `sessionStorage` key `clinic.mockDatabase`. They disappear when the tab closes. The next sample build starts from the seed again.
 
