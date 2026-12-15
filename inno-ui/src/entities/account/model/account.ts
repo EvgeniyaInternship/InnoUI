@@ -19,6 +19,19 @@ export type Account = {
   createdAt: string;
 };
 
+export type AccountName = {
+  firstName: string;
+  lastName: string;
+  middleName: string | null;
+};
+
+export type AccountContact = AccountName & {
+  email: string | null;
+  phoneNumber: string | null;
+  photoId: string | null;
+  role: number | null;
+};
+
 export function accountRoleLabel(role: number): string {
   switch (role) {
     case accountRole.admin:

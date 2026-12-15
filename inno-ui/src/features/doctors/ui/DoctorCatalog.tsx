@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
-import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
+import { SpecializationIcon } from '@/entities/specialization';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
@@ -13,16 +13,13 @@ import { Link, useNavigate } from 'react-router';
 import { authLoginUrl } from '@/shared/config/auth';
 import { doctorAccountPath, homePath } from '@/shared/config/routes';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
-import { loadDoctors } from '../api/doctors';
-import {
-  loadOffices,
-  loadSpecializations,
-  recordTitle,
-} from '@/shared/api/facility';
+import { recordTitle } from '@/shared/lib/record-title';
 import { accountRole } from '@/entities/account';
-import { doctorName } from '@/entities/doctor';
+import { doctorName, loadDoctors } from '@/entities/doctor';
 import type { Doctor } from '@/entities/doctor';
+import { loadOffices } from '@/entities/office';
 import type { Office } from '@/entities/office';
+import { loadSpecializations } from '@/entities/specialization';
 import type { Specialization } from '@/entities/specialization';
 import { Pager } from '@/shared/ui/pager/Pager';
 import {
@@ -37,7 +34,7 @@ import {
   PageSection as DoctorPage,
   TitleRow as DoctorTitleRow,
 } from '@/shared/ui/page-section/page-section.styles';
-import { emptyDoctorFilter } from '../model/doctor';
+import { doctorPageSize, emptyDoctorFilter } from '../model/doctor';
 import type { DoctorFilter } from '../model/doctor';
 import { CreateDoctorDialog } from './CreateDoctorDialog';
 import {
@@ -100,7 +97,7 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
 
   useEffect(() => {
     let isCurrent = true;
-    void loadDoctors(filter, pageNumber)
+    void loadDoctors(filter, pageNumber, doctorPageSize)
       .then((page) => {
         if (!isCurrent) {
           return;

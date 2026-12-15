@@ -22,25 +22,27 @@ import { FieldIcon } from '@/shared/ui/form-grid/FieldIcon';
 import { IconField } from '@/shared/ui/form-grid/IconField';
 import Typography from '@mui/material/Typography';
 import dayjs from 'dayjs';
-import { isPastCalendarDate, todayDateInputValue } from '@/shared/lib/iso-date';
+import { todayDateInputValue } from '@/shared/lib/iso-date';
+import { recordTitle } from '@/shared/lib/record-title';
 import { guidSchema } from '@/shared/lib/validation';
 import { DateField } from '@/shared/ui/date-field/DateField';
 import { Link } from 'react-router';
 import { authLoginUrl } from '@/shared/config/auth';
 import { doctorsPath } from '@/shared/config/routes';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
-import { loadDoctor, updateDoctor } from '../api/doctors';
-import {
-  loadDoctorServices,
-  loadOffices,
-  loadSpecializations,
-  recordTitle,
-} from '@/shared/api/facility';
 import { accountRole } from '@/entities/account';
-import { doctorName } from '@/entities/doctor';
+import {
+  doctorName,
+  hasPastDoctorDates,
+  loadDoctor,
+  updateDoctor,
+} from '@/entities/doctor';
 import type { Doctor } from '@/entities/doctor';
+import { loadOffices } from '@/entities/office';
 import type { Office } from '@/entities/office';
+import { formatServicePrice, loadDoctorServices } from '@/entities/service';
 import type { Service } from '@/entities/service';
+import { loadSpecializations } from '@/entities/specialization';
 import type { Specialization } from '@/entities/specialization';
 import { canEditDoctor } from '../model/doctor';
 import {
@@ -215,10 +217,7 @@ export function DoctorAccountView({
       setError('Office and specialization must be identifiers.');
       return;
     }
-    if (
-      !isPastCalendarDate(doctor.birthDate) ||
-      !isPastCalendarDate(doctor.workStartDate)
-    ) {
+    if (!hasPastDoctorDates(doctor.birthDate, doctor.workStartDate)) {
       setError(
         'Birth date and work start date must be real dates in the past.',
       );
@@ -553,7 +552,7 @@ export function DoctorAccountView({
                         <TableCell>{service.title}</TableCell>
                         <TableCell>{service.description}</TableCell>
                         <TableCell align="right">
-                          {`$${service.price.toFixed(2)}`}
+                          {formatServicePrice(service.price)}
                         </TableCell>
                         <TableCell>
                           {service.isActive ? 'Active' : 'Inactive'}

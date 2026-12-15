@@ -9,7 +9,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Link } from 'react-router';
 import { homePath, servicePath } from '@/shared/config/routes';
-import { zeroOrGreaterSchema } from '@/shared/lib/validation';
+import { formatServicePrice, servicePriceSchema } from '@/entities/service';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import {
   emptyServiceFilter,
@@ -18,7 +18,7 @@ import {
   loadServices,
 } from '../api/services';
 import type { NamedDoctor, ServiceFilter } from '../api/services';
-import { loadSpecializations, recordTitle } from '@/shared/api/facility';
+import { recordTitle } from '@/shared/lib/record-title';
 import type { Service } from '@/entities/service';
 import type { Specialization } from '@/entities/specialization';
 import { Pager } from '@/shared/ui/pager/Pager';
@@ -34,7 +34,10 @@ import {
   PageSection as ServicePage,
   TitleRow,
 } from '@/shared/ui/page-section/page-section.styles';
-import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
+import {
+  loadSpecializations,
+  SpecializationIcon,
+} from '@/entities/specialization';
 import { CreateServiceDialog } from './CreateServiceDialog';
 import {
   CardDescription,
@@ -141,9 +144,9 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
     const maxPrice = Number(draft.maxPrice);
     if (
       (draft.minPrice.trim().length > 0 &&
-        !zeroOrGreaterSchema.safeParse(minPrice).success) ||
+        !servicePriceSchema.safeParse(minPrice).success) ||
       (draft.maxPrice.trim().length > 0 &&
-        !zeroOrGreaterSchema.safeParse(maxPrice).success)
+        !servicePriceSchema.safeParse(maxPrice).success)
     ) {
       setError('Price cannot be less than 0.');
       return;
@@ -160,7 +163,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
       return '';
     }
     const price = Number(value);
-    if (!zeroOrGreaterSchema.safeParse(price).success) {
+    if (!servicePriceSchema.safeParse(price).success) {
       return '';
     }
     return value;
@@ -327,7 +330,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
                 ) : (
                   <Chip label="Unavailable yet" size="small" />
                 )}
-                <ServiceMeta>{`$${service.price.toFixed(2)}`}</ServiceMeta>
+                <ServiceMeta>{formatServicePrice(service.price)}</ServiceMeta>
               </CardFooter>
             </ServiceCard>
           );

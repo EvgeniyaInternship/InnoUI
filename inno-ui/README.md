@@ -12,7 +12,7 @@ src/
   pages/          screens composed from widgets and features
   widgets/        header, body, footer, and the account dialog
   features/       user actions and API-backed screens
-  entities/       domain types for the clinic nouns
+  entities/       clinic nouns: rules, requests, and their appearance
   shared/         theme, routes, HTTP client, session, reusable UI
   main.tsx        browser entry
 ```
@@ -23,7 +23,7 @@ Dependency direction:
 app ──► pages ──► widgets ──► features ──► entities ──► shared
 ```
 
-A layer imports only from layers below it. A feature does not import another feature. An entity does not import another entity. `shared` does not import `entities`. Request and response DTOs stay in `shared/api/dto`. The domain types the screens use live in `entities`.
+A layer imports only from layers below it. A feature does not import another feature. An entity does not import another entity, except through an `@x` file when one entity's data includes another (a doctor includes the linked account contact; a staff profile is loaded by account role). `shared` does not import `entities`. Request and response DTOs stay in `shared/api/dto`. Screens import an entity through its `index.ts`.
 
 Color, type, and component defaults live in `shared/config/theme.ts`. Layout for a slice lives in a `*.styles.ts` file next to that slice. Shared horizontal padding and the content width live in `shared/ui/content-frame/content-frame.styles.ts`.
 
@@ -93,18 +93,17 @@ Roles used by the UI live in `entities/account`: Admin `1`, Receptionist `2`, Do
 
 ### entities
 
-Business nouns. Each slice exposes its public types from `index.ts`.
+Business nouns. A slice can hold `model` (the type and its rules, including Zod schemas), `api` (requests and the mapping to and from DTOs), and `ui` (the appearance reused on more than one screen). Each slice exposes that public surface from `index.ts`. Catalog filters, create dialogs, and search stay in features, and they call these requests.
 
-| Slice            | Type            | What it is                                                                 |
-| ---------------- | --------------- | -------------------------------------------------------------------------- |
-| `account`        | `Account`       | Profile the signed-in person edits: contact, name, role, photo            |
-| `account`        | `accountRole`   | Admin, receptionist, doctor, and patient role numbers                      |
-| `doctor`         | `Doctor`        | A doctor, including the linked account name and contact                    |
-| `patient`        | `Patient`       | Birth date and National Insurance number                                   |
-| `staff`          | `StaffProfile`  | Office, specialization, and dates for an admin, receptionist, or doctor   |
-| `service`        | `Service`       | A bookable clinic service: title, price, duration, doctor, and whether it is active |
-| `office`         | `Office`        | A clinic office                                                            |
-| `specialization` | `Specialization`| A clinical specialization                                                  |
+| Slice            | Holds                                                                                                |
+| ---------------- | ---------------------------------------------------------------------------------------------------- |
+| `account`        | Account, role numbers, contact and password rules, load, update, and delete, and the header name     |
+| `doctor`         | Doctor, past birth and work-start dates, and the doctor requests. The account link goes through `@x` |
+| `patient`        | Patient, a past birth date, the National Insurance number rule, and the patient requests             |
+| `staff`          | Staff profile and the request that loads it for an admin, receptionist, or doctor                    |
+| `service`        | Service, a price of zero or greater, the service requests, and the `$0.00` price                     |
+| `office`         | Office and the request that loads every office                                                       |
+| `specialization` | Specialization, the request that loads every specialization, and the icon chosen from the title      |
 
 ### shared
 
@@ -116,15 +115,15 @@ Business nouns. Each slice exposes its public types from `index.ts`.
 | `api/http-client.ts`           | `get`, `post`, `put`, and `delete`. JSON bodies set `Content-Type`. An empty `204` returns `{ success: true }`. Cookies use `credentials: 'include'` |
 | `api/http-options.ts`          | Network messages for Profiles and Facility                                                                                                           |
 | `api/dto`                      | Request and response DTOs for Facility and Profiles, plus `PagedResultDto<T>`                                                                        |
-| `api/facility.ts`              | Offices, specializations, and the services offered by one doctor                                                                                     |
+| `api/profile-failure.ts`       | Problem text for a failed Profiles call, including sign-in and permission replies                                                                    |
 | `api/mock`                     | Sample clinic seed and handlers. Started when `VITE_API_MODE` is `mock`                                                                              |
 | `lib/build-url.ts`             | Joins a base, a path segment, and a query string. Path segments are encoded                                                                          |
 | `lib/iso-date.ts`              | Date-only values and ISO timestamps sent to the APIs                                                                                                 |
-| `lib/validation.ts`            | Zod schemas for email, phone, National Insurance number, password length, GUID, and a price of zero or greater                                       |
+| `lib/record-title.ts`          | Title lookup for a list of offices or specializations                                                                                                |
+| `lib/validation.ts`            | GUID schema and the helpers that read the first Zod issue. Entity schemas live on the entity                                                         |
 | `session/signed-in-account.ts` | Signed-in account for this browser tab (`sessionStorage` key `clinic.signedInAccount`)                                                               |
 | `session/clinic-session.ts`    | Current account and whether the session check has finished                                                                                           |
 | `ui/pager`                     | Page controls for the catalogs                                                                                                                       |
-| `ui/specialization-icon`       | Icon chosen from the specialization title                                                                                                            |
 | `ui/mock-action-button`        | Action card on the home page                                                                                                                         |
 | `ui/mock-notice`               | Snackbar for actions that are still a notice                                                                                                         |
 

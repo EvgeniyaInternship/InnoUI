@@ -8,23 +8,26 @@ import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
-import { loadSpecializations, recordTitle } from '@/shared/api/facility';
+import { recordTitle } from '@/shared/lib/record-title';
 import { accountRole } from '@/entities/account';
+import {
+  formatServicePrice,
+  loadService,
+  loadServicesByTitle,
+} from '@/entities/service';
 import type { Service } from '@/entities/service';
-import type { Specialization } from '@/entities/specialization';
 import { Link } from 'react-router';
 import { servicesPath } from '@/shared/config/routes';
 import {
   BackButton,
   PageSection as ServicePage,
 } from '@/shared/ui/page-section/page-section.styles';
-import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
 import {
-  loadDoctorNames,
-  loadNamedDoctors,
-  loadService,
-  loadServicesByTitle,
-} from '../api/services';
+  loadSpecializations,
+  SpecializationIcon,
+  type Specialization,
+} from '@/entities/specialization';
+import { loadDoctorNames, loadNamedDoctors } from '../api/services';
 import type { NamedDoctor } from '../api/services';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import { ServiceEditor } from './ServiceEditor';
@@ -241,7 +244,7 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
           ) : null}
         </SpecialtyLine>
         {service ? (
-          <PriceLine>{`$${service.price.toFixed(2)}`}</PriceLine>
+          <PriceLine>{formatServicePrice(service.price)}</PriceLine>
         ) : null}
       </ServiceHeader>
       {specializationError ? (
@@ -314,7 +317,9 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
                         {provider?.name ?? (doctorError ? 'Unknown' : 'Doctor')}
                       </TableCell>
                       <TableCell>{providerSpecialty}</TableCell>
-                      <TableCell align="right">{`$${offer.price.toFixed(2)}`}</TableCell>
+                      <TableCell align="right">
+                        {formatServicePrice(offer.price)}
+                      </TableCell>
                       <TableCell>
                         {offer.isActive ? 'Available' : 'Unavailable yet'}
                       </TableCell>

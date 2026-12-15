@@ -7,7 +7,7 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import MenuItem from '@mui/material/MenuItem';
 import { Link } from 'react-router';
 import { accountPath } from '@/shared/config/routes';
-import { formatAccountLabel } from '@/shared/session/signed-in-account';
+import { formatAccountLabel } from '@/entities/account';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import { AccountButton, AccountMenuCard } from './AccountMenu.styles';
 

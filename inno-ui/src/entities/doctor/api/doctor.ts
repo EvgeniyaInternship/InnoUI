@@ -3,40 +3,64 @@ import type { EmptySuccess } from '@/shared/api/http-client';
 import { profilesHttpOptions } from '@/shared/api/http-options';
 import { parsePagedResultDto } from '@/shared/api/dto/paged-result-dto';
 import type { PagedResultDto } from '@/shared/api/dto/paged-result-dto';
-import {
-  parseDoctorAccountDto,
-  parseDoctorDto,
-} from '@/shared/api/dto/profiles-dto';
+import { parseDoctorDto } from '@/shared/api/dto/profiles-dto';
 import type {
-  DoctorAccountDto,
   DoctorDto,
   RegisterDoctorDto,
-  UpdateAccountDto,
   UpdateDoctorDto,
 } from '@/shared/api/dto/profiles-dto';
-import {
-  accountUrl,
-  doctorsUrl,
-  registrationProxyUrl,
-} from '@/shared/config/auth';
+import { readAllPages } from '@/shared/api/read-all-pages';
+import { doctorsUrl, registrationProxyUrl } from '@/shared/config/auth';
 import { buildUrl } from '@/shared/lib/build-url';
-import { accountRole } from '@/entities/account';
-import type { Doctor } from '@/entities/doctor';
-import { isPastCalendarDate } from '@/shared/lib/iso-date';
-import { dateInputValue, doctorPageSize, toIsoDate } from '../model/doctor';
-import type {
-  CreateDoctorValues,
-  DoctorCatalogPage,
-  DoctorFilter,
-} from '../model/doctor';
+import { dateInputValue, toIsoDate } from '@/shared/lib/iso-date';
+import {
+  accountRole,
+  loadAccountContact,
+  saveLinkedAccount,
+} from '@/entities/account/@x/doctor';
+import type { AccountContact } from '@/entities/account/@x/doctor';
+import { hasPastDoctorDates } from '../model/doctor';
+import type { Doctor } from '../model/doctor';
+
+export type DoctorQuery = {
+  officeId: string;
+  specializationId: string;
+  workStartDate: string;
+};
+
+export type DoctorPage = {
+  items: Doctor[];
+  totalPages: number;
+  pageNumber: number;
+};
+
+export type DoctorRecord = {
+  id: string;
+  accountId: string;
+  specializationId: string;
+};
+
+export type NewDoctor = {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  middleName: string;
+  phoneNumber: string;
+  birthDate: string;
+  workStartDate: string;
+  officeId: string;
+  specializationId: string;
+};
 
 export async function loadDoctors(
-  filter: DoctorFilter,
+  filter: DoctorQuery,
   pageNumber: number,
-): Promise<DoctorCatalogPage> {
+  pageSize: number,
+): Promise<DoctorPage> {
   const params = new URLSearchParams({
     PageNumber: String(pageNumber),
-    PageSize: String(doctorPageSize),
+    PageSize: String(pageSize),
   });
   if (filter.officeId.trim().length > 0) {
     params.set('OfficeId', filter.officeId.trim());
@@ -76,29 +100,29 @@ export async function loadDoctor(doctorId: string): Promise<Doctor> {
   return withAccount(requireData(response));
 }
 
-async function withAccount(doctor: DoctorDto): Promise<Doctor> {
-  const response = await httpClient.get<DoctorAccountDto>(
-    buildUrl(accountUrl, { path: doctor.accountId }),
-    { ...profilesHttpOptions, parse: parseDoctorAccountDto },
-  );
-  const account = response.ok ? response.data : null;
-  return toDoctor(doctor, account);
+export async function loadDoctorRecords(): Promise<DoctorRecord[]> {
+  const doctors = await readAllPages(doctorsUrl, parseDoctorDto, {
+    ...profilesHttpOptions,
+    fallbackMessage: 'Could not load doctors.',
+  });
+  return doctors.map((doctor) => ({
+    id: doctor.id,
+    accountId: doctor.accountId,
+    specializationId: doctor.specializationId,
+  }));
 }
 
 export async function updateDoctor(
   doctor: Doctor,
   updateAccount: boolean,
 ): Promise<void> {
-  if (
-    !isPastCalendarDate(doctor.birthDate) ||
-    !isPastCalendarDate(doctor.workStartDate)
-  ) {
+  if (!hasPastDoctorDates(doctor.birthDate, doctor.workStartDate)) {
     throw new Error(
       'Birth date and work start date must be real dates in the past.',
     );
   }
   if (updateAccount) {
-    const accountRequest: UpdateAccountDto = {
+    await saveLinkedAccount({
       id: doctor.accountId,
       phoneNumber: doctor.phoneNumber?.trim() ?? '',
       email: doctor.email?.trim() ?? '',
@@ -110,15 +134,7 @@ export async function updateDoctor(
         doctor.middleName === null || doctor.middleName.trim().length === 0
           ? null
           : doctor.middleName.trim(),
-    };
-    const accountResponse = await httpClient.put<
-      EmptySuccess,
-      UpdateAccountDto
-    >(accountUrl, accountRequest, {
-      ...profilesHttpOptions,
-      fallbackMessage: 'Could not update this account.',
     });
-    requireData(accountResponse);
   }
   const doctorRequest: UpdateDoctorDto = {
     id: doctor.id,
@@ -138,7 +154,7 @@ export async function updateDoctor(
   requireData(response);
 }
 
-export async function createDoctor(values: CreateDoctorValues): Promise<void> {
+export async function createDoctor(values: NewDoctor): Promise<void> {
   const middleName = values.middleName.trim();
   const request: RegisterDoctorDto = {
     role: 'Doctor',
@@ -162,14 +178,18 @@ export async function createDoctor(values: CreateDoctorValues): Promise<void> {
   requireData(response);
 }
 
-function toDoctor(doctor: DoctorDto, account: DoctorAccountDto | null): Doctor {
-  const middleName = account?.middleName?.trim() ?? '';
+async function withAccount(doctor: DoctorDto): Promise<Doctor> {
+  const account = await loadAccountContact(doctor.accountId);
+  return toDoctor(doctor, account);
+}
+
+function toDoctor(doctor: DoctorDto, account: AccountContact | null): Doctor {
   return {
     id: doctor.id,
     accountId: doctor.accountId,
     firstName: account?.firstName ?? '',
     lastName: account?.lastName ?? '',
-    middleName: middleName.length === 0 ? null : middleName,
+    middleName: account?.middleName ?? null,
     birthDate: dateInputValue(doctor.birthDate),
     workStartDate: dateInputValue(doctor.workStartDate),
     officeId: doctor.officeId,

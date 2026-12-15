@@ -1,17 +1,11 @@
 import dayjs from 'dayjs';
-import { isPastCalendarDate, toIsoDate } from '@/shared/lib/iso-date';
-import {
-  accountContactSchema,
-  fieldIssueMessages,
-  firstIssueMessage,
-  nationalInsuranceFieldSchema,
-} from '@/shared/lib/validation';
-import type {
-  UpdateAccountDto,
-  UpdatePatientDto,
-} from '@/shared/api/dto/profiles-dto';
-import { accountRoleLabel } from '@/entities/account';
+import { fieldIssueMessages, firstIssueMessage } from '@/shared/lib/validation';
+import { accountContactSchema, accountRoleLabel } from '@/entities/account';
 import type { Account } from '@/entities/account';
+import {
+  isPastBirthDate,
+  nationalInsuranceFieldSchema,
+} from '@/entities/patient';
 import type { Patient } from '@/entities/patient';
 
 export type AccountFieldErrors = Partial<
@@ -58,7 +52,7 @@ export function validatePatientDetails(values: Patient): PatientFieldErrors {
   if (insuranceNumber !== null) {
     errors.insuranceNumber = insuranceNumber;
   }
-  if (!isPastCalendarDate(values.birthDate)) {
+  if (!isPastBirthDate(values.birthDate)) {
     errors.birthDate = 'Birth date must be in the past.';
   }
   return errors;
@@ -68,26 +62,4 @@ export function hasFieldErrors(
   errors: AccountFieldErrors | PatientFieldErrors,
 ): boolean {
   return Object.keys(errors).length > 0;
-}
-
-export function createUpdateAccountDto(values: Account): UpdateAccountDto {
-  const middleName = values.middleName.trim();
-  return {
-    id: values.id,
-    phoneNumber: values.phoneNumber.trim(),
-    email: values.email.trim(),
-    role: values.role,
-    photoId: values.photoId,
-    firstName: values.firstName.trim(),
-    lastName: values.lastName.trim(),
-    middleName: middleName.length === 0 ? null : middleName,
-  };
-}
-
-export function createUpdatePatientDto(values: Patient): UpdatePatientDto {
-  return {
-    id: values.id,
-    birthDate: toIsoDate(values.birthDate),
-    insuranceNumber: values.insuranceNumber.trim(),
-  };
 }

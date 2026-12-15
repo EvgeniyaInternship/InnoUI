@@ -1,33 +1,9 @@
-import { httpClient, requireData } from '@/shared/api/http-client';
-import type { EmptySuccess } from '@/shared/api/http-client';
-import {
-  facilityHttpOptions,
-  profilesHttpOptions,
-} from '@/shared/api/http-options';
-import { toService } from '@/shared/api/facility';
-import { readAllPages } from '@/shared/api/read-all-pages';
+import { loadAccountContact } from '@/entities/account';
+import { loadDoctorRecords } from '@/entities/doctor';
+import type { DoctorRecord } from '@/entities/doctor';
+import { fetchServicePage, readServices } from '@/entities/service';
 import type { Service } from '@/entities/service';
-import type {
-  CreateServiceDto,
-  ServiceDto,
-  UpdateServiceDto,
-} from '@/shared/api/dto/facility-dto';
-import { parseServiceDto } from '@/shared/api/dto/facility-dto';
-import { parsePagedResultDto } from '@/shared/api/dto/paged-result-dto';
-import type { PagedResultDto } from '@/shared/api/dto/paged-result-dto';
-import type {
-  DoctorAccountDto,
-  DoctorDto,
-} from '@/shared/api/dto/profiles-dto';
-import {
-  parseDoctorAccountDto,
-  parseDoctorDto,
-} from '@/shared/api/dto/profiles-dto';
-import {
-  accountUrl,
-  doctorsUrl,
-  facilityServicesUrl,
-} from '@/shared/config/auth';
+import { facilityServicesUrl } from '@/shared/config/auth';
 import { buildUrl } from '@/shared/lib/build-url';
 import { formatPersonName } from '@/shared/lib/person-name';
 
@@ -55,14 +31,6 @@ export type NamedDoctorResult = {
   nameError: string | null;
 };
 
-export type CreateServiceValues = {
-  title: string;
-  description: string;
-  price: string;
-  isActive: boolean;
-  doctorId: string;
-};
-
 export const emptyServiceFilter: ServiceFilter = {
   title: '',
   isActive: '',
@@ -72,7 +40,6 @@ export const emptyServiceFilter: ServiceFilter = {
 };
 
 export const servicePageSize = 9;
-const defaultDurationMinutes = 30;
 const nameRequestLimit = 6;
 
 let filteredServices: { key: string; items: Service[] } | null = null;
@@ -112,14 +79,10 @@ export async function loadServices(
     params.set('MaxPrice', filter.maxPrice.trim());
   }
   if (!needsLocalMatch) {
-    const page = await loadServicePage(
+    return fetchServicePage(
       buildUrl(facilityServicesUrl, { query: params }),
       'Could not load services.',
     );
-    return {
-      items: page.items.map(toService),
-      totalPages: page.totalPages,
-    };
   }
   const matched = await loadMatchedServices(filter, params);
   const start = pageNumber * servicePageSize;
@@ -129,36 +92,8 @@ export async function loadServices(
   };
 }
 
-export async function loadServicesByTitle(title: string): Promise<Service[]> {
-  const services = await readAllPages(facilityServicesUrl, parseServiceDto, {
-    ...facilityHttpOptions,
-    query: new URLSearchParams({ Title: title.trim() }),
-    fallbackMessage: 'Could not load services.',
-  });
-  return services
-    .filter(
-      (item) => item.title.trim().toLowerCase() === title.trim().toLowerCase(),
-    )
-    .map(toService);
-}
-
-export async function loadService(serviceId: string): Promise<Service> {
-  const response = await httpClient.get<ServiceDto>(
-    buildUrl(facilityServicesUrl, { path: serviceId }),
-    {
-      ...facilityHttpOptions,
-      fallbackMessage: 'Could not load this service.',
-      parse: parseServiceDto,
-    },
-  );
-  return toService(requireData(response));
-}
-
 export async function loadNamedDoctors(): Promise<NamedDoctorResult> {
-  const doctors = await readAllPages(doctorsUrl, parseDoctorDto, {
-    ...profilesHttpOptions,
-    fallbackMessage: 'Could not load doctors.',
-  });
+  const doctors = await loadDoctorRecords();
   return nameDoctors(doctors);
 }
 
@@ -169,10 +104,7 @@ export async function loadDoctorNames(
   if (wanted.size === 0) {
     return { doctors: [], nameError: null };
   }
-  const doctors = await readAllPages(doctorsUrl, parseDoctorDto, {
-    ...profilesHttpOptions,
-    fallbackMessage: 'Could not load doctors.',
-  });
+  const doctors = await loadDoctorRecords();
   const found = doctors.filter((doctor) => wanted.has(doctor.id));
   const named = await nameDoctors(found);
   const foundIds = new Set(found.map((doctor) => doctor.id));
@@ -184,52 +116,6 @@ export async function loadDoctorNames(
     doctors: named.doctors,
     nameError: named.nameError ?? 'Could not load every doctor name.',
   };
-}
-
-export async function createService(
-  values: CreateServiceValues,
-): Promise<void> {
-  const request: CreateServiceDto = {
-    title: values.title.trim(),
-    description: values.description.trim(),
-    price: Number(values.price),
-    durationMinutes: defaultDurationMinutes,
-    isActive: values.isActive,
-    doctorId: values.doctorId,
-  };
-  const response = await httpClient.post<EmptySuccess, CreateServiceDto>(
-    facilityServicesUrl,
-    request,
-    {
-      ...facilityHttpOptions,
-      fallbackMessage: 'Could not create the service.',
-    },
-  );
-  requireData(response);
-}
-
-export async function updateService(service: Service): Promise<void> {
-  const request: UpdateServiceDto = {
-    id: service.id,
-    title: service.title.trim(),
-    description: service.description.trim(),
-    price: service.price,
-    durationMinutes:
-      service.durationMinutes > 0
-        ? service.durationMinutes
-        : defaultDurationMinutes,
-    isActive: service.isActive,
-    doctorId: service.doctorId,
-  };
-  const response = await httpClient.put<EmptySuccess, UpdateServiceDto>(
-    facilityServicesUrl,
-    request,
-    {
-      ...facilityHttpOptions,
-      fallbackMessage: 'Could not save the service.',
-    },
-  );
-  requireData(response);
 }
 
 function filteredServiceKey(filter: ServiceFilter): string {
@@ -254,45 +140,27 @@ async function loadMatchedServices(
   const title = filter.title.trim().toLowerCase();
   const minPrice = Number(filter.minPrice);
   const maxPrice = Number(filter.maxPrice);
-  const items = await readAllPages(facilityServicesUrl, parseServiceDto, {
-    ...facilityHttpOptions,
-    query: params,
-    fallbackMessage: 'Could not load services.',
+  const items = await readServices(params, 'Could not load services.');
+  const matched = items.filter((item) => {
+    if (title.length > 0 && !item.title.toLowerCase().includes(title)) {
+      return false;
+    }
+    if (filter.minPrice.trim().length > 0 && item.price < minPrice) {
+      return false;
+    }
+    if (filter.maxPrice.trim().length > 0 && item.price > maxPrice) {
+      return false;
+    }
+    return true;
   });
-  const matched = items
-    .filter((item) => {
-      if (title.length > 0 && !item.title.toLowerCase().includes(title)) {
-        return false;
-      }
-      if (filter.minPrice.trim().length > 0 && item.price < minPrice) {
-        return false;
-      }
-      if (filter.maxPrice.trim().length > 0 && item.price > maxPrice) {
-        return false;
-      }
-      return true;
-    })
-    .map(toService);
   if (generation === filteredServicesGeneration) {
     filteredServices = { key, items: matched };
   }
   return matched;
 }
 
-async function loadServicePage(
-  url: string,
-  fallbackMessage: string,
-): Promise<PagedResultDto<ServiceDto>> {
-  const response = await httpClient.get<PagedResultDto<ServiceDto>>(url, {
-    ...facilityHttpOptions,
-    fallbackMessage,
-    parse: parsePagedResultDto(parseServiceDto),
-  });
-  return requireData(response);
-}
-
 async function nameDoctors(
-  doctors: readonly DoctorDto[],
+  doctors: readonly DoctorRecord[],
 ): Promise<NamedDoctorResult> {
   const named = await mapWithLimit(doctors, nameRequestLimit, readNamedDoctor);
   const loaded = named.flatMap((doctor) => (doctor === null ? [] : [doctor]));
@@ -326,15 +194,14 @@ async function mapWithLimit<T, TResult>(
   return results;
 }
 
-async function readNamedDoctor(doctor: DoctorDto): Promise<NamedDoctor | null> {
-  const accountResponse = await httpClient.get<DoctorAccountDto>(
-    buildUrl(accountUrl, { path: doctor.accountId }),
-    { ...facilityHttpOptions, parse: parseDoctorAccountDto },
-  );
-  if (!accountResponse.ok || accountResponse.data === null) {
+async function readNamedDoctor(
+  doctor: DoctorRecord,
+): Promise<NamedDoctor | null> {
+  const account = await loadAccountContact(doctor.accountId);
+  if (account === null) {
     return null;
   }
-  const name = formatPersonName(accountResponse.data);
+  const name = formatPersonName(account);
   if (name.length === 0) {
     return null;
   }

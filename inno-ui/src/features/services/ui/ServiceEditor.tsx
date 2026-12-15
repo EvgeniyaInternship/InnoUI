@@ -9,6 +9,7 @@ import TitleOutlinedIcon from '@mui/icons-material/TitleOutlined';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Switch from '@mui/material/Switch';
+import { servicePriceSchema, updateService } from '@/entities/service';
 import type { Service } from '@/entities/service';
 import { FieldGroup } from '@/shared/ui/editor-fields/FieldGroup';
 import {
@@ -18,9 +19,7 @@ import {
   FormSubmit,
   WideControl,
 } from '@/shared/ui/editor-fields/editor-fields.styles';
-import { zeroOrGreaterSchema } from '@/shared/lib/validation';
 import { IconField } from '@/shared/ui/form-grid/IconField';
-import { updateService } from '../api/services';
 import type { NamedDoctor } from '../api/services';
 
 type ServiceEditorProps = {
@@ -98,7 +97,7 @@ export function ServiceEditor({
       draft.description.trim().length === 0 ||
       draft.doctorId.length === 0 ||
       draft.price.trim().length === 0 ||
-      !zeroOrGreaterSchema.safeParse(price).success
+      !servicePriceSchema.safeParse(price).success
     ) {
       setError('Fill in the title, description, price, and doctor.');
       setNotice(null);

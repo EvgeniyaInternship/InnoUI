@@ -23,21 +23,19 @@ import { Link } from 'react-router';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
 import { DateField } from '@/shared/ui/date-field/DateField';
 import { homePath } from '@/shared/config/routes';
-import {
-  loadOffices,
-  loadSpecializations,
-  recordTitle,
-} from '@/shared/api/facility';
+import { recordTitle } from '@/shared/lib/record-title';
 import { saveSignedInAccount } from '@/shared/session/signed-in-account';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import {
+  accountRoleLabel,
   deleteAccount,
   updateAccountDetails,
-  updatePatientDetails,
-} from '../api/account-profile';
-import { accountRoleLabel } from '@/entities/account';
+} from '@/entities/account';
 import type { Account } from '@/entities/account';
+import { loadOffices } from '@/entities/office';
+import { updatePatientDetails } from '@/entities/patient';
 import type { Patient } from '@/entities/patient';
+import { loadSpecializations } from '@/entities/specialization';
 import type { StaffProfile } from '@/entities/staff';
 import {
   emptyPersonalMessage,

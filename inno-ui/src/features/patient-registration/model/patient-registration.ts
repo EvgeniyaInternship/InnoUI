@@ -1,11 +1,8 @@
 import type { RegisterPatientDto } from '@/shared/api/dto/profiles-dto';
 import { toIsoDate } from '@/shared/lib/iso-date';
-import {
-  accountContactSchema,
-  fieldIssueMessages,
-  firstIssueMessage,
-  nationalInsuranceFieldSchema,
-} from '@/shared/lib/validation';
+import { fieldIssueMessages, firstIssueMessage } from '@/shared/lib/validation';
+import { accountContactSchema } from '@/entities/account';
+import { nationalInsuranceFieldSchema } from '@/entities/patient';
 
 export type PatientRegistrationValues = {
   email: string;

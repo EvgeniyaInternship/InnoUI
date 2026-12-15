@@ -1,3 +1,4 @@
+import { isPastCalendarDate } from '@/shared/lib/iso-date';
 import { formatPersonName } from '@/shared/lib/person-name';
 
 export type Doctor = {
@@ -18,4 +19,11 @@ export type Doctor = {
 
 export function doctorName(doctor: Doctor): string {
   return formatPersonName(doctor);
+}
+
+export function hasPastDoctorDates(
+  birthDate: string,
+  workStartDate: string,
+): boolean {
+  return isPastCalendarDate(birthDate) && isPastCalendarDate(workStartDate);
 }

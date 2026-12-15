@@ -19,12 +19,8 @@ import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import MenuItem from '@mui/material/MenuItem';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
-import { isPastCalendarDate, todayDateInputValue } from '@/shared/lib/iso-date';
-import {
-  createDoctorSchema,
-  firstIssueMessage,
-  guidSchema,
-} from '@/shared/lib/validation';
+import { todayDateInputValue } from '@/shared/lib/iso-date';
+import { firstIssueMessage, guidSchema } from '@/shared/lib/validation';
 import { DateField } from '@/shared/ui/date-field/DateField';
 import { FieldGroup } from '@/shared/ui/editor-fields/FieldGroup';
 import {
@@ -34,11 +30,12 @@ import {
 } from '@/shared/ui/editor-fields/editor-fields.styles';
 import { FieldIcon } from '@/shared/ui/form-grid/FieldIcon';
 import { IconField } from '@/shared/ui/form-grid/IconField';
-import { createDoctor } from '../api/doctors';
-import { loadOffices, loadSpecializations } from '@/shared/api/facility';
+import { createDoctor, hasPastDoctorDates } from '@/entities/doctor';
+import { loadOffices } from '@/entities/office';
 import type { Office } from '@/entities/office';
+import { loadSpecializations } from '@/entities/specialization';
 import type { Specialization } from '@/entities/specialization';
-import { emptyCreateDoctor } from '../model/doctor';
+import { createDoctorSchema, emptyCreateDoctor } from '../model/doctor';
 import type { CreateDoctorValues } from '../model/doctor';
 
 type CreateDoctorDialogProps = {
@@ -327,10 +324,7 @@ function validate(
   if (fieldMessage !== null) {
     return fieldMessage;
   }
-  if (
-    !isPastCalendarDate(values.birthDate) ||
-    !isPastCalendarDate(values.workStartDate)
-  ) {
+  if (!hasPastDoctorDates(values.birthDate, values.workStartDate)) {
     return 'Birth date and work start date must be in the past.';
   }
   const officeIsListed = offices.some(
