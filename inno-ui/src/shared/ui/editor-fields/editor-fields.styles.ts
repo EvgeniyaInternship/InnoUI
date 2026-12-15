@@ -23,6 +23,20 @@ export const FormSubmit = styled(Button)({
   maxWidth: '100%',
 });
 
+export const EditorActions = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexWrap: 'wrap',
+  justifyContent: 'flex-end',
+  alignItems: 'center',
+  gap: theme.spacing(1),
+  width: '100%',
+  [theme.breakpoints.down('sm')]: {
+    '& > .MuiButton-root': {
+      flex: '1 1 100%',
+    },
+  },
+}));
+
 export const PlainFields = styled('div')(({ theme }) => ({
   display: 'grid',
   gap: theme.spacing(1.5),

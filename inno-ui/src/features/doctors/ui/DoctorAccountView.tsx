@@ -12,6 +12,12 @@ import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogTitle from '@mui/material/DialogTitle';
 import MenuItem from '@mui/material/MenuItem';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -25,11 +31,11 @@ import dayjs from 'dayjs';
 import { isPastCalendarDate, todayDateInputValue } from '@/shared/lib/iso-date';
 import { guidSchema } from '@/shared/lib/validation';
 import { DateField } from '@/shared/ui/date-field/DateField';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { authLoginUrl } from '@/shared/config/auth';
 import { doctorsPath } from '@/shared/config/routes';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
-import { loadDoctor, updateDoctor } from '../api/doctors';
+import { deleteDoctor, loadDoctor, updateDoctor } from '../api/doctors';
 import {
   loadDoctorServices,
   loadOffices,
@@ -47,6 +53,7 @@ import {
 } from '@/shared/ui/detail-list/detail-list.styles';
 import { FieldGroup } from '@/shared/ui/editor-fields/FieldGroup';
 import {
+  EditorActions,
   FieldGroups,
   FormSubmit,
   PageEditor,
@@ -196,8 +203,12 @@ export function DoctorAccountView({
     };
   }, [doctorRecordId]);
 
+  const navigate = useNavigate();
   const isAdmin = account?.role === adminRole;
   const canEdit = canEditDoctor(account?.role);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const save = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -222,6 +233,7 @@ export function DoctorAccountView({
     }
     setIsSaving(true);
     setError(null);
+    setMessage(null);
     void updateDoctor(doctor, isAdmin)
       .then(() => {
         setMessage('Doctor updated.');
@@ -236,6 +248,28 @@ export function DoctorAccountView({
       })
       .finally(() => {
         setIsSaving(false);
+      });
+  };
+
+  const confirmDelete = (): void => {
+    if (doctor === null) {
+      return;
+    }
+    setIsDeleting(true);
+    setDeleteError(null);
+    void deleteDoctor(doctor)
+      .then(() => {
+        void navigate(doctorsPath);
+      })
+      .catch((removeError: unknown) => {
+        setDeleteError(
+          removeError instanceof Error
+            ? removeError.message
+            : 'Could not delete this doctor.',
+        );
+      })
+      .finally(() => {
+        setIsDeleting(false);
       });
   };
 
@@ -484,9 +518,66 @@ export function DoctorAccountView({
                 </FieldGroup>
               </FieldGroups>
               {message ? <Alert severity="success">{message}</Alert> : null}
-              <FormSubmit type="submit" variant="contained" disabled={isSaving}>
-                {isSaving ? 'Saving doctor' : 'Save doctor'}
-              </FormSubmit>
+              <EditorActions>
+                {isAdmin ? (
+                  <Button
+                    type="button"
+                    color="error"
+                    variant="outlined"
+                    onClick={() => {
+                      setDeleteError(null);
+                      setIsDeleteOpen(true);
+                    }}
+                    disabled={isSaving || isDeleting}
+                  >
+                    Delete doctor
+                  </Button>
+                ) : null}
+                <FormSubmit
+                  type="submit"
+                  variant="contained"
+                  disabled={isSaving || isDeleting}
+                >
+                  {isSaving ? 'Saving doctor' : 'Save doctor'}
+                </FormSubmit>
+              </EditorActions>
+              <Dialog
+                open={isDeleteOpen}
+                onClose={() => {
+                  if (!isDeleting) {
+                    setIsDeleteOpen(false);
+                  }
+                }}
+              >
+                <DialogTitle>Delete this doctor?</DialogTitle>
+                <DialogContent>
+                  <DialogContentText>
+                    Are you sure you want to delete this doctor? The account is
+                    deleted as well.
+                  </DialogContentText>
+                  {deleteError ? (
+                    <Alert severity="error">{deleteError}</Alert>
+                  ) : null}
+                </DialogContent>
+                <DialogActions>
+                  <Button
+                    type="button"
+                    onClick={() => setIsDeleteOpen(false)}
+                    disabled={isDeleting}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    color="error"
+                    variant="contained"
+                    onClick={confirmDelete}
+                    disabled={isDeleting}
+                  >
+                    {isDeleting ? 'Deleting doctor' : 'Delete doctor'}
+                  </Button>
+                </DialogActions>
+              </Dialog>
             </PageEditor>
           ) : (
             <DetailList>

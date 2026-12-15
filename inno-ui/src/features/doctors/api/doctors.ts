@@ -142,6 +142,29 @@ export async function updateDoctor(
   requireData(response);
 }
 
+export async function deleteDoctor(doctor: DoctorSummary): Promise<void> {
+  const doctorResponse = await httpClient.delete(
+    buildUrl(doctorsUrl, { path: doctor.id }),
+    {
+      ...profilesHttpOptions,
+      fallbackMessage: 'Could not delete this doctor.',
+    },
+  );
+  if (!doctorResponse.ok && doctorResponse.status !== 404) {
+    throw new Error(doctorResponse.message);
+  }
+  const accountResponse = await httpClient.delete(
+    buildUrl(accountUrl, { path: doctor.accountId }),
+    {
+      ...profilesHttpOptions,
+      fallbackMessage: 'Could not delete this account.',
+    },
+  );
+  if (!accountResponse.ok && accountResponse.status !== 404) {
+    throw new Error(accountResponse.message);
+  }
+}
+
 export async function createDoctor(values: CreateDoctorValues): Promise<void> {
   const middleName = values.middleName.trim();
   const request: RegisterDoctorDto = {
