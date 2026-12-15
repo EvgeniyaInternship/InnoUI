@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -35,39 +35,34 @@ import {
 import { FieldIcon } from '@/shared/ui/form-grid/FieldIcon';
 import { IconField } from '@/shared/ui/form-grid/IconField';
 import { createDoctor } from '../api/doctors';
-import { loadOffices, loadSpecializations } from '@/shared/api/facility';
 import type { FacilityRecord } from '@/shared/api/facility';
 import { emptyCreateDoctor } from '../model/doctor';
 import type { CreateDoctorValues } from '../model/doctor';
 
 type CreateDoctorDialogProps = {
   open: boolean;
+  offices: readonly FacilityRecord[];
+  specializations: readonly FacilityRecord[];
+  optionsReady: boolean;
+  optionsError: string | null;
   onClose: () => void;
   onCreated: () => void;
 };
 
 export function CreateDoctorDialog({
   open,
+  offices,
+  specializations,
+  optionsReady,
+  optionsError,
   onClose,
   onCreated,
 }: CreateDoctorDialogProps) {
   const [values, setValues] = useState<CreateDoctorValues>(emptyCreateDoctor);
-  const [offices, setOffices] = useState<FacilityRecord[]>([]);
-  const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
-  const [optionsError, setOptionsError] = useState<string | null>(null);
-  const [optionsReady, setOptionsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const theme = useTheme();
   const isCompactDialog = useMediaQuery(theme.breakpoints.down('sm'));
-  const [trackedOpen, setTrackedOpen] = useState(open);
-  if (open !== trackedOpen) {
-    setTrackedOpen(open);
-    if (open) {
-      setOptionsReady(false);
-      setOptionsError(null);
-    }
-  }
   const officeIsListed = offices.some(
     (office) =>
       guidSchema.safeParse(office.id).success && office.id === values.officeId,
@@ -83,45 +78,6 @@ export function CreateDoctorDialog({
     officeIsListed &&
     specializationIsListed &&
     !isSaving;
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    let isCurrent = true;
-    void Promise.all([loadOffices(), loadSpecializations()])
-      .then(([nextOffices, nextSpecializations]) => {
-        if (!isCurrent) {
-          return;
-        }
-        setOffices(nextOffices);
-        setSpecializations(nextSpecializations);
-        setValues((current) => ({
-          ...current,
-          officeId: nextOffices.some((office) => office.id === current.officeId)
-            ? current.officeId
-            : '',
-          specializationId: nextSpecializations.some(
-            (specialization) => specialization.id === current.specializationId,
-          )
-            ? current.specializationId
-            : '',
-        }));
-        setOptionsReady(true);
-      })
-      .catch((loadError: unknown) => {
-        if (isCurrent) {
-          setOptionsError(
-            loadError instanceof Error
-              ? loadError.message
-              : 'Could not load offices and specializations.',
-          );
-        }
-      });
-    return () => {
-      isCurrent = false;
-    };
-  }, [open]);
 
   const update =
     (name: keyof CreateDoctorValues) =>

@@ -58,7 +58,7 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
   const [totalPages, setTotalPages] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
-  const requestKey = JSON.stringify({ filter, pageNumber, isCreating });
+  const requestKey = JSON.stringify({ filter, pageNumber });
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const isLoading = loadedKey !== requestKey;
   const [offices, setOffices] = useState<FacilityRecord[]>([]);
@@ -123,7 +123,7 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
     return () => {
       isCurrent = false;
     };
-  }, [filter, pageNumber, isCreating, requestKey]);
+  }, [filter, pageNumber, requestKey]);
 
   const applyFilter = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -289,6 +289,10 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
       />
       <CreateDoctorDialog
         open={isCreating}
+        offices={offices}
+        specializations={specializations}
+        optionsReady={namesReady}
+        optionsError={referenceError}
         onClose={() => setIsCreating(false)}
         onCreated={() => {
           setIsCreating(false);
