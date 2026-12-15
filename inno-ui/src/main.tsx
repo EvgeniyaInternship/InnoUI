@@ -10,7 +10,11 @@ async function startClinic(): Promise<void> {
   } else {
     await releaseMockWorker();
   }
-  createRoot(document.getElementById('root')!).render(
+  createRoot(document.getElementById('root')!, {
+    onUncaughtError(error: unknown) {
+      console.error(error);
+    },
+  }).render(
     <StrictMode>
       <App />
     </StrictMode>,
