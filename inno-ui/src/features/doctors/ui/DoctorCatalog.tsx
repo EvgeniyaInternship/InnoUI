@@ -65,7 +65,14 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
   const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
   const [referenceError, setReferenceError] = useState<string | null>(null);
   const [namesReady, setNamesReady] = useState(false);
+  const [referenceAttempt, setReferenceAttempt] = useState(0);
   const isAdmin = account?.role === adminRole;
+
+  const retryReference = (): void => {
+    setNamesReady(false);
+    setReferenceError(null);
+    setReferenceAttempt((attempt) => attempt + 1);
+  };
 
   useEffect(() => {
     let isCurrent = true;
@@ -83,6 +90,7 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
         if (!isCurrent) {
           return;
         }
+        setNamesReady(false);
         setReferenceError(
           loadError instanceof Error
             ? loadError.message
@@ -92,7 +100,7 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
     return () => {
       isCurrent = false;
     };
-  }, []);
+  }, [referenceAttempt]);
 
   useEffect(() => {
     let isCurrent = true;
@@ -154,7 +162,12 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
             <CreateAction
               type="button"
               variant="contained"
-              onClick={() => setIsCreating(true)}
+              onClick={() => {
+                setIsCreating(true);
+                if (referenceError !== null) {
+                  retryReference();
+                }
+              }}
             >
               Create doctor
             </CreateAction>
@@ -233,7 +246,18 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
           </FilterActions>
         </FilterFields>
       </FilterPanel>
-      {referenceError ? <Alert severity="error">{referenceError}</Alert> : null}
+      {referenceError ? (
+        <Alert
+          severity="error"
+          action={
+            <Button color="inherit" size="small" onClick={retryReference}>
+              Try again
+            </Button>
+          }
+        >
+          {referenceError}
+        </Alert>
+      ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {isLoading && doctors.length === 0 ? (
         <Typography color="text.secondary">Loading doctors.</Typography>
@@ -293,6 +317,7 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
         specializations={specializations}
         optionsReady={namesReady}
         optionsError={referenceError}
+        onRetryOptions={retryReference}
         onClose={() => setIsCreating(false)}
         onCreated={() => {
           setIsCreating(false);

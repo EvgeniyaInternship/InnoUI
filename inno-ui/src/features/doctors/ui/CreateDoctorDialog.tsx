@@ -45,6 +45,7 @@ type CreateDoctorDialogProps = {
   specializations: readonly FacilityRecord[];
   optionsReady: boolean;
   optionsError: string | null;
+  onRetryOptions: () => void;
   onClose: () => void;
   onCreated: () => void;
 };
@@ -55,6 +56,7 @@ export function CreateDoctorDialog({
   specializations,
   optionsReady,
   optionsError,
+  onRetryOptions,
   onClose,
   onCreated,
 }: CreateDoctorDialogProps) {
@@ -246,7 +248,18 @@ export function CreateDoctorDialog({
           {!optionsReady && optionsError === null ? (
             <Alert severity="info">Loading offices and specializations.</Alert>
           ) : null}
-          {optionsError ? <Alert severity="error">{optionsError}</Alert> : null}
+          {optionsError ? (
+            <Alert
+              severity="error"
+              action={
+                <Button color="inherit" size="small" onClick={onRetryOptions}>
+                  Try again
+                </Button>
+              }
+            >
+              {optionsError}
+            </Alert>
+          ) : null}
           {optionsReady &&
           (offices.length === 0 || specializations.length === 0) ? (
             <Alert severity="error">

@@ -35,7 +35,13 @@ import { Link, useNavigate } from 'react-router';
 import { authLoginUrl } from '@/shared/config/auth';
 import { doctorsPath } from '@/shared/config/routes';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
-import { deleteDoctor, loadDoctor, updateDoctor } from '../api/doctors';
+import {
+  deleteDoctor,
+  deleteDoctorAccount,
+  DoctorRemovedAccountRemainsError,
+  loadDoctor,
+  updateDoctor,
+} from '../api/doctors';
 import {
   loadDoctorServices,
   loadOffices,
@@ -83,6 +89,16 @@ const dateFormat = 'DD MMM YYYY';
 
 function readLoadError(loadError: unknown, fallback: string): string {
   return loadError instanceof Error ? loadError.message : fallback;
+}
+
+function deleteActionLabel(
+  isDeleting: boolean,
+  accountRemains: boolean,
+): string {
+  if (accountRemains) {
+    return isDeleting ? 'Deleting account' : 'Delete account';
+  }
+  return isDeleting ? 'Deleting doctor' : 'Delete doctor';
 }
 
 export function DoctorAccountView({
@@ -209,6 +225,7 @@ export function DoctorAccountView({
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [accountLeftId, setAccountLeftId] = useState<string | null>(null);
 
   const save = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -257,11 +274,18 @@ export function DoctorAccountView({
     }
     setIsDeleting(true);
     setDeleteError(null);
-    void deleteDoctor(doctor)
+    const removal =
+      accountLeftId === null
+        ? deleteDoctor(doctor)
+        : deleteDoctorAccount(accountLeftId);
+    void removal
       .then(() => {
         void navigate(doctorsPath);
       })
       .catch((removeError: unknown) => {
+        if (removeError instanceof DoctorRemovedAccountRemainsError) {
+          setAccountLeftId(removeError.accountId);
+        }
         setDeleteError(
           removeError instanceof Error
             ? removeError.message
@@ -552,8 +576,9 @@ export function DoctorAccountView({
                 <DialogTitle>Delete this doctor?</DialogTitle>
                 <DialogContent>
                   <DialogContentText>
-                    Are you sure you want to delete this doctor? The account is
-                    deleted as well.
+                    {accountLeftId === null
+                      ? 'Are you sure you want to delete this doctor? The account is deleted as well.'
+                      : 'The doctor was deleted. The account is still there.'}
                   </DialogContentText>
                   {deleteError ? (
                     <Alert severity="error">{deleteError}</Alert>
@@ -574,7 +599,7 @@ export function DoctorAccountView({
                     onClick={confirmDelete}
                     disabled={isDeleting}
                   >
-                    {isDeleting ? 'Deleting doctor' : 'Delete doctor'}
+                    {deleteActionLabel(isDeleting, accountLeftId !== null)}
                   </Button>
                 </DialogActions>
               </Dialog>
