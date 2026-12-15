@@ -19,7 +19,11 @@ import {
   loadSpecializations,
   recordTitle,
 } from '@/shared/api/facility';
-import type { FacilityRecord } from '@/shared/api/facility';
+import { accountRole } from '@/entities/account';
+import { doctorName } from '@/entities/doctor';
+import type { Doctor } from '@/entities/doctor';
+import type { Office } from '@/entities/office';
+import type { Specialization } from '@/entities/specialization';
 import { Pager } from '@/shared/ui/pager/Pager';
 import {
   CatalogHeader,
@@ -33,8 +37,8 @@ import {
   PageSection as DoctorPage,
   TitleRow as DoctorTitleRow,
 } from '@/shared/ui/page-section/page-section.styles';
-import { adminRole, doctorName, emptyDoctorFilter } from '../model/doctor';
-import type { DoctorFilter, DoctorSummary } from '../model/doctor';
+import { emptyDoctorFilter } from '../model/doctor';
+import type { DoctorFilter } from '../model/doctor';
 import { CreateDoctorDialog } from './CreateDoctorDialog';
 import {
   DoctorAvatar,
@@ -54,18 +58,18 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
   const [draft, setDraft] = useState<DoctorFilter>(emptyDoctorFilter);
   const [filter, setFilter] = useState<DoctorFilter>(emptyDoctorFilter);
   const [pageNumber, setPageNumber] = useState(0);
-  const [doctors, setDoctors] = useState<DoctorSummary[]>([]);
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const requestKey = JSON.stringify({ filter, pageNumber, isCreating });
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const isLoading = loadedKey !== requestKey;
-  const [offices, setOffices] = useState<FacilityRecord[]>([]);
-  const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
+  const [offices, setOffices] = useState<Office[]>([]);
+  const [specializations, setSpecializations] = useState<Specialization[]>([]);
   const [referenceError, setReferenceError] = useState<string | null>(null);
   const [namesReady, setNamesReady] = useState(false);
-  const isAdmin = account?.role === adminRole;
+  const isAdmin = account?.role === accountRole.admin;
 
   useEffect(() => {
     let isCurrent = true;

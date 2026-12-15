@@ -20,18 +20,14 @@ import {
   registrationProxyUrl,
 } from '@/shared/config/auth';
 import { buildUrl } from '@/shared/lib/build-url';
+import { accountRole } from '@/entities/account';
+import type { Doctor } from '@/entities/doctor';
 import { isPastCalendarDate } from '@/shared/lib/iso-date';
-import {
-  dateInputValue,
-  doctorPageSize,
-  doctorRole,
-  toIsoDate,
-} from '../model/doctor';
+import { dateInputValue, doctorPageSize, toIsoDate } from '../model/doctor';
 import type {
   CreateDoctorValues,
   DoctorCatalogPage,
   DoctorFilter,
-  DoctorSummary,
 } from '../model/doctor';
 
 export async function loadDoctors(
@@ -68,7 +64,7 @@ export async function loadDoctors(
   };
 }
 
-export async function loadDoctor(doctorId: string): Promise<DoctorSummary> {
+export async function loadDoctor(doctorId: string): Promise<Doctor> {
   const response = await httpClient.get<DoctorDto>(
     buildUrl(doctorsUrl, { path: doctorId }),
     {
@@ -80,17 +76,17 @@ export async function loadDoctor(doctorId: string): Promise<DoctorSummary> {
   return withAccount(requireData(response));
 }
 
-async function withAccount(doctor: DoctorDto): Promise<DoctorSummary> {
+async function withAccount(doctor: DoctorDto): Promise<Doctor> {
   const response = await httpClient.get<DoctorAccountDto>(
     buildUrl(accountUrl, { path: doctor.accountId }),
     { ...profilesHttpOptions, parse: parseDoctorAccountDto },
   );
   const account = response.ok ? response.data : null;
-  return toDoctorSummary(doctor, account);
+  return toDoctor(doctor, account);
 }
 
 export async function updateDoctor(
-  doctor: DoctorSummary,
+  doctor: Doctor,
   updateAccount: boolean,
 ): Promise<void> {
   if (
@@ -106,7 +102,7 @@ export async function updateDoctor(
       id: doctor.accountId,
       phoneNumber: doctor.phoneNumber?.trim() ?? '',
       email: doctor.email?.trim() ?? '',
-      role: doctor.role > 0 ? doctor.role : doctorRole,
+      role: doctor.role > 0 ? doctor.role : accountRole.doctor,
       photoId: doctor.photoId,
       firstName: doctor.firstName.trim(),
       lastName: doctor.lastName.trim(),
@@ -166,10 +162,7 @@ export async function createDoctor(values: CreateDoctorValues): Promise<void> {
   requireData(response);
 }
 
-function toDoctorSummary(
-  doctor: DoctorDto,
-  account: DoctorAccountDto | null,
-): DoctorSummary {
+function toDoctor(doctor: DoctorDto, account: DoctorAccountDto | null): Doctor {
   const middleName = account?.middleName?.trim() ?? '';
   return {
     id: doctor.id,
@@ -184,6 +177,6 @@ function toDoctorSummary(
     email: account?.email ?? null,
     phoneNumber: account?.phoneNumber ?? null,
     photoId: account?.photoId ?? null,
-    role: account?.role ?? doctorRole,
+    role: account?.role ?? accountRole.doctor,
   };
 }

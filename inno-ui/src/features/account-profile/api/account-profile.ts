@@ -25,21 +25,17 @@ import {
 } from '@/shared/config/auth';
 import { buildUrl } from '@/shared/lib/build-url';
 import { dateInputValue } from '@/shared/lib/iso-date';
+import { accountRole } from '@/entities/account';
+import type { Account } from '@/entities/account';
+import type { Patient } from '@/entities/patient';
+import type { StaffProfile } from '@/entities/staff';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import {
-  adminRole,
   createUpdateAccountDto,
   createUpdatePatientDto,
-  doctorRole,
-  receptionistRole,
-} from '../model/account-profile';
-import type {
-  AccountDetails,
-  PatientDetails,
-  StaffDetails,
 } from '../model/account-profile';
 
-export async function loadAccountDetails(): Promise<AccountDetails> {
+export async function loadAccountDetails(): Promise<Account> {
   const response = await httpClient.get<AccountDto>(currentAccountUrl, {
     ...profilesHttpOptions,
     fallbackMessage: 'Could not load the account.',
@@ -53,7 +49,7 @@ export async function loadAccountDetails(): Promise<AccountDetails> {
   return toAccountDetails(response.data);
 }
 
-export async function loadPatientDetails(): Promise<PatientDetails | null> {
+export async function loadPatientDetails(): Promise<Patient | null> {
   const response = await httpClient.get<PatientDto>(currentPatientUrl, {
     ...profilesHttpOptions,
     fallbackMessage: 'Could not load personal information.',
@@ -72,7 +68,7 @@ export async function loadPatientDetails(): Promise<PatientDetails | null> {
 
 export async function loadStaffDetails(
   role: number,
-): Promise<StaffDetails | null> {
+): Promise<StaffProfile | null> {
   const url = staffUrl(role);
   if (url === null) {
     return null;
@@ -80,7 +76,7 @@ export async function loadStaffDetails(
   const response = await httpClient.get<StaffMemberDto>(url, {
     ...profilesHttpOptions,
     fallbackMessage: 'Could not load personal information.',
-    parse: role === doctorRole ? parseDoctorDto : parseStaffMemberDto,
+    parse: role === accountRole.doctor ? parseDoctorDto : parseStaffMemberDto,
   });
   if (response.status === 404) {
     return null;
@@ -94,7 +90,7 @@ export async function loadStaffDetails(
 }
 
 export async function updateAccountDetails(
-  values: AccountDetails,
+  values: Account,
 ): Promise<SignedInAccount> {
   const request: UpdateAccountDto = createUpdateAccountDto(values);
   const response = await httpClient.put<EmptySuccess, UpdateAccountDto>(
@@ -118,9 +114,7 @@ export async function updateAccountDetails(
   };
 }
 
-export async function updatePatientDetails(
-  values: PatientDetails,
-): Promise<void> {
+export async function updatePatientDetails(values: Patient): Promise<void> {
   const request: UpdatePatientDto = createUpdatePatientDto(values);
   const response = await httpClient.put<EmptySuccess, UpdatePatientDto>(
     patientUrl,
@@ -169,19 +163,19 @@ function accountFailureMessage<T>(
 }
 
 function staffUrl(role: number): string | null {
-  if (role === doctorRole) {
+  if (role === accountRole.doctor) {
     return currentDoctorUrl;
   }
-  if (role === receptionistRole) {
+  if (role === accountRole.receptionist) {
     return currentReceptionistUrl;
   }
-  if (role === adminRole) {
+  if (role === accountRole.admin) {
     return currentAdminUrl;
   }
   return null;
 }
 
-function toAccountDetails(account: AccountDto): AccountDetails {
+function toAccountDetails(account: AccountDto): Account {
   return {
     id: account.id,
     email: account.email,
@@ -195,7 +189,7 @@ function toAccountDetails(account: AccountDto): AccountDetails {
   };
 }
 
-function toPatientDetails(patient: PatientDto): PatientDetails {
+function toPatientDetails(patient: PatientDto): Patient {
   return {
     id: patient.id,
     birthDate: dateInputValue(patient.birthDate),
@@ -203,7 +197,7 @@ function toPatientDetails(patient: PatientDto): PatientDetails {
   };
 }
 
-function toStaffDetails(staff: StaffMemberDto): StaffDetails {
+function toStaffDetails(staff: StaffMemberDto): StaffProfile {
   return {
     birthDate: dateInputValue(staff.birthDate),
     workStartDate: dateInputValue(staff.workStartDate),

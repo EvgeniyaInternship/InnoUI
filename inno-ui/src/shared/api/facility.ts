@@ -12,23 +12,12 @@ import {
   facilitySpecializationsUrl,
 } from '@/shared/config/auth';
 
-export type FacilityRecord = {
+type TitledRecord = {
   id: string;
   title: string;
-  description: string | null;
 };
 
-export type DoctorService = {
-  id: string;
-  title: string;
-  description: string;
-  price: number;
-  durationMinutes: number;
-  isActive: boolean;
-  doctorId: string;
-};
-
-export async function loadOffices(): Promise<FacilityRecord[]> {
+export async function loadOffices() {
   const offices = await readAllPages(facilityOfficesUrl, parseOfficeDto, {
     ...facilityHttpOptions,
     fallbackMessage: 'Could not load offices.',
@@ -40,7 +29,7 @@ export async function loadOffices(): Promise<FacilityRecord[]> {
   }));
 }
 
-export async function loadSpecializations(): Promise<FacilityRecord[]> {
+export async function loadSpecializations() {
   const specializations = await readAllPages(
     facilitySpecializationsUrl,
     parseSpecializationDto,
@@ -56,9 +45,7 @@ export async function loadSpecializations(): Promise<FacilityRecord[]> {
   }));
 }
 
-export async function loadDoctorServices(
-  doctorId: string,
-): Promise<DoctorService[]> {
+export async function loadDoctorServices(doctorId: string) {
   const services = await readAllPages<ServiceDto>(
     facilityServicesUrl,
     parseServiceDto,
@@ -68,17 +55,20 @@ export async function loadDoctorServices(
       fallbackMessage: 'Could not load services.',
     },
   );
-  return services.map(toDoctorService);
+  return services.map(toService);
 }
 
-export function recordTitle(records: FacilityRecord[], id: string): string {
+export function recordTitle(
+  records: readonly TitledRecord[],
+  id: string,
+): string {
   if (id.length === 0) {
     return '';
   }
   return records.find((record) => record.id === id)?.title ?? 'Unknown';
 }
 
-export function toDoctorService(service: ServiceDto): DoctorService {
+export function toService(service: ServiceDto) {
   return {
     id: service.id,
     title: service.title,

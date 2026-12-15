@@ -9,7 +9,9 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { loadSpecializations, recordTitle } from '@/shared/api/facility';
-import type { DoctorService, FacilityRecord } from '@/shared/api/facility';
+import { accountRole } from '@/entities/account';
+import type { Service } from '@/entities/service';
+import type { Specialization } from '@/entities/specialization';
 import { Link } from 'react-router';
 import { servicesPath } from '@/shared/config/routes';
 import {
@@ -18,7 +20,6 @@ import {
 } from '@/shared/ui/page-section/page-section.styles';
 import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
 import {
-  adminRole,
   loadDoctorNames,
   loadNamedDoctors,
   loadService,
@@ -49,11 +50,11 @@ function readLoadError(loadError: unknown, fallback: string): string {
 }
 
 export function ServiceView({ serviceId, account }: ServiceViewProps) {
-  const [service, setService] = useState<DoctorService | null>(null);
-  const [offers, setOffers] = useState<DoctorService[]>([]);
+  const [service, setService] = useState<Service | null>(null);
+  const [offers, setOffers] = useState<Service[]>([]);
   const [doctors, setDoctors] = useState<NamedDoctor[]>([]);
   const [editorDoctors, setEditorDoctors] = useState<NamedDoctor[]>([]);
-  const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
+  const [specializations, setSpecializations] = useState<Specialization[]>([]);
   const [serviceError, setServiceError] = useState<string | null>(null);
   const [doctorError, setDoctorError] = useState<string | null>(null);
   const [specializationError, setSpecializationError] = useState<string | null>(
@@ -185,7 +186,7 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
     };
   }, [offerDoctorIds]);
 
-  const isAdmin = account?.role === adminRole;
+  const isAdmin = account?.role === accountRole.admin;
 
   useEffect(() => {
     if (!isAdmin) {

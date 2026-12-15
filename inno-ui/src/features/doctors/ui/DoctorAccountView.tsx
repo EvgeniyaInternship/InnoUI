@@ -36,9 +36,13 @@ import {
   loadSpecializations,
   recordTitle,
 } from '@/shared/api/facility';
-import type { DoctorService, FacilityRecord } from '@/shared/api/facility';
-import { canEditDoctor, doctorName, adminRole } from '../model/doctor';
-import type { DoctorSummary } from '../model/doctor';
+import { accountRole } from '@/entities/account';
+import { doctorName } from '@/entities/doctor';
+import type { Doctor } from '@/entities/doctor';
+import type { Office } from '@/entities/office';
+import type { Service } from '@/entities/service';
+import type { Specialization } from '@/entities/specialization';
+import { canEditDoctor } from '../model/doctor';
 import {
   DetailLabel,
   DetailList,
@@ -83,7 +87,7 @@ export function DoctorAccountView({
   account,
   isSessionReady,
 }: DoctorAccountViewProps) {
-  const [doctor, setDoctor] = useState<DoctorSummary | null>(null);
+  const [doctor, setDoctor] = useState<Doctor | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -91,9 +95,9 @@ export function DoctorAccountView({
   const isLoading =
     !isSessionReady || account === null || loadedDoctorId !== doctorId;
   const [isSaving, setIsSaving] = useState(false);
-  const [offices, setOffices] = useState<FacilityRecord[]>([]);
-  const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
-  const [services, setServices] = useState<DoctorService[]>([]);
+  const [offices, setOffices] = useState<Office[]>([]);
+  const [specializations, setSpecializations] = useState<Specialization[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [servicesReady, setServicesReady] = useState(false);
 
   useEffect(() => {
@@ -196,7 +200,7 @@ export function DoctorAccountView({
     };
   }, [doctorRecordId]);
 
-  const isAdmin = account?.role === adminRole;
+  const isAdmin = account?.role === accountRole.admin;
   const canEdit = canEditDoctor(account?.role);
 
   const save = (event: FormEvent<HTMLFormElement>): void => {

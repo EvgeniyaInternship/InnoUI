@@ -4,9 +4,9 @@ import {
   facilityHttpOptions,
   profilesHttpOptions,
 } from '@/shared/api/http-options';
-import { toDoctorService } from '@/shared/api/facility';
+import { toService } from '@/shared/api/facility';
 import { readAllPages } from '@/shared/api/read-all-pages';
-import type { DoctorService } from '@/shared/api/facility';
+import type { Service } from '@/entities/service';
 import type {
   CreateServiceDto,
   ServiceDto,
@@ -40,7 +40,7 @@ export type ServiceFilter = {
 };
 
 export type ServicePage = {
-  items: DoctorService[];
+  items: Service[];
   totalPages: number;
 };
 
@@ -72,11 +72,10 @@ export const emptyServiceFilter: ServiceFilter = {
 };
 
 export const servicePageSize = 9;
-export const adminRole = 1;
 const defaultDurationMinutes = 30;
 const nameRequestLimit = 6;
 
-let filteredServices: { key: string; items: DoctorService[] } | null = null;
+let filteredServices: { key: string; items: Service[] } | null = null;
 let filteredServicesGeneration = 0;
 
 export function forgetFilteredServices(): void {
@@ -118,7 +117,7 @@ export async function loadServices(
       'Could not load services.',
     );
     return {
-      items: page.items.map(toDoctorService),
+      items: page.items.map(toService),
       totalPages: page.totalPages,
     };
   }
@@ -130,9 +129,7 @@ export async function loadServices(
   };
 }
 
-export async function loadServicesByTitle(
-  title: string,
-): Promise<DoctorService[]> {
+export async function loadServicesByTitle(title: string): Promise<Service[]> {
   const services = await readAllPages(facilityServicesUrl, parseServiceDto, {
     ...facilityHttpOptions,
     query: new URLSearchParams({ Title: title.trim() }),
@@ -142,10 +139,10 @@ export async function loadServicesByTitle(
     .filter(
       (item) => item.title.trim().toLowerCase() === title.trim().toLowerCase(),
     )
-    .map(toDoctorService);
+    .map(toService);
 }
 
-export async function loadService(serviceId: string): Promise<DoctorService> {
+export async function loadService(serviceId: string): Promise<Service> {
   const response = await httpClient.get<ServiceDto>(
     buildUrl(facilityServicesUrl, { path: serviceId }),
     {
@@ -154,7 +151,7 @@ export async function loadService(serviceId: string): Promise<DoctorService> {
       parse: parseServiceDto,
     },
   );
-  return toDoctorService(requireData(response));
+  return toService(requireData(response));
 }
 
 export async function loadNamedDoctors(): Promise<NamedDoctorResult> {
@@ -211,7 +208,7 @@ export async function createService(
   requireData(response);
 }
 
-export async function updateService(service: DoctorService): Promise<void> {
+export async function updateService(service: Service): Promise<void> {
   const request: UpdateServiceDto = {
     id: service.id,
     title: service.title.trim(),
@@ -248,7 +245,7 @@ function filteredServiceKey(filter: ServiceFilter): string {
 async function loadMatchedServices(
   filter: ServiceFilter,
   params: URLSearchParams,
-): Promise<DoctorService[]> {
+): Promise<Service[]> {
   const key = filteredServiceKey(filter);
   const generation = filteredServicesGeneration;
   if (filteredServices?.key === key) {
@@ -275,7 +272,7 @@ async function loadMatchedServices(
       }
       return true;
     })
-    .map(toDoctorService);
+    .map(toService);
   if (generation === filteredServicesGeneration) {
     filteredServices = { key, items: matched };
   }

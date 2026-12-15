@@ -36,7 +36,8 @@ import { FieldIcon } from '@/shared/ui/form-grid/FieldIcon';
 import { IconField } from '@/shared/ui/form-grid/IconField';
 import { createDoctor } from '../api/doctors';
 import { loadOffices, loadSpecializations } from '@/shared/api/facility';
-import type { FacilityRecord } from '@/shared/api/facility';
+import type { Office } from '@/entities/office';
+import type { Specialization } from '@/entities/specialization';
 import { emptyCreateDoctor } from '../model/doctor';
 import type { CreateDoctorValues } from '../model/doctor';
 
@@ -52,8 +53,8 @@ export function CreateDoctorDialog({
   onCreated,
 }: CreateDoctorDialogProps) {
   const [values, setValues] = useState<CreateDoctorValues>(emptyCreateDoctor);
-  const [offices, setOffices] = useState<FacilityRecord[]>([]);
-  const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
+  const [offices, setOffices] = useState<Office[]>([]);
+  const [specializations, setSpecializations] = useState<Specialization[]>([]);
   const [optionsError, setOptionsError] = useState<string | null>(null);
   const [optionsReady, setOptionsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -319,8 +320,8 @@ export function CreateDoctorDialog({
 
 function validate(
   values: CreateDoctorValues,
-  offices: readonly FacilityRecord[],
-  specializations: readonly FacilityRecord[],
+  offices: readonly Office[],
+  specializations: readonly Specialization[],
 ): string | null {
   const fieldMessage = firstIssueMessage(createDoctorSchema, values);
   if (fieldMessage !== null) {

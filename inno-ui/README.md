@@ -12,6 +12,7 @@ src/
   pages/          screens composed from widgets and features
   widgets/        header, body, footer, and the account dialog
   features/       user actions and API-backed screens
+  entities/       domain types for the clinic nouns
   shared/         theme, routes, HTTP client, session, reusable UI
   main.tsx        browser entry
 ```
@@ -19,10 +20,10 @@ src/
 Dependency direction:
 
 ```
-app ──► pages ──► widgets ──► features ──► shared
+app ──► pages ──► widgets ──► features ──► entities ──► shared
 ```
 
-A layer imports only from layers below it. A feature does not import another feature.
+A layer imports only from layers below it. A feature does not import another feature. An entity does not import another entity. `shared` does not import `entities`. Request and response DTOs stay in `shared/api/dto`. The domain types the screens use live in `entities`.
 
 Color, type, and component defaults live in `shared/config/theme.ts`. Layout for a slice lives in a `*.styles.ts` file next to that slice. Shared horizontal padding and the content width live in `shared/ui/content-frame/content-frame.styles.ts`.
 
@@ -88,7 +89,22 @@ The action grid uses `repeat(auto-fit, minmax(...))`, so the cards reflow with t
 
 Doctor and service lists show nine records on a page. The pager stays under a reserved block the height of a full page, with a divider above it.
 
-Roles used by the UI: Admin `1`, Receptionist `2`, Doctor `3`, Patient `4`.
+Roles used by the UI live in `entities/account`: Admin `1`, Receptionist `2`, Doctor `3`, Patient `4`.
+
+### entities
+
+Business nouns. Each slice exposes its public types from `index.ts`.
+
+| Slice            | Type            | What it is                                                                 |
+| ---------------- | --------------- | -------------------------------------------------------------------------- |
+| `account`        | `Account`       | Profile the signed-in person edits: contact, name, role, photo            |
+| `account`        | `accountRole`   | Admin, receptionist, doctor, and patient role numbers                      |
+| `doctor`         | `Doctor`        | A doctor, including the linked account name and contact                    |
+| `patient`        | `Patient`       | Birth date and National Insurance number                                   |
+| `staff`          | `StaffProfile`  | Office, specialization, and dates for an admin, receptionist, or doctor   |
+| `service`        | `Service`       | A bookable clinic service: title, price, duration, doctor, and whether it is active |
+| `office`         | `Office`        | A clinic office                                                            |
+| `specialization` | `Specialization`| A clinical specialization                                                  |
 
 ### shared
 

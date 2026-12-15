@@ -1,22 +1,7 @@
-export const adminRole = 1;
-export const doctorRole = 3;
-export const doctorPageSize = 9;
+import { accountRole } from '@/entities/account';
+import type { Doctor } from '@/entities/doctor';
 
-export type DoctorSummary = {
-  id: string;
-  accountId: string;
-  firstName: string;
-  middleName: string | null;
-  lastName: string;
-  birthDate: string;
-  workStartDate: string;
-  officeId: string;
-  specializationId: string;
-  email: string | null;
-  phoneNumber: string | null;
-  photoId: string | null;
-  role: number;
-};
+export const doctorPageSize = 9;
 
 export type DoctorFilter = {
   officeId: string;
@@ -25,7 +10,7 @@ export type DoctorFilter = {
 };
 
 export type DoctorCatalogPage = {
-  items: DoctorSummary[];
+  items: Doctor[];
   totalPages: number;
   pageNumber: number;
 };
@@ -62,15 +47,8 @@ export const emptyCreateDoctor: CreateDoctorValues = {
   specializationId: '',
 };
 
-export function doctorName(doctor: DoctorSummary): string {
-  const middle = doctor.middleName?.trim() ?? '';
-  return [doctor.firstName, middle, doctor.lastName]
-    .filter((part) => part.length > 0)
-    .join(' ');
-}
-
 export function canEditDoctor(role: number | null | undefined): boolean {
-  return role === adminRole;
+  return role === accountRole.admin;
 }
 
 export { dateInputValue, toIsoDate } from '@/shared/lib/iso-date';

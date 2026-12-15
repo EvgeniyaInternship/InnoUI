@@ -19,7 +19,8 @@ import {
 } from '../api/services';
 import type { NamedDoctor, ServiceFilter } from '../api/services';
 import { loadSpecializations, recordTitle } from '@/shared/api/facility';
-import type { DoctorService, FacilityRecord } from '@/shared/api/facility';
+import type { Service } from '@/entities/service';
+import type { Specialization } from '@/entities/specialization';
 import { Pager } from '@/shared/ui/pager/Pager';
 import {
   CatalogHeader,
@@ -54,10 +55,10 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
   const [draft, setDraft] = useState<ServiceFilter>(emptyServiceFilter);
   const [filter, setFilter] = useState<ServiceFilter>(emptyServiceFilter);
   const [pageNumber, setPageNumber] = useState(0);
-  const [services, setServices] = useState<DoctorService[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [doctors, setDoctors] = useState<NamedDoctor[]>([]);
-  const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
+  const [specializations, setSpecializations] = useState<Specialization[]>([]);
   const [namesReady, setNamesReady] = useState(false);
   const [referenceError, setReferenceError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

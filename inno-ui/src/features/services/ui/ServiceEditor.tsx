@@ -9,7 +9,7 @@ import TitleOutlinedIcon from '@mui/icons-material/TitleOutlined';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Switch from '@mui/material/Switch';
-import type { DoctorService } from '@/shared/api/facility';
+import type { Service } from '@/entities/service';
 import { FieldGroup } from '@/shared/ui/editor-fields/FieldGroup';
 import {
   ControlRow,
@@ -24,11 +24,11 @@ import { updateService } from '../api/services';
 import type { NamedDoctor } from '../api/services';
 
 type ServiceEditorProps = {
-  service: DoctorService;
+  service: Service;
   doctors: NamedDoctor[];
   doctorError: string | null;
   onRetryDoctors: () => void;
-  onSaved: (service: DoctorService) => void;
+  onSaved: (service: Service) => void;
 };
 
 type ServiceDraft = {
@@ -39,7 +39,7 @@ type ServiceDraft = {
   doctorId: string;
 };
 
-function draftFromService(service: DoctorService): ServiceDraft {
+function draftFromService(service: Service): ServiceDraft {
   return {
     title: service.title,
     description: service.description,
@@ -104,7 +104,7 @@ export function ServiceEditor({
       setNotice(null);
       return;
     }
-    const nextService: DoctorService = {
+    const nextService: Service = {
       ...service,
       title: draft.title.trim(),
       description: draft.description.trim(),
