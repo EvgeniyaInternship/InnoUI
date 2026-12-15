@@ -104,6 +104,7 @@ Roles used by the UI: Admin `1`, Receptionist `2`, Doctor `3`, Patient `4`.
 | `api/mock`                     | Sample clinic seed and handlers. Started when `VITE_API_MODE` is `mock`                                                                              |
 | `lib/build-url.ts`             | Joins a base, a path segment, and a query string. Path segments are encoded                                                                          |
 | `lib/iso-date.ts`              | Date-only values and ISO timestamps sent to the APIs                                                                                                 |
+| `lib/validation.ts`            | Zod schemas for email, phone, National Insurance number, password length, GUID, and a price of zero or greater                                       |
 | `session/signed-in-account.ts` | Signed-in account for this browser tab (`sessionStorage` key `clinic.signedInAccount`)                                                               |
 | `session/clinic-session.ts`    | Current account and whether the session check has finished                                                                                           |
 | `ui/pager`                     | Page controls for the catalogs                                                                                                                       |
@@ -182,9 +183,9 @@ Then refresh the browser with Ctrl+F5. An already open tab keeps the previous bu
 
 Before the first screen, `main.tsx` starts Mock Service Worker from `public/mockServiceWorker.js`. That file is generated. Do not edit it.
 
-The worker sits in front of `fetch`. Handlers in `src/shared/api/mock` return a sample clinic: Ada Admin, four doctors, and ten services. Pages, parsers, and `httpClient` stay the same as they are for the real APIs.
+The worker sits in front of `fetch`. Handlers in `src/shared/api/mock` return a sample clinic: Ada Admin, receptionist Ria Reid, patient Pia Patel, four doctors, and ten services. Pages, parsers, and `httpClient` stay the same as they are for the real APIs.
 
-The header signs you in as Ada Admin. Sign in does not open Auth. Sign out stays on the home page and does not call Auth logout. The footer says the data is sample data and stays in this browser. That signed-in header is how you can tell this build is the sample clinic.
+The first visit signs you in as Ada Admin. Sign out, then choose Sign in, and pick another sample person. There is no password, and Auth does not open. Sign out stays on the home page and does not call Auth logout. The footer says the data is sample data and stays in this browser. That signed-in header is how you can tell this build is the sample clinic.
 
 Creates and edits are stored in this browser tab under the `sessionStorage` key `clinic.mockDatabase`. They disappear when the tab closes. The next sample build starts from the seed again.
 
@@ -244,6 +245,7 @@ Versions are the ranges declared in `package.json`.
 | @mui/material       | ^9.5.0   |
 | @mui/icons-material | ^9.5.0   |
 | dayjs               | ^1.11.23 |
+| zod                 | ^4.6.7   |
 | msw                 | ^3.0.10  |
 | @emotion/react      | ^11.14.0 |
 | @emotion/styled     | ^11.14.1 |

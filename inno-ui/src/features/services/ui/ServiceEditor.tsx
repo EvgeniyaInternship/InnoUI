@@ -18,6 +18,7 @@ import {
   FormSubmit,
   WideControl,
 } from '@/shared/ui/editor-fields/editor-fields.styles';
+import { zeroOrGreaterSchema } from '@/shared/lib/validation';
 import { IconField } from '@/shared/ui/form-grid/IconField';
 import { updateService } from '../api/services';
 import type { NamedDoctor } from '../api/services';
@@ -97,8 +98,7 @@ export function ServiceEditor({
       draft.description.trim().length === 0 ||
       draft.doctorId.length === 0 ||
       draft.price.trim().length === 0 ||
-      Number.isNaN(price) ||
-      price < 0
+      !zeroOrGreaterSchema.safeParse(price).success
     ) {
       setError('Fill in the title, description, price, and doctor.');
       setNotice(null);

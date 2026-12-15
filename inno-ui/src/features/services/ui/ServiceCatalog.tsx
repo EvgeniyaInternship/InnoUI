@@ -9,6 +9,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Link } from 'react-router';
 import { homePath, servicePath } from '@/shared/config/routes';
+import { zeroOrGreaterSchema } from '@/shared/lib/validation';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import {
   emptyServiceFilter,
@@ -139,9 +140,9 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
     const maxPrice = Number(draft.maxPrice);
     if (
       (draft.minPrice.trim().length > 0 &&
-        (Number.isNaN(minPrice) || minPrice < 0)) ||
+        !zeroOrGreaterSchema.safeParse(minPrice).success) ||
       (draft.maxPrice.trim().length > 0 &&
-        (Number.isNaN(maxPrice) || maxPrice < 0))
+        !zeroOrGreaterSchema.safeParse(maxPrice).success)
     ) {
       setError('Price cannot be less than 0.');
       return;
@@ -158,7 +159,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
       return '';
     }
     const price = Number(value);
-    if (Number.isNaN(price) || price < 0) {
+    if (!zeroOrGreaterSchema.safeParse(price).success) {
       return '';
     }
     return value;

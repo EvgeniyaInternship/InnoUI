@@ -1,6 +1,7 @@
 import { clearSignedInAccount } from '@/shared/session/signed-in-account';
 
 const mockSignedOutKey = 'clinic.mockSignedOut';
+const mockAccountKey = 'clinic.mockAccountId';
 
 export function isMockApiEnabled(): boolean {
   return import.meta.env.VITE_API_MODE === 'mock';
@@ -14,8 +15,18 @@ export function isMockVisitorSignedOut(): boolean {
   }
 }
 
-export function signInMockVisitor(): void {
+export function readMockAccountId(): string | null {
   try {
+    const accountId = sessionStorage.getItem(mockAccountKey);
+    return accountId !== null && accountId.length > 0 ? accountId : null;
+  } catch {
+    return null;
+  }
+}
+
+export function signInMockVisitor(accountId: string): void {
+  try {
+    sessionStorage.setItem(mockAccountKey, accountId);
     sessionStorage.removeItem(mockSignedOutKey);
   } catch {
     return;
@@ -25,6 +36,7 @@ export function signInMockVisitor(): void {
 export function signOutMockVisitor(): void {
   clearSignedInAccount();
   try {
+    sessionStorage.removeItem(mockAccountKey);
     sessionStorage.setItem(mockSignedOutKey, '1');
   } catch {
     return;
