@@ -1,5 +1,17 @@
 import { act } from 'react';
 import type { ReactNode } from 'react';
+import { vi } from 'vitest';
+
+vi.mock('./chunk-load-error', async () => {
+  const actual =
+    await vi.importActual<typeof import('./chunk-load-error')>(
+      './chunk-load-error',
+    );
+  return {
+    ...actual,
+    reloadPage: vi.fn(),
+  };
+});
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -7,7 +19,8 @@ import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { reloadPage } from './chunk-load-error';
 import { doctorsPath, homePath } from '@/shared/config/routes';
 import { AppThemeProvider } from './providers/AppThemeProvider';
 import { RootError, RouteError } from './RouteError';
@@ -26,6 +39,12 @@ function CrashOnce() {
 
 function AlwaysCrash(): ReactNode {
   throw new Error('shell');
+}
+
+function ChunkCrash(): ReactNode {
+  throw new TypeError(
+    'Failed to fetch dynamically imported module: /assets/DoctorsPage.js',
+  );
 }
 
 function Layout() {
@@ -83,6 +102,7 @@ async function clickButton(name: string): Promise<void> {
 
 beforeEach(() => {
   crash.armed = false;
+  vi.mocked(reloadPage).mockClear();
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 
@@ -127,6 +147,34 @@ describe('route error boundary', () => {
     crash.armed = false;
     await clickButton('Try again');
     await shown('Recovered');
+    expect(reloadPage).not.toHaveBeenCalled();
+    expect(router.state.location.pathname).toBe(doctorsPath);
+  });
+
+  it('reloads when a page file failed to load', async () => {
+    const router = createMemoryRouter(
+      [
+        {
+          element: <Layout />,
+          children: [
+            { path: homePath, element: <h1>Home</h1> },
+            {
+              path: doctorsPath,
+              element: <ChunkCrash />,
+              errorElement: <RouteError />,
+            },
+          ],
+        },
+      ],
+      { initialEntries: [doctorsPath] },
+    );
+    await mount(router);
+    await shown('This page could not be shown.');
+    await clickButton('Try again');
+    expect(reloadPage).toHaveBeenCalledOnce();
+    expect(document.body.textContent).toContain(
+      'This page could not be shown.',
+    );
     expect(router.state.location.pathname).toBe(doctorsPath);
   });
 
@@ -193,5 +241,28 @@ describe('shell error boundary', () => {
     crash.armed = false;
     await clickButton('Try again');
     await shown('Recovered');
+    expect(reloadPage).not.toHaveBeenCalled();
+  });
+
+  it('reloads when the shell caught a failed page file', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    roots.push(root);
+    await act(async () => {
+      root.render(
+        <AppThemeProvider>
+          <ShellErrorBoundary>
+            <ChunkCrash />
+          </ShellErrorBoundary>
+        </AppThemeProvider>,
+      );
+    });
+    await shown('This page could not be shown.');
+    await clickButton('Try again');
+    expect(reloadPage).toHaveBeenCalledOnce();
+    expect(document.body.textContent).toContain(
+      'This page could not be shown.',
+    );
   });
 });

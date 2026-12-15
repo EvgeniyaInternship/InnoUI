@@ -32,16 +32,17 @@ Color, type, and component defaults live in `shared/config/theme.ts`. Layout for
 
 Application root.
 
-| Path                             | Contents                                      |
-| -------------------------------- | --------------------------------------------- |
-| `App.tsx`                        | Theme provider, shell error boundary, and the React Router provider |
+| Path                             | Contents                                                              |
+| -------------------------------- | --------------------------------------------------------------------- |
+| `App.tsx`                        | Theme provider, shell error boundary, and the React Router provider   |
 | `router.tsx`                     | Route table: layout, pages, unknown paths, and route error boundaries |
-| `ClinicApp.tsx`                  | Header, footer, session, and the page outlet  |
-| `RouteError.tsx`                 | Shared fallback for a page crash and for a crash in the shell       |
-| `ShellErrorBoundary.tsx`         | Catches a crash that leaves the router                              |
-| `providers/AppThemeProvider.tsx` | Material UI `ThemeProvider` and `CssBaseline` |
+| `ClinicApp.tsx`                  | Header, footer, session, and the page outlet                          |
+| `RouteError.tsx`                 | Shared fallback for a page crash and for a crash in the shell         |
+| `ShellErrorBoundary.tsx`         | Catches a crash that leaves the router                                |
+| `bootstrap.tsx`                  | Starts the app after the sample worker. A failed start shows recovery |
+| `providers/AppThemeProvider.tsx` | Material UI `ThemeProvider` and `CssBaseline`                         |
 
-`router.tsx` maps each path to a page. `ClinicApp` is the layout route: it keeps the header, footer, and session, and renders the matched page in an outlet. A crash in a page replaces that page with the same fallback and leaves the header and footer in place. A crash in the header, footer, or session replaces the shell. Try again renders the page once more. Back to home leaves the failed page. In-app links use React Router. Sign-in and log-out leave the app with a full navigation to Auth. An unknown path returns home. Failed API calls stay on the page as alerts. The boundary is for unexpected render failures.
+`router.tsx` maps each path to a page. `ClinicApp` is the layout route: it keeps the header, footer, and session, and renders the matched page in an outlet. A crash in a page replaces that page with the same fallback and leaves the header and footer in place. A crash in the header, footer, or session replaces the shell. Try again renders the page once more. When the page file itself failed to load, Try again reloads the browser, because a second visit would reuse the failed import. If the sample worker cannot start, or a leftover worker cannot be removed, that same recovery screen is shown before the app mounts. Back to home leaves the failed page. In-app links use React Router. Sign-in and log-out leave the app with a full navigation to Auth. An unknown path returns home. Failed API calls stay on the page as alerts. The boundary is for unexpected render failures.
 
 | Path             | Screen                                                         |
 | ---------------- | -------------------------------------------------------------- |
@@ -109,7 +110,7 @@ Roles used by the UI: Admin `1`, Receptionist `2`, Doctor `3`, Patient `4`.
 | `lib/validation.ts`            | Zod schemas for email, phone, National Insurance number, password length, GUID, and a price of zero or greater                                       |
 | `session/signed-in-account.ts` | Signed-in account for this browser tab (`sessionStorage` key `clinic.signedInAccount`)                                                               |
 | `session/clinic-session.ts`    | Current account and whether the session check has finished                                                                                           |
-| `ui/error-fallback`            | The fallback shown when a page or the shell crashes unexpectedly                                                                                    |
+| `ui/error-fallback`            | The fallback shown when a page or the shell crashes unexpectedly                                                                                     |
 | `ui/pager`                     | Page controls for the catalogs                                                                                                                       |
 | `ui/specialization-icon`       | Icon chosen from the specialization title                                                                                                            |
 | `ui/mock-action-button`        | Action card on the home page                                                                                                                         |

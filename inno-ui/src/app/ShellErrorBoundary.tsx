@@ -2,6 +2,7 @@ import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import { homePath } from '@/shared/config/routes';
 import { ErrorFallback } from '@/shared/ui/error-fallback/ErrorFallback';
+import { isChunkLoadError, reloadPage } from './chunk-load-error';
 import { PageMain, PageRoot } from './ClinicApp.styles';
 
 type ShellErrorBoundaryProps = {
@@ -10,16 +11,17 @@ type ShellErrorBoundaryProps = {
 
 type ShellErrorBoundaryState = {
   hasError: boolean;
+  error: unknown;
 };
 
 export class ShellErrorBoundary extends Component<
   ShellErrorBoundaryProps,
   ShellErrorBoundaryState
 > {
-  state: ShellErrorBoundaryState = { hasError: false };
+  state: ShellErrorBoundaryState = { hasError: false, error: undefined };
 
-  static getDerivedStateFromError(): ShellErrorBoundaryState {
-    return { hasError: true };
+  static getDerivedStateFromError(error: unknown): ShellErrorBoundaryState {
+    return { hasError: true, error };
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo): void {
@@ -27,7 +29,11 @@ export class ShellErrorBoundary extends Component<
   }
 
   retry = (): void => {
-    this.setState({ hasError: false });
+    if (isChunkLoadError(this.state.error)) {
+      reloadPage();
+      return;
+    }
+    this.setState({ hasError: false, error: undefined });
   };
 
   goHome = (): void => {

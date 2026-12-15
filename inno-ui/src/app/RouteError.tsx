@@ -6,6 +6,7 @@ import {
 } from 'react-router';
 import { homePath } from '@/shared/config/routes';
 import { ErrorFallback } from '@/shared/ui/error-fallback/ErrorFallback';
+import { isChunkLoadError, reloadPage } from './chunk-load-error';
 import { PageMain, PageRoot } from './ClinicApp.styles';
 
 export function RouteError() {
@@ -16,6 +17,10 @@ export function RouteError() {
     ? 'This page is not available. Try again, or go back home.'
     : undefined;
   const retry = (): void => {
+    if (isChunkLoadError(error)) {
+      reloadPage();
+      return;
+    }
     void navigate(
       {
         pathname: location.pathname,
