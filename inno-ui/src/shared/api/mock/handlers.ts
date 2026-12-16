@@ -210,6 +210,17 @@ export const handlers = [
     saveDatabase();
     return noContent();
   }),
+  http.delete('/facility/Service/:id', ({ params }) => {
+    const id = String(params.id);
+    const database = readDatabase();
+    const service = database.services.find((item) => item.id === id);
+    if (service === undefined) {
+      return missing();
+    }
+    database.services = database.services.filter((item) => item.id !== id);
+    saveDatabase();
+    return noContent();
+  }),
   http.put('/facility/Service', async ({ request }) => {
     const body = await readBody(request);
     const service = findService(readString(body, 'id') ?? '');

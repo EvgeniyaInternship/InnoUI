@@ -130,6 +130,19 @@ export async function updateService(service: Service): Promise<void> {
   requireData(response);
 }
 
+export async function deleteService(serviceId: string): Promise<void> {
+  const response = await httpClient.delete(
+    buildUrl(facilityServicesUrl, { path: serviceId }),
+    {
+      ...facilityHttpOptions,
+      fallbackMessage: 'Could not delete this service.',
+    },
+  );
+  if (!response.ok && response.status !== 404) {
+    throw new Error(response.message);
+  }
+}
+
 function toService(service: ServiceDto): Service {
   return {
     id: service.id,

@@ -4,10 +4,12 @@ import Alert from '@mui/material/Alert';
 import { servicePriceSchema, updateService } from '@/entities/service';
 import type { Service } from '@/entities/service';
 import {
+  EditorActions,
   EditorForm,
   FormSubmit,
 } from '@/shared/ui/editor-fields/editor-fields.styles';
 import type { NamedDoctor } from '../api/services';
+import { DeleteServiceButton } from './DeleteServiceButton';
 import { ServiceFields } from './ServiceFields';
 
 type ServiceEditorProps = {
@@ -50,11 +52,13 @@ export function ServiceEditor({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   if (service.id !== trackedServiceId) {
     setTrackedServiceId(service.id);
     setDraft(draftFromService(service));
     setError(null);
     setNotice(null);
+    setIsDeleting(false);
   }
   const doctorOptions = doctors.some((doctor) => doctor.id === draft.doctorId)
     ? doctors
@@ -123,9 +127,20 @@ export function ServiceEditor({
       />
       {error ? <Alert severity="error">{error}</Alert> : null}
       {notice ? <Alert severity="success">{notice}</Alert> : null}
-      <FormSubmit type="submit" variant="contained" disabled={isSaving}>
-        Save service
-      </FormSubmit>
+      <EditorActions>
+        <DeleteServiceButton
+          serviceId={service.id}
+          disabled={isSaving}
+          onPendingChange={setIsDeleting}
+        />
+        <FormSubmit
+          type="submit"
+          variant="contained"
+          disabled={isSaving || isDeleting}
+        >
+          Save service
+        </FormSubmit>
+      </EditorActions>
     </EditorForm>
   );
 }
