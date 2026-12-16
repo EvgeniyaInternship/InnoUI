@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { regex, string, trim } from 'zod/mini';
 import { optionalFilled } from '@/shared/lib/validation';
 
 const nationalInsuranceNumberPattern =
@@ -7,16 +7,16 @@ const nationalInsuranceNumberPattern =
 const invalidNationalInsuranceNumberMessage =
   'Invalid National Insurance Number format.';
 
-export const nationalInsuranceNumberSchema = z
-  .string()
-  .trim()
-  .regex(nationalInsuranceNumberPattern, invalidNationalInsuranceNumberMessage);
+export const nationalInsuranceNumberSchema = string().check(
+  trim(),
+  regex(nationalInsuranceNumberPattern, invalidNationalInsuranceNumberMessage),
+);
 
 export const nationalInsuranceFieldSchema = optionalFilled(
-  z
-    .string()
-    .regex(
+  string().check(
+    regex(
       nationalInsuranceNumberPattern,
       invalidNationalInsuranceNumberMessage,
     ),
+  ),
 );

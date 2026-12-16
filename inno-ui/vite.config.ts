@@ -11,6 +11,22 @@ export default defineConfig(({ command, mode }) => {
   const isTest = mode === 'test';
   return {
     plugins: [react()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            const normalized = id.replaceAll('\\', '/');
+            if (
+              normalized.includes('/node_modules/zod/') ||
+              normalized.endsWith('/validation.ts') ||
+              normalized.endsWith('-schema.ts')
+            ) {
+              return 'zod';
+            }
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(sourceRoot),

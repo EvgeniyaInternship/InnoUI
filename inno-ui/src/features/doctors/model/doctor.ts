@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { object } from 'zod/mini';
 import {
   accountRole,
   emailSchema,
@@ -10,7 +10,7 @@ import { hasPastDoctorDates } from '@/entities/doctor';
 import type { Office } from '@/entities/office';
 import type { Specialization } from '@/entities/specialization';
 import { firstIssueMessage, guidSchema } from '@/shared/lib/validation';
-export const createDoctorSchema = z.object({
+export const createDoctorSchema = object({
   email: emailSchema,
   password: passwordSchema,
   firstName: personNameSchema,

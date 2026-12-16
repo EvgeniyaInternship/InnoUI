@@ -1,8 +1,6 @@
-import { Suspense, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+import type { ComponentType } from 'react';
 import { Outlet } from 'react-router';
-import { isMockApiEnabled } from '@/shared/api/mock/api-mode';
-import { AccountAccessDialog } from '@/widgets/account-access/ui/AccountAccessDialog';
-import { SampleSignInDialog } from '@/widgets/account-access/ui/SampleSignInDialog';
 import { Bottom } from '@/widgets/bottom/ui/Bottom';
 import { Header } from '@/widgets/header/ui/Header';
 import { DelayedScrollRestoration } from './scroll-restoration';
@@ -10,22 +8,38 @@ import { useClinicSession } from './use-clinic-session';
 import { PageMain, PageRoot, PageStatus } from './ClinicApp.styles';
 import { ClinicSessionProvider } from '@/shared/session/clinic-session-provider';
 
+type SignInDialogProps = {
+  open: boolean;
+  onClose: () => void;
+};
+
+const SignInDialog: ComponentType<SignInDialogProps> =
+  import.meta.env.VITE_API_MODE === 'mock'
+    ? lazy(() =>
+        import('@/widgets/account-access/ui/SampleSignInDialog').then(
+          (module) => ({ default: module.SampleSignInDialog }),
+        ),
+      )
+    : lazy(() =>
+        import('@/widgets/account-access/ui/AccountAccessDialog').then(
+          (module) => ({ default: module.AccountAccessDialog }),
+        ),
+      );
+
 export function ClinicApp() {
   const { session, logOut } = useClinicSession();
-  const [isAccountAccessOpen, setIsAccountAccessOpen] = useState(false);
-  const [isSampleSignInOpen, setIsSampleSignInOpen] = useState(false);
+  const [isSignInOpen, setIsSignInOpen] = useState(false);
+  const [hasOpenedSignIn, setHasOpenedSignIn] = useState(false);
+  const openSignIn = (): void => {
+    setHasOpenedSignIn(true);
+    setIsSignInOpen(true);
+  };
   return (
     <ClinicSessionProvider value={session}>
       <PageRoot>
         <Header
           account={session.account}
-          onSignIn={() => {
-            if (isMockApiEnabled()) {
-              setIsSampleSignInOpen(true);
-              return;
-            }
-            setIsAccountAccessOpen(true);
-          }}
+          onSignIn={openSignIn}
           onLogout={logOut}
         />
         <PageMain data-outlet="">
@@ -39,14 +53,14 @@ export function ClinicApp() {
         </PageMain>
         <Bottom />
         <DelayedScrollRestoration />
-        <AccountAccessDialog
-          open={isAccountAccessOpen}
-          onClose={() => setIsAccountAccessOpen(false)}
-        />
-        <SampleSignInDialog
-          open={isSampleSignInOpen}
-          onClose={() => setIsSampleSignInOpen(false)}
-        />
+        {hasOpenedSignIn ? (
+          <Suspense fallback={null}>
+            <SignInDialog
+              open={isSignInOpen}
+              onClose={() => setIsSignInOpen(false)}
+            />
+          </Suspense>
+        ) : null}
       </PageRoot>
     </ClinicSessionProvider>
   );
