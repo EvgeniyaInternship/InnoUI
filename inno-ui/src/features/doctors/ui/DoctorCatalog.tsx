@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { Link } from 'react-router';
+import { accountRole } from '@/entities/account';
 import { homePath } from '@/shared/config/routes';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import { Pager } from '@/shared/ui/pager/Pager';
@@ -16,7 +18,9 @@ import {
   PageSection as DoctorPage,
   TitleRow as DoctorTitleRow,
 } from '@/shared/ui/page-section/page-section.styles';
-import { useDoctorCatalog } from '../model/use-doctor-catalog';
+import { useDoctorFilter } from '../model/use-doctor-filter';
+import { useDoctorPage } from '../model/use-doctor-page';
+import { useDoctorReference } from '../model/use-doctor-reference';
 import { CreateDoctorDialog } from './CreateDoctorDialog';
 import { DoctorCatalogFilters } from './DoctorCatalogFilters';
 import { DoctorCatalogList } from './DoctorCatalogList';
@@ -26,7 +30,11 @@ type DoctorCatalogProps = {
 };
 
 export function DoctorCatalog({ account }: DoctorCatalogProps) {
-  const catalog = useDoctorCatalog(account);
+  const reference = useDoctorReference();
+  const query = useDoctorFilter();
+  const page = useDoctorPage(query.filter, query.pageNumber);
+  const [isCreating, setIsCreating] = useState(false);
+  const isAdmin = account?.role === accountRole.admin;
   return (
     <DoctorPage>
       <CatalogHeader>
@@ -46,14 +54,14 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
               Filter by office, specialization, and work start date.
             </Typography>
           </DoctorHeading>
-          {catalog.isAdmin ? (
+          {isAdmin ? (
             <CreateAction
               type="button"
               variant="contained"
               onClick={() => {
-                catalog.setIsCreating(true);
-                if (catalog.referenceError !== null) {
-                  catalog.retryReference();
+                setIsCreating(true);
+                if (reference.referenceError !== null) {
+                  reference.retryReference();
                 }
               }}
             >
@@ -63,64 +71,61 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
         </DoctorTitleRow>
       </CatalogHeader>
       <DoctorCatalogFilters
-        draft={catalog.draft}
-        offices={catalog.offices}
-        specializations={catalog.specializations}
-        onDraft={catalog.setDraft}
-        onSearch={catalog.applyFilter}
-        onClear={catalog.clearFilter}
+        draft={query.draft}
+        offices={reference.offices}
+        specializations={reference.specializations}
+        onDraft={query.setDraft}
+        onSearch={query.applyFilter}
+        onClear={query.clearFilter}
       />
-      {catalog.referenceError ? (
+      {reference.referenceError ? (
         <Alert
           severity="error"
           action={
             <Button
               color="inherit"
               size="small"
-              onClick={catalog.retryReference}
+              onClick={reference.retryReference}
             >
               Try again
             </Button>
           }
         >
-          {catalog.referenceError}
+          {reference.referenceError}
         </Alert>
       ) : null}
-      {catalog.error ? <Alert severity="error">{catalog.error}</Alert> : null}
-      {catalog.isLoading && catalog.doctors.length === 0 ? (
+      {page.error ? <Alert severity="error">{page.error}</Alert> : null}
+      {page.isLoading && page.doctors.length === 0 ? (
         <Typography color="text.secondary">Loading doctors.</Typography>
       ) : null}
-      {!catalog.isLoading &&
-      catalog.error === null &&
-      catalog.doctors.length === 0 ? (
+      {!page.isLoading && page.error === null && page.doctors.length === 0 ? (
         <Typography color="text.secondary">
           No doctors match this filter.
         </Typography>
       ) : null}
       <DoctorCatalogList
-        doctors={catalog.doctors}
+        doctors={page.doctors}
         account={account}
-        isLoading={catalog.isLoading}
-        namesReady={catalog.namesReady}
-        specializations={catalog.specializations}
+        isLoading={page.isLoading}
+        namesReady={reference.namesReady}
+        specializations={reference.specializations}
       />
       <Pager
-        pageNumber={catalog.pageNumber}
-        totalPages={catalog.totalPages}
-        onPageChange={catalog.setPageNumber}
+        pageNumber={query.pageNumber}
+        totalPages={page.totalPages}
+        onPageChange={query.setPageNumber}
       />
       <CreateDoctorDialog
-        open={catalog.isCreating}
-        offices={catalog.offices}
-        specializations={catalog.specializations}
-        optionsReady={catalog.namesReady}
-        optionsError={catalog.referenceError}
-        onRetryOptions={catalog.retryReference}
-        onClose={() => catalog.setIsCreating(false)}
+        open={isCreating}
+        offices={reference.offices}
+        specializations={reference.specializations}
+        optionsReady={reference.namesReady}
+        optionsError={reference.referenceError}
+        onRetryOptions={reference.retryReference}
+        onClose={() => setIsCreating(false)}
         onCreated={() => {
-          catalog.setIsCreating(false);
-          catalog.setPageNumber(0);
-          catalog.setFilter({ ...catalog.filter });
+          setIsCreating(false);
+          query.repeatFilter();
         }}
       />
     </DoctorPage>

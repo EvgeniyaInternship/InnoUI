@@ -1,16 +1,21 @@
+import { useState } from 'react';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import Alert from '@mui/material/Alert';
 import Typography from '@mui/material/Typography';
 import { Link } from 'react-router';
+import { accountRole } from '@/entities/account';
 import { formatServicePrice } from '@/entities/service';
 import { SpecializationIcon } from '@/entities/specialization';
 import { servicesPath } from '@/shared/config/routes';
+import { recordTitle } from '@/shared/lib/record-title';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import {
   BackButton,
   PageSection as ServicePage,
 } from '@/shared/ui/page-section/page-section.styles';
-import { useServiceView } from '../model/use-service-view';
+import { useEditorDoctors } from '../model/use-editor-doctors';
+import { useServiceOffers } from '../model/use-service-offers';
+import { useServiceRecord } from '../model/use-service-record';
 import { ServiceEditor } from './ServiceEditor';
 import { ServiceOffers } from './ServiceOffers';
 import {
@@ -27,8 +32,24 @@ type ServiceViewProps = {
 };
 
 export function ServiceView({ serviceId, account }: ServiceViewProps) {
-  const view = useServiceView(serviceId, account);
-  const service = view.service;
+  const record = useServiceRecord(serviceId);
+  const offers = useServiceOffers(serviceId);
+  const isAdmin = account?.role === accountRole.admin;
+  const editor = useEditorDoctors(serviceId, isAdmin);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [seededId, setSeededId] = useState<string | null>(null);
+  const service = record.service;
+  if (service !== null && service.id !== seededId) {
+    setSeededId(service.id);
+    offers.setOffers([service]);
+    offers.setOfferQuery({ title: service.title, request: 0 });
+  }
+  const provider =
+    offers.doctors.find((item) => item.id === service?.doctorId) ?? null;
+  const specialization = recordTitle(
+    record.specializations,
+    provider?.specializationId ?? '',
+  );
   return (
     <ServicePage>
       <ServiceHeader>
@@ -42,39 +63,37 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
         <ServiceTitle>{service?.title ?? 'Service'}</ServiceTitle>
         <SpecialtyLine>
           <SpecialtyMark aria-hidden="true">
-            <SpecializationIcon title={view.specialization} />
+            <SpecializationIcon title={specialization} />
           </SpecialtyMark>
-          {view.specialization.length > 0 ? (
-            <Typography color="text.secondary">
-              {view.specialization}
-            </Typography>
+          {specialization.length > 0 ? (
+            <Typography color="text.secondary">{specialization}</Typography>
           ) : null}
         </SpecialtyLine>
         {service ? (
           <PriceLine>{formatServicePrice(service.price)}</PriceLine>
         ) : null}
       </ServiceHeader>
-      {view.specializationError ? (
-        <Alert severity="error">{view.specializationError}</Alert>
+      {record.specializationError ? (
+        <Alert severity="error">{record.specializationError}</Alert>
       ) : null}
-      {view.isLoading ? (
+      {record.isLoading ? (
         <Typography color="text.secondary">Loading this service.</Typography>
       ) : null}
-      {view.serviceError ? (
-        <Alert severity="error">{view.serviceError}</Alert>
+      {record.serviceError ? (
+        <Alert severity="error">{record.serviceError}</Alert>
       ) : null}
-      {service && view.isAdmin ? (
+      {service && isAdmin ? (
         <ServiceEditor
           service={service}
-          doctors={view.editorDoctors}
-          doctorError={view.editorDoctorError}
+          doctors={editor.editorDoctors}
+          doctorError={editor.editorDoctorError}
           onRetryDoctors={() =>
-            view.setDoctorLookupAttempt((current) => current + 1)
+            editor.setDoctorLookupAttempt((current) => current + 1)
           }
           onSaved={(saved) => {
-            view.setService(saved);
-            view.setOffersError(null);
-            view.setOffers((current) =>
+            record.setService(saved);
+            offers.setOffersError(null);
+            offers.setOffers((current) =>
               current
                 .map((offer) => (offer.id === saved.id ? saved : offer))
                 .filter(
@@ -83,7 +102,7 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
                     saved.title.trim().toLowerCase(),
                 ),
             );
-            view.setOfferQuery((current) => ({
+            offers.setOfferQuery((current) => ({
               title: saved.title,
               request: (current?.request ?? 0) + 1,
             }));
@@ -93,15 +112,15 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
       {service ? (
         <ServiceOffers
           service={service}
-          offers={view.offers}
-          doctors={view.doctors}
-          specializations={view.specializations}
-          isAdmin={view.isAdmin}
-          doctorError={view.doctorError}
-          offersError={view.offersError}
-          notice={view.notice}
+          offers={offers.offers}
+          doctors={offers.doctors}
+          specializations={record.specializations}
+          isAdmin={isAdmin}
+          doctorError={offers.doctorError}
+          offersError={offers.offersError}
+          notice={notice}
           onAppointment={() =>
-            view.setNotice('Creating an appointment is not connected yet.')
+            setNotice('Creating an appointment is not connected yet.')
           }
         />
       ) : null}

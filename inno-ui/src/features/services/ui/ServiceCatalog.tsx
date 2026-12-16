@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import Alert from '@mui/material/Alert';
 import Typography from '@mui/material/Typography';
 import { Link } from 'react-router';
+import { accountRole } from '@/entities/account';
 import { homePath } from '@/shared/config/routes';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import { Pager } from '@/shared/ui/pager/Pager';
@@ -16,7 +18,9 @@ import {
   TitleRow,
 } from '@/shared/ui/page-section/page-section.styles';
 import { forgetFilteredServices } from '../api/services';
-import { useServiceCatalog } from '../model/use-service-catalog';
+import { useServiceFilter } from '../model/use-service-filter';
+import { useServicePage } from '../model/use-service-page';
+import { useServiceReference } from '../model/use-service-reference';
 import { CreateServiceDialog } from './CreateServiceDialog';
 import { ServiceCatalogFilters } from './ServiceCatalogFilters';
 import { ServiceCatalogList } from './ServiceCatalogList';
@@ -26,7 +30,16 @@ type ServiceCatalogProps = {
 };
 
 export function ServiceCatalog({ account }: ServiceCatalogProps) {
-  const catalog = useServiceCatalog(account);
+  const reference = useServiceReference();
+  const query = useServiceFilter();
+  const page = useServicePage(
+    query.filter,
+    query.pageNumber,
+    query.searchCount,
+  );
+  const [isCreating, setIsCreating] = useState(false);
+  const isAdmin = account?.role === accountRole.admin;
+  const listError = query.priceError ?? page.error;
   return (
     <ServicePage>
       <CatalogHeader>
@@ -46,11 +59,11 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
               Filter by title, doctor, price, and whether the service is active.
             </Typography>
           </Heading>
-          {catalog.isAdmin ? (
+          {isAdmin ? (
             <CreateAction
               type="button"
               variant="contained"
-              onClick={() => catalog.setIsCreating(true)}
+              onClick={() => setIsCreating(true)}
             >
               Create service
             </CreateAction>
@@ -58,48 +71,45 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
         </TitleRow>
       </CatalogHeader>
       <ServiceCatalogFilters
-        draft={catalog.draft}
-        doctors={catalog.doctors}
-        onDraft={catalog.setDraft}
-        onSearch={catalog.applyFilter}
-        onClear={catalog.clearFilter}
-        keepPrice={catalog.keepPrice}
+        draft={query.draft}
+        doctors={reference.doctors}
+        onDraft={query.setDraft}
+        onSearch={query.applyFilter}
+        onClear={query.clearFilter}
+        keepPrice={query.keepPrice}
       />
-      {catalog.referenceError ? (
-        <Alert severity="error">{catalog.referenceError}</Alert>
+      {reference.referenceError ? (
+        <Alert severity="error">{reference.referenceError}</Alert>
       ) : null}
-      {catalog.error ? <Alert severity="error">{catalog.error}</Alert> : null}
-      {catalog.isLoading && catalog.services.length === 0 ? (
+      {listError ? <Alert severity="error">{listError}</Alert> : null}
+      {page.isLoading && page.services.length === 0 ? (
         <Typography color="text.secondary">Loading services.</Typography>
       ) : null}
-      {!catalog.isLoading &&
-      catalog.error === null &&
-      catalog.services.length === 0 ? (
+      {!page.isLoading && listError === null && page.services.length === 0 ? (
         <Typography color="text.secondary">
           No services match this filter.
         </Typography>
       ) : null}
       <ServiceCatalogList
-        services={catalog.services}
-        doctors={catalog.doctors}
-        specializations={catalog.specializations}
-        namesReady={catalog.namesReady}
-        isLoading={catalog.isLoading}
+        services={page.services}
+        doctors={reference.doctors}
+        specializations={reference.specializations}
+        namesReady={reference.namesReady}
+        isLoading={page.isLoading}
       />
       <Pager
-        pageNumber={catalog.pageNumber}
-        totalPages={catalog.totalPages}
-        onPageChange={catalog.setPageNumber}
+        pageNumber={query.pageNumber}
+        totalPages={page.totalPages}
+        onPageChange={query.setPageNumber}
       />
       <CreateServiceDialog
-        open={catalog.isCreating}
-        doctors={catalog.doctors}
-        onClose={() => catalog.setIsCreating(false)}
+        open={isCreating}
+        doctors={reference.doctors}
+        onClose={() => setIsCreating(false)}
         onCreated={() => {
           forgetFilteredServices();
-          catalog.setIsCreating(false);
-          catalog.setPageNumber(0);
-          catalog.setFilter({ ...catalog.filter });
+          setIsCreating(false);
+          query.repeatFilter();
         }}
       />
     </ServicePage>
