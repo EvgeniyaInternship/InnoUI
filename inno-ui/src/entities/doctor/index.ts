@@ -1,5 +1,8 @@
 export {
   createDoctor,
+  deleteDoctor,
+  deleteDoctorAccount,
+  DoctorRemovedAccountRemainsError,
   loadDoctor,
   loadDoctorRecords,
   loadDoctors,

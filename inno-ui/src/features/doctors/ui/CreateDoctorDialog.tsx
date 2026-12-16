@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -31,41 +31,37 @@ import {
 import { FieldIcon } from '@/shared/ui/form-grid/FieldIcon';
 import { IconField } from '@/shared/ui/form-grid/IconField';
 import { createDoctor, hasPastDoctorDates } from '@/entities/doctor';
-import { loadOffices } from '@/entities/office';
 import type { Office } from '@/entities/office';
-import { loadSpecializations } from '@/entities/specialization';
 import type { Specialization } from '@/entities/specialization';
 import { createDoctorSchema, emptyCreateDoctor } from '../model/doctor';
 import type { CreateDoctorValues } from '../model/doctor';
 
 type CreateDoctorDialogProps = {
   open: boolean;
+  offices: readonly Office[];
+  specializations: readonly Specialization[];
+  optionsReady: boolean;
+  optionsError: string | null;
+  onRetryOptions: () => void;
   onClose: () => void;
   onCreated: () => void;
 };
 
 export function CreateDoctorDialog({
   open,
+  offices,
+  specializations,
+  optionsReady,
+  optionsError,
+  onRetryOptions,
   onClose,
   onCreated,
 }: CreateDoctorDialogProps) {
   const [values, setValues] = useState<CreateDoctorValues>(emptyCreateDoctor);
-  const [offices, setOffices] = useState<Office[]>([]);
-  const [specializations, setSpecializations] = useState<Specialization[]>([]);
-  const [optionsError, setOptionsError] = useState<string | null>(null);
-  const [optionsReady, setOptionsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const theme = useTheme();
   const isCompactDialog = useMediaQuery(theme.breakpoints.down('sm'));
-  const [trackedOpen, setTrackedOpen] = useState(open);
-  if (open !== trackedOpen) {
-    setTrackedOpen(open);
-    if (open) {
-      setOptionsReady(false);
-      setOptionsError(null);
-    }
-  }
   const officeIsListed = offices.some(
     (office) =>
       guidSchema.safeParse(office.id).success && office.id === values.officeId,
@@ -81,45 +77,6 @@ export function CreateDoctorDialog({
     officeIsListed &&
     specializationIsListed &&
     !isSaving;
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    let isCurrent = true;
-    void Promise.all([loadOffices(), loadSpecializations()])
-      .then(([nextOffices, nextSpecializations]) => {
-        if (!isCurrent) {
-          return;
-        }
-        setOffices(nextOffices);
-        setSpecializations(nextSpecializations);
-        setValues((current) => ({
-          ...current,
-          officeId: nextOffices.some((office) => office.id === current.officeId)
-            ? current.officeId
-            : '',
-          specializationId: nextSpecializations.some(
-            (specialization) => specialization.id === current.specializationId,
-          )
-            ? current.specializationId
-            : '',
-        }));
-        setOptionsReady(true);
-      })
-      .catch((loadError: unknown) => {
-        if (isCurrent) {
-          setOptionsError(
-            loadError instanceof Error
-              ? loadError.message
-              : 'Could not load offices and specializations.',
-          );
-        }
-      });
-    return () => {
-      isCurrent = false;
-    };
-  }, [open]);
 
   const update =
     (name: keyof CreateDoctorValues) =>
@@ -288,7 +245,18 @@ export function CreateDoctorDialog({
           {!optionsReady && optionsError === null ? (
             <Alert severity="info">Loading offices and specializations.</Alert>
           ) : null}
-          {optionsError ? <Alert severity="error">{optionsError}</Alert> : null}
+          {optionsError ? (
+            <Alert
+              severity="error"
+              action={
+                <Button color="inherit" size="small" onClick={onRetryOptions}>
+                  Try again
+                </Button>
+              }
+            >
+              {optionsError}
+            </Alert>
+          ) : null}
           {optionsReady &&
           (offices.length === 0 || specializations.length === 0) ? (
             <Alert severity="error">

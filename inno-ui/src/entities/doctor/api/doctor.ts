@@ -10,7 +10,11 @@ import type {
   UpdateDoctorDto,
 } from '@/shared/api/dto/profiles-dto';
 import { readAllPages } from '@/shared/api/read-all-pages';
-import { doctorsUrl, registrationProxyUrl } from '@/shared/config/auth';
+import {
+  accountUrl,
+  doctorsUrl,
+  registrationProxyUrl,
+} from '@/shared/config/auth';
 import { buildUrl } from '@/shared/lib/build-url';
 import { dateInputValue, toIsoDate } from '@/shared/lib/iso-date';
 import {
@@ -152,6 +156,54 @@ export async function updateDoctor(
     },
   );
   requireData(response);
+}
+
+export class DoctorRemovedAccountRemainsError extends Error {
+  readonly accountId: string;
+
+  constructor(accountId: string, message: string) {
+    super(message);
+    this.name = 'DoctorRemovedAccountRemainsError';
+    this.accountId = accountId;
+  }
+}
+
+export async function deleteDoctorAccount(accountId: string): Promise<void> {
+  const accountResponse = await httpClient.delete(
+    buildUrl(accountUrl, { path: accountId }),
+    {
+      ...profilesHttpOptions,
+      fallbackMessage: 'Could not delete this account.',
+    },
+  );
+  if (!accountResponse.ok && accountResponse.status !== 404) {
+    throw new Error(accountResponse.message);
+  }
+}
+
+export async function deleteDoctor(doctor: Doctor): Promise<void> {
+  const doctorResponse = await httpClient.delete(
+    buildUrl(doctorsUrl, { path: doctor.id }),
+    {
+      ...profilesHttpOptions,
+      fallbackMessage: 'Could not delete this doctor.',
+    },
+  );
+  if (!doctorResponse.ok && doctorResponse.status !== 404) {
+    throw new Error(doctorResponse.message);
+  }
+  try {
+    await deleteDoctorAccount(doctor.accountId);
+  } catch (error) {
+    const detail =
+      error instanceof Error && error.message.length > 0
+        ? error.message
+        : 'Could not delete this account.';
+    throw new DoctorRemovedAccountRemainsError(
+      doctor.accountId,
+      `The doctor was deleted. ${detail}`,
+    );
+  }
 }
 
 export async function createDoctor(values: NewDoctor): Promise<void> {

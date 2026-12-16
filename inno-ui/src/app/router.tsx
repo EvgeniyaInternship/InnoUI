@@ -12,12 +12,13 @@ import {
 import { AccountRoute } from './AccountRoute';
 import { ClinicApp } from './ClinicApp';
 import { DoctorsPage, ServicesPage } from './lazy-pages';
-import { RouteError } from './RouteError';
+import { RootError, RouteError } from './RouteError';
 
 export function createClinicRoutes(): RouteObject[] {
   return [
     {
       element: <ClinicApp />,
+      errorElement: <RootError />,
       children: [
         {
           element: <Outlet />,
