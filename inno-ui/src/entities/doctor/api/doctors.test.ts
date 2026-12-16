@@ -13,14 +13,14 @@ vi.mock('@/shared/api/http-client', () => ({
 }));
 
 import { httpClient } from '@/shared/api/http-client';
-import type { DoctorSummary } from '../model/doctor';
+import type { Doctor } from '../model/doctor';
 import {
   deleteDoctor,
   deleteDoctorAccount,
   DoctorRemovedAccountRemainsError,
-} from './doctors';
+} from './doctor';
 
-const doctor: DoctorSummary = {
+const doctor: Doctor = {
   id: 'doctor-1',
   accountId: 'account-1',
   firstName: 'Dan',

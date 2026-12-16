@@ -1,17 +1,12 @@
 import { useEffect, useState } from 'react';
 import Alert from '@mui/material/Alert';
-import {
-  loadAccountDetails,
-  loadPatientDetails,
-  loadStaffDetails,
-} from '@/features/account-profile/api/account-profile';
+import { accountRole, loadAccountDetails } from '@/entities/account';
+import type { Account } from '@/entities/account';
+import { loadPatientDetails } from '@/entities/patient';
+import type { Patient } from '@/entities/patient';
+import { loadStaffDetails } from '@/entities/staff';
+import type { StaffProfile } from '@/entities/staff';
 import { AccountProfile } from '@/features/account-profile/ui/AccountProfile';
-import type {
-  AccountDetails,
-  PatientDetails,
-  StaffDetails,
-} from '@/features/account-profile/model/account-profile';
-import { patientRole } from '@/features/account-profile/model/account-profile';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import { PageSection } from '@/shared/ui/page-section/page-section.styles';
 import { ProfileStatus } from './AccountPage.styles';
@@ -22,9 +17,9 @@ type AccountPageProps = {
 };
 
 export function AccountPage({ onAccountUpdated, onDeleted }: AccountPageProps) {
-  const [account, setAccount] = useState<AccountDetails | null>(null);
-  const [patient, setPatient] = useState<PatientDetails | null>(null);
-  const [staff, setStaff] = useState<StaffDetails | null>(null);
+  const [account, setAccount] = useState<Account | null>(null);
+  const [patient, setPatient] = useState<Patient | null>(null);
+  const [staff, setStaff] = useState<StaffProfile | null>(null);
   const [personalError, setPersonalError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -38,7 +33,7 @@ export function AccountPage({ onAccountUpdated, onDeleted }: AccountPageProps) {
         }
         setAccount(nextAccount);
         try {
-          if (nextAccount.role === patientRole) {
+          if (nextAccount.role === accountRole.patient) {
             const nextPatient = await loadPatientDetails();
             if (isCurrent) {
               setPatient(nextPatient);

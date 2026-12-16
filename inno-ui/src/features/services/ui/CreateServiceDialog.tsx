@@ -13,7 +13,7 @@ import TitleOutlinedIcon from '@mui/icons-material/TitleOutlined';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Switch from '@mui/material/Switch';
-import { createService } from '../api/services';
+import { createService, servicePriceSchema } from '@/entities/service';
 import type { NamedDoctor } from '../api/services';
 import { FieldGroup } from '@/shared/ui/editor-fields/FieldGroup';
 import {
@@ -21,7 +21,6 @@ import {
   EditorForm,
   WideControl,
 } from '@/shared/ui/editor-fields/editor-fields.styles';
-import { zeroOrGreaterSchema } from '@/shared/lib/validation';
 import { IconField } from '@/shared/ui/form-grid/IconField';
 
 type CreateServiceDialogProps = {
@@ -66,7 +65,7 @@ export function CreateServiceDialog({
       setError('Title and description are required.');
       return;
     }
-    if (!zeroOrGreaterSchema.safeParse(price).success) {
+    if (!servicePriceSchema.safeParse(price).success) {
       setError('Price must be zero or greater.');
       return;
     }
@@ -115,7 +114,7 @@ export function CreateServiceDialog({
                 const price = Number(event.target.value);
                 if (
                   event.target.value.trim().length > 0 &&
-                  !zeroOrGreaterSchema.safeParse(price).success
+                  !servicePriceSchema.safeParse(price).success
                 ) {
                   return;
                 }

@@ -10,26 +10,39 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, it, vi } from 'vitest';
 import { AppThemeProvider } from '@/app/providers/AppThemeProvider';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
-import { loadDoctors } from '../api/doctors';
-import { loadOffices, loadSpecializations } from '@/shared/api/facility';
+import { loadDoctors } from '@/entities/doctor';
+import { loadOffices } from '@/entities/office';
+import { loadSpecializations } from '@/entities/specialization';
 import { DoctorCatalog } from './DoctorCatalog';
 
-vi.mock('../api/doctors', async () => {
+vi.mock('@/entities/doctor', async () => {
   const actual =
-    await vi.importActual<typeof import('../api/doctors')>('../api/doctors');
+    await vi.importActual<typeof import('@/entities/doctor')>(
+      '@/entities/doctor',
+    );
   return {
     ...actual,
     loadDoctors: vi.fn(),
   };
 });
 
-vi.mock('@/shared/api/facility', async () => {
-  const actual = await vi.importActual<typeof import('@/shared/api/facility')>(
-    '@/shared/api/facility',
-  );
+vi.mock('@/entities/office', async () => {
+  const actual =
+    await vi.importActual<typeof import('@/entities/office')>(
+      '@/entities/office',
+    );
   return {
     ...actual,
     loadOffices: vi.fn(),
+  };
+});
+
+vi.mock('@/entities/specialization', async () => {
+  const actual = await vi.importActual<
+    typeof import('@/entities/specialization')
+  >('@/entities/specialization');
+  return {
+    ...actual,
     loadSpecializations: vi.fn(),
   };
 });

@@ -23,32 +23,28 @@ import { Link } from 'react-router';
 import { todayDateInputValue } from '@/shared/lib/iso-date';
 import { DateField } from '@/shared/ui/date-field/DateField';
 import { homePath } from '@/shared/config/routes';
-import {
-  loadOffices,
-  loadSpecializations,
-  recordTitle,
-} from '@/shared/api/facility';
+import { recordTitle } from '@/shared/lib/record-title';
 import { saveSignedInAccount } from '@/shared/session/signed-in-account';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
 import {
+  accountRoleLabel,
   deleteAccount,
   updateAccountDetails,
-  updatePatientDetails,
-} from '../api/account-profile';
+} from '@/entities/account';
+import type { Account } from '@/entities/account';
+import { loadOffices } from '@/entities/office';
+import { updatePatientDetails } from '@/entities/patient';
+import type { Patient } from '@/entities/patient';
+import { loadSpecializations } from '@/entities/specialization';
+import type { StaffProfile } from '@/entities/staff';
 import {
   emptyPersonalMessage,
-  formatAccountRole,
   formatProfileDate,
   hasFieldErrors,
   validateAccountDetails,
   validatePatientDetails,
 } from '../model/account-profile';
-import type {
-  AccountDetails,
-  PatientDetails,
-  PatientFieldErrors,
-  StaffDetails,
-} from '../model/account-profile';
+import type { PatientFieldErrors } from '../model/account-profile';
 import {
   DetailLabel,
   DetailList,
@@ -80,9 +76,9 @@ import {
 } from './AccountProfile.styles';
 
 type AccountProfileProps = {
-  account: AccountDetails;
-  patient: PatientDetails | null;
-  staff: StaffDetails | null;
+  account: Account;
+  patient: Patient | null;
+  staff: StaffProfile | null;
   personalError: string | null;
   onAccountUpdated: (account: SignedInAccount) => void;
   onDeleted: () => void;
@@ -140,17 +136,14 @@ export function AccountProfile({
           </Typography>
           <PhotoCaption>Profile photo</PhotoCaption>
           <Typography variant="body2" color="text.secondary">
-            {formatAccountRole(displayAccount.role)}
+            {accountRoleLabel(displayAccount.role)}
             {createdLabel.length > 0 ? ` · Member since ${createdLabel}` : ''}
           </Typography>
         </IdentityCopy>
       </IdentityCard>
-      <AccountDetailsForm
-        account={account}
-        onAccountUpdated={handleAccountUpdated}
-      />
-      {patient ? <PatientDetailsForm patient={patient} /> : null}
-      {staff ? <StaffDetailsCard details={staff} /> : null}
+      <AccountForm account={account} onAccountUpdated={handleAccountUpdated} />
+      {patient ? <PatientForm patient={patient} /> : null}
+      {staff ? <StaffProfileCard details={staff} /> : null}
       {patient === null && staff === null ? (
         <Alert severity={personalError ? 'error' : 'info'}>
           {personalError ?? emptyPersonalMessage(account.role)}
@@ -163,7 +156,7 @@ export function AccountProfile({
   );
 }
 
-function StaffDetailsCard({ details }: { details: StaffDetails }) {
+function StaffProfileCard({ details }: { details: StaffProfile }) {
   const [officeTitle, setOfficeTitle] = useState('');
   const [specializationTitle, setSpecializationTitle] = useState('');
   const [referenceError, setReferenceError] = useState<string | null>(null);
@@ -228,11 +221,11 @@ function StaffDetailsCard({ details }: { details: StaffDetails }) {
   );
 }
 
-function AccountDetailsForm({
+function AccountForm({
   account,
   onAccountUpdated,
 }: {
-  account: AccountDetails;
+  account: Account;
   onAccountUpdated: (account: SignedInAccount) => void;
 }) {
   const [values, setValues] = useState(account);
@@ -243,7 +236,7 @@ function AccountDetailsForm({
   const formatErrors = isSubmitted ? validateAccountDetails(values) : {};
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    const name = event.target.name as keyof AccountDetails;
+    const name = event.target.name as keyof Account;
     setValues((current) => ({ ...current, [name]: event.target.value }));
     setMessage(null);
   };
@@ -349,7 +342,7 @@ function AccountDetailsForm({
   );
 }
 
-function PatientDetailsForm({ patient }: { patient: PatientDetails }) {
+function PatientForm({ patient }: { patient: Patient }) {
   const [values, setValues] = useState(patient);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -548,7 +541,7 @@ function ProfileField({
   icon: Icon,
   onChange,
 }: {
-  name: keyof AccountDetails;
+  name: keyof Account;
   label: string;
   value: string;
   type?: string;

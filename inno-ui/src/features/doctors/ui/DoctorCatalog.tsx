@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
-import { SpecializationIcon } from '@/shared/ui/specialization-icon/SpecializationIcon';
+import { SpecializationIcon } from '@/entities/specialization';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
@@ -13,13 +13,14 @@ import { Link, useNavigate } from 'react-router';
 import { authLoginUrl } from '@/shared/config/auth';
 import { doctorAccountPath, homePath } from '@/shared/config/routes';
 import type { SignedInAccount } from '@/shared/session/signed-in-account';
-import { loadDoctors } from '../api/doctors';
-import {
-  loadOffices,
-  loadSpecializations,
-  recordTitle,
-} from '@/shared/api/facility';
-import type { FacilityRecord } from '@/shared/api/facility';
+import { recordTitle } from '@/shared/lib/record-title';
+import { accountRole } from '@/entities/account';
+import { doctorName, loadDoctors } from '@/entities/doctor';
+import type { Doctor } from '@/entities/doctor';
+import { loadOffices } from '@/entities/office';
+import type { Office } from '@/entities/office';
+import { loadSpecializations } from '@/entities/specialization';
+import type { Specialization } from '@/entities/specialization';
 import { Pager } from '@/shared/ui/pager/Pager';
 import {
   CatalogHeader,
@@ -33,8 +34,8 @@ import {
   PageSection as DoctorPage,
   TitleRow as DoctorTitleRow,
 } from '@/shared/ui/page-section/page-section.styles';
-import { adminRole, doctorName, emptyDoctorFilter } from '../model/doctor';
-import type { DoctorFilter, DoctorSummary } from '../model/doctor';
+import { doctorPageSize, emptyDoctorFilter } from '../model/doctor';
+import type { DoctorFilter } from '../model/doctor';
 import { CreateDoctorDialog } from './CreateDoctorDialog';
 import {
   DoctorAvatar,
@@ -54,19 +55,19 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
   const [draft, setDraft] = useState<DoctorFilter>(emptyDoctorFilter);
   const [filter, setFilter] = useState<DoctorFilter>(emptyDoctorFilter);
   const [pageNumber, setPageNumber] = useState(0);
-  const [doctors, setDoctors] = useState<DoctorSummary[]>([]);
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const requestKey = JSON.stringify({ filter, pageNumber });
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const isLoading = loadedKey !== requestKey;
-  const [offices, setOffices] = useState<FacilityRecord[]>([]);
-  const [specializations, setSpecializations] = useState<FacilityRecord[]>([]);
+  const [offices, setOffices] = useState<Office[]>([]);
+  const [specializations, setSpecializations] = useState<Specialization[]>([]);
   const [referenceError, setReferenceError] = useState<string | null>(null);
   const [namesReady, setNamesReady] = useState(false);
   const [referenceAttempt, setReferenceAttempt] = useState(0);
-  const isAdmin = account?.role === adminRole;
+  const isAdmin = account?.role === accountRole.admin;
 
   const retryReference = (): void => {
     setNamesReady(false);
@@ -104,7 +105,7 @@ export function DoctorCatalog({ account }: DoctorCatalogProps) {
 
   useEffect(() => {
     let isCurrent = true;
-    void loadDoctors(filter, pageNumber)
+    void loadDoctors(filter, pageNumber, doctorPageSize)
       .then((page) => {
         if (!isCurrent) {
           return;

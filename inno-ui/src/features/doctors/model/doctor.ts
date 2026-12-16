@@ -1,33 +1,25 @@
-export const adminRole = 1;
-export const doctorRole = 3;
-export const doctorPageSize = 9;
+import { z } from 'zod';
+import {
+  accountRole,
+  emailSchema,
+  passwordSchema,
+  personNameSchema,
+  phoneNumberSchema,
+} from '@/entities/account';
+export const createDoctorSchema = z.object({
+  email: emailSchema,
+  password: passwordSchema,
+  firstName: personNameSchema,
+  lastName: personNameSchema,
+  phoneNumber: phoneNumberSchema,
+});
 
-export type DoctorSummary = {
-  id: string;
-  accountId: string;
-  firstName: string;
-  middleName: string | null;
-  lastName: string;
-  birthDate: string;
-  workStartDate: string;
-  officeId: string;
-  specializationId: string;
-  email: string | null;
-  phoneNumber: string | null;
-  photoId: string | null;
-  role: number;
-};
+export const doctorPageSize = 9;
 
 export type DoctorFilter = {
   officeId: string;
   specializationId: string;
   workStartDate: string;
-};
-
-export type DoctorCatalogPage = {
-  items: DoctorSummary[];
-  totalPages: number;
-  pageNumber: number;
 };
 
 export const emptyDoctorFilter: DoctorFilter = {
@@ -62,15 +54,6 @@ export const emptyCreateDoctor: CreateDoctorValues = {
   specializationId: '',
 };
 
-export function doctorName(doctor: DoctorSummary): string {
-  const middle = doctor.middleName?.trim() ?? '';
-  return [doctor.firstName, middle, doctor.lastName]
-    .filter((part) => part.length > 0)
-    .join(' ');
-}
-
 export function canEditDoctor(role: number | null | undefined): boolean {
-  return role === adminRole;
+  return role === accountRole.admin;
 }
-
-export { dateInputValue, toIsoDate } from '@/shared/lib/iso-date';

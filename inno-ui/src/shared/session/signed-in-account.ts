@@ -17,16 +17,6 @@ export type SignedInAccount = {
 
 const storageKey = signedInAccountStorageKey;
 
-export function formatAccountLabel(account: SignedInAccount): string {
-  const firstInitial = account.firstName.trim().charAt(0).toLocaleUpperCase();
-  const middleName = account.middleName?.trim() ?? '';
-  const middleInitial =
-    middleName.length === 0
-      ? ''
-      : `${middleName.charAt(0).toLocaleUpperCase()}. `;
-  return `${firstInitial}. ${middleInitial}${account.lastName.trim()}`;
-}
-
 export function readSignedInAccount(): SignedInAccount | null {
   try {
     const stored = sessionStorage.getItem(storageKey);
