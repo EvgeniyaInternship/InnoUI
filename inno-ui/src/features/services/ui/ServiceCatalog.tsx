@@ -67,7 +67,6 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
   const requestKey = JSON.stringify({
     filter,
     pageNumber,
-    isCreating,
     queryVersion,
   });
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
@@ -132,7 +131,7 @@ export function ServiceCatalog({ account }: ServiceCatalogProps) {
     return () => {
       isCurrent = false;
     };
-  }, [filter, pageNumber, isCreating, requestKey]);
+  }, [filter, pageNumber, requestKey]);
 
   const applyFilter = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();

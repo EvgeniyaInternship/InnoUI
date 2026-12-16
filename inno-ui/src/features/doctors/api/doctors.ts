@@ -142,6 +142,54 @@ export async function updateDoctor(
   requireData(response);
 }
 
+export class DoctorRemovedAccountRemainsError extends Error {
+  readonly accountId: string;
+
+  constructor(accountId: string, message: string) {
+    super(message);
+    this.name = 'DoctorRemovedAccountRemainsError';
+    this.accountId = accountId;
+  }
+}
+
+export async function deleteDoctorAccount(accountId: string): Promise<void> {
+  const accountResponse = await httpClient.delete(
+    buildUrl(accountUrl, { path: accountId }),
+    {
+      ...profilesHttpOptions,
+      fallbackMessage: 'Could not delete this account.',
+    },
+  );
+  if (!accountResponse.ok && accountResponse.status !== 404) {
+    throw new Error(accountResponse.message);
+  }
+}
+
+export async function deleteDoctor(doctor: DoctorSummary): Promise<void> {
+  const doctorResponse = await httpClient.delete(
+    buildUrl(doctorsUrl, { path: doctor.id }),
+    {
+      ...profilesHttpOptions,
+      fallbackMessage: 'Could not delete this doctor.',
+    },
+  );
+  if (!doctorResponse.ok && doctorResponse.status !== 404) {
+    throw new Error(doctorResponse.message);
+  }
+  try {
+    await deleteDoctorAccount(doctor.accountId);
+  } catch (error) {
+    const detail =
+      error instanceof Error && error.message.length > 0
+        ? error.message
+        : 'Could not delete this account.';
+    throw new DoctorRemovedAccountRemainsError(
+      doctor.accountId,
+      `The doctor was deleted. ${detail}`,
+    );
+  }
+}
+
 export async function createDoctor(values: CreateDoctorValues): Promise<void> {
   const middleName = values.middleName.trim();
   const request: RegisterDoctorDto = {

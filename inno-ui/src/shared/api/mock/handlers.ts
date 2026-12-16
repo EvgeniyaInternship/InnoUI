@@ -109,6 +109,20 @@ export const handlers = [
       ? missing()
       : HttpResponse.json(toDoctor(doctor));
   }),
+  http.delete('/profiles/Doctor/:id', ({ params }) => {
+    const id = String(params.id);
+    const database = readDatabase();
+    const doctor = database.doctors.find((item) => item.id === id);
+    if (doctor === undefined) {
+      return missing();
+    }
+    database.doctors = database.doctors.filter((item) => item.id !== id);
+    database.services = database.services.filter(
+      (service) => service.doctorId !== id,
+    );
+    saveDatabase();
+    return noContent();
+  }),
   http.put('/profiles/Doctor', async ({ request }) => {
     const body = await readBody(request);
     const doctor = findDoctor(readString(body, 'id') ?? '');
