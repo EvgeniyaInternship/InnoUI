@@ -1,26 +1,14 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
-import NotesOutlinedIcon from '@mui/icons-material/NotesOutlined';
-import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
-import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
-import TitleOutlinedIcon from '@mui/icons-material/TitleOutlined';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import MenuItem from '@mui/material/MenuItem';
-import Switch from '@mui/material/Switch';
 import { servicePriceSchema, updateService } from '@/entities/service';
 import type { Service } from '@/entities/service';
-import { FieldGroup } from '@/shared/ui/editor-fields/FieldGroup';
 import {
-  ControlRow,
   EditorForm,
-  FieldGroups,
   FormSubmit,
-  WideControl,
 } from '@/shared/ui/editor-fields/editor-fields.styles';
-import { IconField } from '@/shared/ui/form-grid/IconField';
 import type { NamedDoctor } from '../api/services';
+import { ServiceFields } from './ServiceFields';
 
 type ServiceEditorProps = {
   service: Service;
@@ -46,14 +34,6 @@ function draftFromService(service: Service): ServiceDraft {
     isActive: service.isActive,
     doctorId: service.doctorId,
   };
-}
-
-function isAllowedPrice(value: string): boolean {
-  if (value.trim().length === 0) {
-    return true;
-  }
-  const price = Number(value);
-  return !Number.isNaN(price) && price >= 0;
 }
 
 export function ServiceEditor({
@@ -82,13 +62,11 @@ export function ServiceEditor({
         { id: draft.doctorId, name: 'Doctor', specializationId: '' },
         ...doctors,
       ];
-
   const update =
     (field: 'title' | 'description' | 'price' | 'doctorId') =>
     (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setDraft((current) => ({ ...current, [field]: event.target.value }));
     };
-
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const price = Number(draft.price);
@@ -130,96 +108,19 @@ export function ServiceEditor({
         setIsSaving(false);
       });
   };
-
   return (
     <EditorForm onSubmit={save}>
-      <FieldGroups>
-        <FieldGroup title="Service">
-          <IconField
-            icon={TitleOutlinedIcon}
-            label="Title"
-            value={draft.title}
-            onChange={update('title')}
-            required
-          />
-          <IconField
-            icon={PaymentsOutlinedIcon}
-            label="Price"
-            type="number"
-            value={draft.price}
-            slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
-            onChange={(event) => {
-              if (!isAllowedPrice(event.target.value)) {
-                return;
-              }
-              update('price')(event);
-            }}
-            required
-          />
-          <WideControl>
-            <IconField
-              icon={NotesOutlinedIcon}
-              label="Description"
-              value={draft.description}
-              onChange={update('description')}
-              required
-              multiline
-              minRows={2}
-            />
-          </WideControl>
-        </FieldGroup>
-        <FieldGroup title="Assignment">
-          <WideControl>
-            <ControlRow>
-              <IconField
-                select
-                icon={PersonOutlinedIcon}
-                label="Doctor"
-                value={draft.doctorId}
-                onChange={update('doctorId')}
-                required
-              >
-                {doctorOptions.map((doctor) => (
-                  <MenuItem key={doctor.id} value={doctor.id}>
-                    {doctor.name}
-                  </MenuItem>
-                ))}
-              </IconField>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={draft.isActive}
-                    onChange={(event) =>
-                      setDraft((current) => ({
-                        ...current,
-                        isActive: event.target.checked,
-                      }))
-                    }
-                  />
-                }
-                label="Active"
-              />
-            </ControlRow>
-            {doctorError !== null ? (
-              <Alert
-                severity="error"
-                action={
-                  <Button
-                    type="button"
-                    color="inherit"
-                    size="small"
-                    onClick={onRetryDoctors}
-                  >
-                    Retry
-                  </Button>
-                }
-              >
-                {doctorError}
-              </Alert>
-            ) : null}
-          </WideControl>
-        </FieldGroup>
-      </FieldGroups>
+      <ServiceFields
+        values={draft}
+        doctors={doctorOptions}
+        doctorError={doctorError}
+        priceStep="0.01"
+        onChange={update}
+        onActiveChange={(isActive) =>
+          setDraft((current) => ({ ...current, isActive }))
+        }
+        onRetryDoctors={onRetryDoctors}
+      />
       {error ? <Alert severity="error">{error}</Alert> : null}
       {notice ? <Alert severity="success">{notice}</Alert> : null}
       <FormSubmit type="submit" variant="contained" disabled={isSaving}>
