@@ -23,6 +23,24 @@ export const FilterPanel = styled('form')(({ theme }) => ({
   backgroundColor: theme.palette.background.paper,
 }));
 
+export const FilterFields = styled('div')(({ theme }) => ({
+  display: 'grid',
+  gap: theme.spacing(1.5),
+  gridTemplateColumns: theme.layout.grid.filters,
+  alignItems: 'end',
+  width: '100%',
+  minWidth: 0,
+  '& > *': {
+    minWidth: 0,
+    maxWidth: '100%',
+  },
+  '& .MuiFormControl-root': {
+    width: '100%',
+    minWidth: 0,
+    maxWidth: '100%',
+  },
+}));
+
 export const FilterActions = styled('div')(({ theme }) => ({
   display: 'flex',
   flexWrap: 'wrap',

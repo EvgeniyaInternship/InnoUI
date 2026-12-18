@@ -1,24 +1,6 @@
 import Button from '@mui/material/Button';
 import { styled } from '@mui/material/styles';
 
-export const FilterFields = styled('div')(({ theme }) => ({
-  display: 'grid',
-  gap: theme.spacing(1.5),
-  gridTemplateColumns: theme.layout.grid.filters,
-  alignItems: 'end',
-  width: '100%',
-  minWidth: 0,
-  '& > *': {
-    minWidth: 0,
-    maxWidth: '100%',
-  },
-  '& .MuiFormControl-root': {
-    width: '100%',
-    minWidth: 0,
-    maxWidth: '100%',
-  },
-}));
-
 export const DoctorGrid = styled('div', {
   shouldForwardProp: (prop) => prop !== 'busy',
 })<{ busy?: boolean }>(({ theme, busy }) => ({

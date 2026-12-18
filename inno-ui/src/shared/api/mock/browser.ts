@@ -1,7 +1,8 @@
-import { setupWorker } from 'msw/browser';
+﻿import { setupWorker } from 'msw/browser';
+import { appointmentHandlers } from './appointments';
 import { handlers } from './handlers';
 
-const worker = setupWorker(...handlers);
+const worker = setupWorker(...handlers, ...appointmentHandlers);
 
 export async function startMockApi(): Promise<void> {
   await worker.start({

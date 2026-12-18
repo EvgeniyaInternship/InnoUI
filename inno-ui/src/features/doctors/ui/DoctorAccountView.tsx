@@ -114,6 +114,7 @@ export function DoctorAccountView({
           <DoctorServices
             services={practice.services}
             servicesReady={practice.servicesReady}
+            canBook={account?.role === accountRole.patient}
           />
           <DeleteDoctorDialog
             open={removal.isDeleteOpen}

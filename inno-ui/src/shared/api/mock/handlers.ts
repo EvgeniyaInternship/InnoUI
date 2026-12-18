@@ -70,6 +70,26 @@ export const handlers = [
       ? missing()
       : HttpResponse.json(toDoctor(doctor));
   }),
+  http.get('/profiles/Account', ({ request }) => {
+    const account = signedInAccount();
+    if (!account || account.role === patientRole) return unauthorized();
+    const query = new URL(request.url).searchParams;
+    const items = readDatabase().accounts.filter(
+      (account) =>
+        query.get('Role') !== 'Patient' || account.role === patientRole,
+    );
+    const pageNumber = Number(query.get('PageNumber') ?? 0);
+    const pageSize = Number(query.get('PageSize') ?? 100);
+    return HttpResponse.json({
+      items: items
+        .slice(pageNumber * pageSize, (pageNumber + 1) * pageSize)
+        .map(toAccount),
+      totalCount: items.length,
+      totalPages: Math.ceil(items.length / pageSize),
+      pageNumber,
+      pageSize,
+    });
+  }),
   http.get('/profiles/Account/:id', ({ params }) => {
     const account = findAccount(String(params.id));
     return account === undefined

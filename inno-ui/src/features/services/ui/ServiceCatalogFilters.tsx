@@ -4,10 +4,10 @@ import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import {
   FilterActions,
+  FilterFields,
   FilterPanel,
 } from '@/shared/ui/catalog-filter/catalog-filter.styles';
 import type { NamedDoctor, ServiceFilter } from '../api/services';
-import { FilterFields } from './Services.styles';
 
 type ServiceCatalogFiltersProps = {
   draft: ServiceFilter;

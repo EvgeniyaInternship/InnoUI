@@ -1,4 +1,5 @@
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import Divider from '@mui/material/Divider';
@@ -50,6 +51,12 @@ export function AccountMenuPanel({
           <PersonOutlinedIcon />
         </ListItemIcon>
         View profile
+      </MenuItem>
+      <MenuItem component={Link} to="/appointments" onClick={onClose}>
+        <ListItemIcon>
+          <CalendarMonthOutlinedIcon />
+        </ListItemIcon>
+        Appointments
       </MenuItem>
       <Divider />
       <MenuItem onClick={logOut}>

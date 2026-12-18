@@ -1,6 +1,7 @@
 export {
   deleteAccount,
   loadAccountContact,
+  loadPatientAccounts,
   loadAccountDetails,
   updateAccountDetails,
 } from './api/account';
