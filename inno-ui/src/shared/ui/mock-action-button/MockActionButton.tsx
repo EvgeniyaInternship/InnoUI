@@ -1,5 +1,5 @@
+import { lazy, Suspense, useState } from 'react';
 import type { ReactNode } from 'react';
-import { MockNotice } from '@/shared/ui/mock-notice/MockNotice';
 import { useMockNotice } from '@/shared/lib/use-mock-notice';
 import {
   ActionCard,
@@ -7,6 +7,12 @@ import {
   ActionText,
   ActionTitle,
 } from './MockActionButton.styles';
+
+const MockNotice = lazy(() =>
+  import('@/shared/ui/mock-notice/MockNotice').then((module) => ({
+    default: module.MockNotice,
+  })),
+);
 
 type MockActionButtonProps = {
   label: string;
@@ -22,15 +28,23 @@ export function MockActionButton({
   icon,
 }: MockActionButtonProps) {
   const { isOpen, openNotice, closeNotice } = useMockNotice();
-
+  const [hasOpened, setHasOpened] = useState(false);
+  const showNotice = (): void => {
+    setHasOpened(true);
+    openNotice();
+  };
   return (
     <>
-      <ActionCard onClick={openNotice}>
+      <ActionCard onClick={showNotice}>
         <ActionIcon>{icon}</ActionIcon>
         <ActionTitle>{label}</ActionTitle>
         <ActionText>{description}</ActionText>
       </ActionCard>
-      <MockNotice open={isOpen} message={notice} onClose={closeNotice} />
+      {hasOpened ? (
+        <Suspense fallback={null}>
+          <MockNotice open={isOpen} message={notice} onClose={closeNotice} />
+        </Suspense>
+      ) : null}
     </>
   );
 }

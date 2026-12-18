@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { email, minLength, object, regex, string, trim } from 'zod/mini';
 import { optionalFilled } from '@/shared/lib/validation';
 
 const phoneNumberPattern = /^\+?[1-9]\d{1,14}$/;
@@ -9,22 +9,25 @@ const invalidPhoneNumberMessage = 'Invalid phone number format.';
 const passwordMessage = `Password must be at least ${minimumPasswordLength} characters long.`;
 const nameMessage = 'First name and last name are required.';
 
-export const emailSchema = z.string().trim().pipe(z.email(invalidEmailMessage));
+export const emailSchema = string().check(trim(), email(invalidEmailMessage));
 
-export const phoneNumberSchema = z
-  .string()
-  .trim()
-  .regex(phoneNumberPattern, invalidPhoneNumberMessage);
+export const phoneNumberSchema = string().check(
+  trim(),
+  regex(phoneNumberPattern, invalidPhoneNumberMessage),
+);
 
-export const passwordSchema = z
-  .string()
-  .min(minimumPasswordLength, passwordMessage);
+export const passwordSchema = string().check(
+  minLength(minimumPasswordLength, passwordMessage),
+);
 
-export const personNameSchema = z.string().trim().min(1, nameMessage);
+export const personNameSchema = string().check(
+  trim(),
+  minLength(1, nameMessage),
+);
 
-export const accountContactSchema = z.object({
-  email: optionalFilled(z.email(invalidEmailMessage)),
+export const accountContactSchema = object({
+  email: optionalFilled(email(invalidEmailMessage)),
   phoneNumber: optionalFilled(
-    z.string().regex(phoneNumberPattern, invalidPhoneNumberMessage),
+    string().check(regex(phoneNumberPattern, invalidPhoneNumberMessage)),
   ),
 });

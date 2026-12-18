@@ -6,35 +6,16 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
-import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
-import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
-import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
-import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
-import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import MedicalServicesOutlinedIcon from '@mui/icons-material/MedicalServicesOutlined';
-import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
-import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
-import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
-import MenuItem from '@mui/material/MenuItem';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
-import { todayDateInputValue } from '@/shared/lib/iso-date';
-import { firstIssueMessage, guidSchema } from '@/shared/lib/validation';
-import { DateField } from '@/shared/ui/date-field/DateField';
-import { FieldGroup } from '@/shared/ui/editor-fields/FieldGroup';
-import {
-  EditorForm,
-  FieldGroups,
-  WideControl,
-} from '@/shared/ui/editor-fields/editor-fields.styles';
-import { FieldIcon } from '@/shared/ui/form-grid/FieldIcon';
-import { IconField } from '@/shared/ui/form-grid/IconField';
-import { createDoctor, hasPastDoctorDates } from '@/entities/doctor';
+import { guidSchema } from '@/shared/lib/validation';
+import { EditorForm } from '@/shared/ui/editor-fields/editor-fields.styles';
+import { createDoctor } from '@/entities/doctor';
 import type { Office } from '@/entities/office';
 import type { Specialization } from '@/entities/specialization';
-import { createDoctorSchema, emptyCreateDoctor } from '../model/doctor';
+import { emptyCreateDoctor, validateCreateDoctor } from '../model/doctor';
 import type { CreateDoctorValues } from '../model/doctor';
+import { CreateDoctorFields } from './CreateDoctorFields';
 
 type CreateDoctorDialogProps = {
   open: boolean;
@@ -77,17 +58,15 @@ export function CreateDoctorDialog({
     officeIsListed &&
     specializationIsListed &&
     !isSaving;
-
   const update =
     (name: keyof CreateDoctorValues) =>
     (event: ChangeEvent<HTMLInputElement>): void => {
       setValues((current) => ({ ...current, [name]: event.target.value }));
       setError(null);
     };
-
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const message = validate(values, offices, specializations);
+    const message = validateCreateDoctor(values, offices, specializations);
     if (message !== null) {
       setError(message);
       return;
@@ -109,7 +88,6 @@ export function CreateDoctorDialog({
         setIsSaving(false);
       });
   };
-
   return (
     <Dialog
       open={open}
@@ -122,126 +100,12 @@ export function CreateDoctorDialog({
       <DialogTitle>Create doctor</DialogTitle>
       <DialogContent sx={{ paddingTop: 2 }}>
         <EditorForm id="create-doctor-form" noValidate onSubmit={handleSubmit}>
-          <FieldGroups>
-            <FieldGroup title="Account">
-              <IconField
-                icon={EmailOutlinedIcon}
-                label="Email"
-                type="text"
-                value={values.email}
-                onChange={update('email')}
-                required
-                autoComplete="email"
-                slotProps={{ htmlInput: { lang: 'en', inputMode: 'email' } }}
-              />
-              <IconField
-                icon={LockOutlinedIcon}
-                label="Password"
-                type="password"
-                value={values.password}
-                onChange={update('password')}
-                required
-              />
-            </FieldGroup>
-            <FieldGroup title="Name">
-              <IconField
-                icon={PersonOutlinedIcon}
-                label="First name"
-                value={values.firstName}
-                onChange={update('firstName')}
-                required
-              />
-              <IconField
-                icon={AccountCircleOutlinedIcon}
-                label="Middle name"
-                value={values.middleName}
-                onChange={update('middleName')}
-              />
-              <IconField
-                icon={BadgeOutlinedIcon}
-                label="Last name"
-                value={values.lastName}
-                onChange={update('lastName')}
-                required
-              />
-            </FieldGroup>
-            <FieldGroup title="Contact">
-              <IconField
-                icon={PhoneOutlinedIcon}
-                label="Phone number"
-                value={values.phoneNumber}
-                onChange={update('phoneNumber')}
-                helperText="International format, such as +447911123456."
-                required
-              />
-            </FieldGroup>
-            <FieldGroup title="Practice">
-              <IconField
-                select
-                icon={ApartmentOutlinedIcon}
-                label="Office"
-                value={values.officeId}
-                onChange={update('officeId')}
-                required
-              >
-                {offices.map((office) => (
-                  <MenuItem key={office.id} value={office.id}>
-                    {office.title}
-                  </MenuItem>
-                ))}
-              </IconField>
-              <IconField
-                select
-                icon={MedicalServicesOutlinedIcon}
-                label="Specialization"
-                value={values.specializationId}
-                onChange={update('specializationId')}
-                required
-              >
-                {specializations.map((specialization) => (
-                  <MenuItem key={specialization.id} value={specialization.id}>
-                    {specialization.title}
-                  </MenuItem>
-                ))}
-              </IconField>
-            </FieldGroup>
-            <WideControl>
-              <FieldGroup title="Dates">
-                <DateField
-                  label="Birth date"
-                  size="small"
-                  value={values.birthDate}
-                  onChange={update('birthDate')}
-                  required
-                  fullWidth
-                  slotProps={{
-                    htmlInput: { max: todayDateInputValue() },
-                    input: {
-                      startAdornment: (
-                        <FieldIcon icon={CalendarMonthOutlinedIcon} />
-                      ),
-                    },
-                  }}
-                />
-                <DateField
-                  label="Work start date"
-                  size="small"
-                  value={values.workStartDate}
-                  onChange={update('workStartDate')}
-                  required
-                  fullWidth
-                  slotProps={{
-                    htmlInput: { max: todayDateInputValue() },
-                    input: {
-                      startAdornment: (
-                        <FieldIcon icon={WorkOutlineOutlinedIcon} />
-                      ),
-                    },
-                  }}
-                />
-              </FieldGroup>
-            </WideControl>
-          </FieldGroups>
+          <CreateDoctorFields
+            values={values}
+            offices={offices}
+            specializations={specializations}
+            onChange={update}
+          />
           {!optionsReady && optionsError === null ? (
             <Alert severity="info">Loading offices and specializations.</Alert>
           ) : null}
@@ -281,31 +145,4 @@ export function CreateDoctorDialog({
       </DialogActions>
     </Dialog>
   );
-}
-
-function validate(
-  values: CreateDoctorValues,
-  offices: readonly Office[],
-  specializations: readonly Specialization[],
-): string | null {
-  const fieldMessage = firstIssueMessage(createDoctorSchema, values);
-  if (fieldMessage !== null) {
-    return fieldMessage;
-  }
-  if (!hasPastDoctorDates(values.birthDate, values.workStartDate)) {
-    return 'Birth date and work start date must be in the past.';
-  }
-  const officeIsListed = offices.some(
-    (office) =>
-      guidSchema.safeParse(office.id).success && office.id === values.officeId,
-  );
-  const specializationIsListed = specializations.some(
-    (specialization) =>
-      guidSchema.safeParse(specialization.id).success &&
-      specialization.id === values.specializationId,
-  );
-  if (!officeIsListed || !specializationIsListed) {
-    return 'Choose an office and a specialization.';
-  }
-  return null;
 }

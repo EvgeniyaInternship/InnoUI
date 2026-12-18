@@ -1,28 +1,10 @@
 import { useState } from 'react';
-import type { ChangeEvent, FormEvent, ReactNode } from 'react';
-import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
+import type { ChangeEvent, FormEvent } from 'react';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
-import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
-import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
-import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
-import HealthAndSafetyOutlinedIcon from '@mui/icons-material/HealthAndSafetyOutlined';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
-import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import DialogActions from '@mui/material/DialogActions';
 import DialogTitle from '@mui/material/DialogTitle';
-import InputAdornment from '@mui/material/InputAdornment';
-import TextField from '@mui/material/TextField';
-import { todayDateInputValue } from '@/shared/lib/iso-date';
-import { DateField } from '@/shared/ui/date-field/DateField';
-import {
-  FieldGrid,
-  FieldIconSlot,
-  InsurancePattern,
-  WideField,
-} from '@/shared/ui/form-grid/form-grid.styles';
 import { registerPatient } from '../api/register-patient';
 import {
   emptyPatientRegistration,
@@ -35,6 +17,7 @@ import {
   RegistrationForm,
   RequiredNote,
 } from './PatientRegistrationForm.styles';
+import { RegistrationFields } from './RegistrationFields';
 
 type PatientRegistrationFormProps = {
   onCancel: () => void;
@@ -52,14 +35,12 @@ export function PatientRegistrationForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const formatErrors = isSubmitted ? validatePatientRegistration(values) : {};
-
   const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const name = event.target.name as keyof PatientRegistrationValues;
     const value = event.target.value;
     setValues((current) => ({ ...current, [name]: value }));
     setSubmitError(null);
   };
-
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     setIsSubmitted(true);
@@ -82,144 +63,17 @@ export function PatientRegistrationForm({
         setIsSubmitting(false);
       });
   };
-
   return (
     <>
       <DialogTitle>Create an account</DialogTitle>
       <FormContent>
         <RegistrationForm id={formId} noValidate onSubmit={handleSubmit}>
           <RequiredNote>* required</RequiredNote>
-          <FieldGrid>
-            <WideField>
-              <TextField
-                name="email"
-                label="Email"
-                type="email"
-                value={values.email}
-                onChange={handleChange}
-                error={Boolean(formatErrors.email)}
-                helperText={formatErrors.email}
-                required
-                fullWidth
-                autoComplete="email"
-                slotProps={{
-                  input: { startAdornment: iconAdornment(EmailOutlinedIcon) },
-                }}
-              />
-            </WideField>
-            <WideField>
-              <TextField
-                name="password"
-                label="Password"
-                type="password"
-                value={values.password}
-                onChange={handleChange}
-                required
-                fullWidth
-                autoComplete="new-password"
-                slotProps={{
-                  input: { startAdornment: iconAdornment(LockOutlinedIcon) },
-                }}
-              />
-            </WideField>
-            <TextField
-              name="firstName"
-              label="First name"
-              value={values.firstName}
-              onChange={handleChange}
-              required
-              fullWidth
-              autoComplete="given-name"
-              slotProps={{
-                input: { startAdornment: iconAdornment(PersonOutlinedIcon) },
-              }}
-            />
-            <TextField
-              name="lastName"
-              label="Last name"
-              value={values.lastName}
-              onChange={handleChange}
-              required
-              fullWidth
-              autoComplete="family-name"
-              slotProps={{
-                input: { startAdornment: iconAdornment(BadgeOutlinedIcon) },
-              }}
-            />
-            <WideField>
-              <TextField
-                name="middleName"
-                label="Middle name"
-                value={values.middleName}
-                onChange={handleChange}
-                fullWidth
-                autoComplete="additional-name"
-                slotProps={{
-                  input: {
-                    startAdornment: iconAdornment(AccountCircleOutlinedIcon),
-                  },
-                }}
-              />
-            </WideField>
-            <WideField>
-              <TextField
-                name="phoneNumber"
-                label="Phone number"
-                type="tel"
-                value={values.phoneNumber}
-                onChange={handleChange}
-                error={Boolean(formatErrors.phoneNumber)}
-                helperText={
-                  formatErrors.phoneNumber ??
-                  'International format, such as +447911123456.'
-                }
-                required
-                fullWidth
-                autoComplete="tel"
-                slotProps={{
-                  input: { startAdornment: iconAdornment(PhoneOutlinedIcon) },
-                }}
-              />
-            </WideField>
-            <DateField
-              name="birthDate"
-              label="Birth date"
-              value={values.birthDate}
-              onChange={handleChange}
-              required
-              fullWidth
-              slotProps={{
-                htmlInput: { max: todayDateInputValue() },
-                input: {
-                  startAdornment: iconAdornment(CalendarMonthOutlinedIcon),
-                },
-              }}
-            />
-            <TextField
-              name="insuranceNumber"
-              label="Insurance number"
-              value={values.insuranceNumber}
-              onChange={handleChange}
-              error={Boolean(formatErrors.insuranceNumber)}
-              helperText={
-                <>
-                  {formatErrors.insuranceNumber ? (
-                    <span>{formatErrors.insuranceNumber}</span>
-                  ) : null}
-                  <InsurancePattern>
-                    National Insurance number, such as AB 12 34 56 C.
-                  </InsurancePattern>
-                </>
-              }
-              required
-              fullWidth
-              slotProps={{
-                input: {
-                  startAdornment: iconAdornment(HealthAndSafetyOutlinedIcon),
-                },
-              }}
-            />
-          </FieldGrid>
+          <RegistrationFields
+            values={values}
+            errors={formatErrors}
+            onChange={handleChange}
+          />
           {submitError ? <Alert severity="error">{submitError}</Alert> : null}
         </RegistrationForm>
       </FormContent>
@@ -241,15 +95,5 @@ export function PatientRegistrationForm({
         </Button>
       </DialogActions>
     </>
-  );
-}
-
-function iconAdornment(Icon: typeof EmailOutlinedIcon): ReactNode {
-  return (
-    <InputAdornment position="start">
-      <FieldIconSlot>
-        <Icon />
-      </FieldIconSlot>
-    </InputAdornment>
   );
 }

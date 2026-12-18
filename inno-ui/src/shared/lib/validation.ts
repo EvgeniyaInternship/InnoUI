@@ -1,27 +1,39 @@
-import { z } from 'zod';
+import { guid, literal, pipe, string, trim, union } from 'zod/mini';
+import type { ZodMiniType } from 'zod/mini';
 
-export const guidSchema = z.string().trim().pipe(z.guid());
+type ParsedIssue = {
+  message: string;
+  path: readonly PropertyKey[];
+};
 
-export function optionalFilled(schema: z.ZodType<string, string>) {
-  return z
-    .string()
-    .trim()
-    .pipe(z.union([z.literal(''), schema]));
+type SafeSchema = {
+  safeParse: (value: unknown) => {
+    success: boolean;
+    error?: {
+      issues: readonly ParsedIssue[];
+    };
+  };
+};
+
+export const guidSchema = string().check(trim(), guid());
+
+export function optionalFilled(schema: ZodMiniType<string, string>) {
+  return pipe(string().check(trim()), union([literal(''), schema]));
 }
 
 export function firstIssueMessage(
-  schema: z.ZodType,
+  schema: SafeSchema,
   value: unknown,
 ): string | null {
   const parsed = schema.safeParse(value);
   if (parsed.success) {
     return null;
   }
-  return parsed.error.issues[0]?.message ?? null;
+  return parsed.error?.issues[0]?.message ?? null;
 }
 
 export function fieldIssueMessages(
-  schema: z.ZodType,
+  schema: SafeSchema,
   value: unknown,
 ): ReadonlyMap<string, string> {
   const parsed = schema.safeParse(value);
@@ -29,7 +41,7 @@ export function fieldIssueMessages(
   if (parsed.success) {
     return messages;
   }
-  for (const issue of parsed.error.issues) {
+  for (const issue of parsed.error?.issues ?? []) {
     const field = issue.path[0];
     if (typeof field !== 'string' || messages.has(field)) {
       continue;

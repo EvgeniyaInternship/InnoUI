@@ -1,3 +1,3 @@
-import { z } from 'zod';
+import { nonnegative, number } from 'zod/mini';
 
-export const servicePriceSchema = z.number().nonnegative();
+export const servicePriceSchema = number().check(nonnegative());

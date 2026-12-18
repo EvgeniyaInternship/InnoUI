@@ -1,5 +1,6 @@
 export {
   createService,
+  deleteService,
   fetchServicePage,
   loadDoctorServices,
   loadService,
