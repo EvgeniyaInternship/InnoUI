@@ -9,6 +9,12 @@ import {
   servicePattern,
   servicesPath,
 } from '@/shared/config/routes';
+import {
+  AppointmentsPage,
+  BookingPage,
+  ResultPage,
+  SchedulesPage,
+} from '@/pages/appointments/ui/AppointmentsPage';
 import { AccountRoute } from './AccountRoute';
 import { ClinicApp } from './ClinicApp';
 import { DoctorsPage, ServicesPage } from './lazy-pages';
@@ -30,6 +36,13 @@ export function createClinicRoutes(): RouteObject[] {
             { path: doctorAccountPattern, element: <DoctorsPage /> },
             { path: servicesPath, element: <ServicesPage /> },
             { path: servicePattern, element: <ServicesPage /> },
+            { path: '/appointments', element: <AppointmentsPage /> },
+            { path: '/appointments/book/:serviceId', element: <BookingPage /> },
+            {
+              path: '/appointments/:appointmentId/result',
+              element: <ResultPage />,
+            },
+            { path: '/doctor-schedules', element: <SchedulesPage /> },
             { path: '*', element: <Navigate to={homePath} replace /> },
           ],
         },

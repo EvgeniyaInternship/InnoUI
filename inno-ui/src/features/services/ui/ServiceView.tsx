@@ -36,7 +36,7 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
   const offers = useServiceOffers(serviceId);
   const isAdmin = account?.role === accountRole.admin;
   const editor = useEditorDoctors(serviceId, isAdmin);
-  const [notice, setNotice] = useState<string | null>(null);
+
   const [seededId, setSeededId] = useState<string | null>(null);
   const service = record.service;
   if (service !== null && service.id !== seededId) {
@@ -118,10 +118,7 @@ export function ServiceView({ serviceId, account }: ServiceViewProps) {
           isAdmin={isAdmin}
           doctorError={offers.doctorError}
           offersError={offers.offersError}
-          notice={notice}
-          onAppointment={() =>
-            setNotice('Creating an appointment is not connected yet.')
-          }
+          canBook={account?.role === accountRole.patient}
         />
       ) : null}
     </ServicePage>

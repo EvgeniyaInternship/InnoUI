@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
 import Chip from '@mui/material/Chip';
 import Table from '@mui/material/Table';
@@ -11,12 +13,7 @@ import type { Service } from '@/entities/service';
 import type { Specialization } from '@/entities/specialization';
 import { recordTitle } from '@/shared/lib/record-title';
 import type { NamedDoctor } from '../api/services';
-import {
-  AppointmentButton,
-  Description,
-  ProviderTable,
-  Summary,
-} from './Services.styles';
+import { Description, ProviderTable, Summary } from './Services.styles';
 
 type ServiceOffersProps = {
   service: Service;
@@ -26,8 +23,7 @@ type ServiceOffersProps = {
   isAdmin: boolean;
   doctorError: string | null;
   offersError: string | null;
-  notice: string | null;
-  onAppointment: () => void;
+  canBook: boolean;
 };
 
 export function ServiceOffers({
@@ -38,8 +34,7 @@ export function ServiceOffers({
   isAdmin,
   doctorError,
   offersError,
-  notice,
-  onAppointment,
+  canBook,
 }: ServiceOffersProps) {
   return (
     <Summary inactive={!service.isActive}>
@@ -60,6 +55,7 @@ export function ServiceOffers({
               <TableCell>Specialization</TableCell>
               <TableCell align="right">Price</TableCell>
               <TableCell>Status</TableCell>
+              {canBook && <TableCell />}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -83,20 +79,25 @@ export function ServiceOffers({
                   <TableCell>
                     {offer.isActive ? 'Available' : 'Unavailable yet'}
                   </TableCell>
+                  {canBook && (
+                    <TableCell>
+                      <Button
+                        component={Link}
+                        to={`/appointments/book/${offer.id}`}
+                        disabled={!offer.isActive}
+                        variant="outlined"
+                        size="small"
+                      >
+                        Create appointment
+                      </Button>
+                    </TableCell>
+                  )}
                 </TableRow>
               );
             })}
           </TableBody>
         </Table>
       </ProviderTable>
-      <AppointmentButton
-        type="button"
-        variant="contained"
-        onClick={onAppointment}
-      >
-        Create an appointment
-      </AppointmentButton>
-      {notice ? <Alert severity="info">{notice}</Alert> : null}
     </Summary>
   );
 }

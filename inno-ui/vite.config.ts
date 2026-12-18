@@ -75,6 +75,13 @@ export default defineConfig(({ command, mode }) => {
                 rewrite: (requestPath) =>
                   requestPath.replace(/^\/profiles/, ''),
               },
+              '/appointment-api': {
+                target:
+                  env.APPOINTMENTS_PROXY_TARGET || 'http://localhost:5096',
+                changeOrigin: true,
+                rewrite: (requestPath) =>
+                  requestPath.replace(/^\/appointment-api/, ''),
+              },
               '/facility': {
                 target: readEnv(env, 'FACILITY_PROXY_TARGET'),
                 changeOrigin: true,

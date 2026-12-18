@@ -5,12 +5,12 @@ import TextField from '@mui/material/TextField';
 import { DateField } from '@/shared/ui/date-field/DateField';
 import {
   FilterActions,
+  FilterFields,
   FilterPanel,
 } from '@/shared/ui/catalog-filter/catalog-filter.styles';
 import type { Office } from '@/entities/office';
 import type { Specialization } from '@/entities/specialization';
 import type { DoctorFilter } from '../model/doctor';
-import { FilterFields } from './DoctorCatalog.styles';
 
 type DoctorCatalogFiltersProps = {
   draft: DoctorFilter;

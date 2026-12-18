@@ -296,3 +296,14 @@ npm run format
 ```
 
 `build` typechecks with `tsc -b` and writes the production bundle to `dist`. `preview` serves that bundle. `lint` runs ESLint with zero warnings. `format` writes Prettier formatting.
+
+## Appointments
+
+The appointments screens use the Appointments API through `/appointment-api` (development target defaults to `http://localhost:5096`, configurable with `APPOINTMENTS_PROXY_TARGET`). Nginx forwards the same prefix to `appointments-api:5096`.
+
+- `/appointments`: role-specific appointment list, status filtering and staff actions.
+- `/appointments/book/:serviceId`: patients choose a day and available time, review the service and doctor, and book.
+- `/appointments/:appointmentId/result`: doctors and administrators create or update results.
+- `/doctor-schedules`: administrators and receptionists view and edit recurring working hours.
+
+Appointments use UTC, matching the API's scheduling contract. The PDF button is a placeholder. Sample mode includes local appointment and working-hours handlers.

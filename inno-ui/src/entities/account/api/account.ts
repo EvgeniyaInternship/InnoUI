@@ -1,3 +1,4 @@
+import { readAllPages } from '@/shared/api/read-all-pages';
 import { httpClient, requireData } from '@/shared/api/http-client';
 import type { EmptySuccess } from '@/shared/api/http-client';
 import { profilesHttpOptions } from '@/shared/api/http-options';
@@ -14,6 +15,15 @@ import type {
 import { accountUrl, currentAccountUrl } from '@/shared/config/auth';
 import { buildUrl } from '@/shared/lib/build-url';
 import type { Account, AccountContact, AccountName } from '../model/account';
+
+export async function loadPatientAccounts(): Promise<Account[]> {
+  const patients = await readAllPages(accountUrl, parseAccountDto, {
+    query: new URLSearchParams({ Role: 'Patient' }),
+    fallbackMessage: 'Could not load patient names.',
+    networkMessage: 'Could not reach Profiles.',
+  });
+  return patients.map(toAccount);
+}
 
 export async function loadAccountDetails(): Promise<Account> {
   const response = await httpClient.get<AccountDto>(currentAccountUrl, {

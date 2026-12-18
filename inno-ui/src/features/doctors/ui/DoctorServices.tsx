@@ -1,3 +1,5 @@
+import Button from '@mui/material/Button';
+import { Link } from 'react-router';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -11,11 +13,13 @@ import { ServiceSection, ServiceTableWrap } from './DoctorCatalog.styles';
 type DoctorServicesProps = {
   services: readonly Service[];
   servicesReady: boolean;
+  canBook: boolean;
 };
 
 export function DoctorServices({
   services,
   servicesReady,
+  canBook,
 }: DoctorServicesProps) {
   return (
     <ServiceSection>
@@ -35,6 +39,7 @@ export function DoctorServices({
                 <TableCell>Description</TableCell>
                 <TableCell align="right">Price</TableCell>
                 <TableCell>Status</TableCell>
+                {canBook && <TableCell />}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -48,6 +53,20 @@ export function DoctorServices({
                   <TableCell>
                     {service.isActive ? 'Active' : 'Inactive'}
                   </TableCell>
+                  {canBook && (
+                    <TableCell>
+                      <Button
+                        component={Link}
+                        to={`/appointments/book/${service.id}`}
+                        disabled={!service.isActive}
+                        size="small"
+                        variant="outlined"
+                        color="secondary"
+                      >
+                        Create appointment
+                      </Button>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>
